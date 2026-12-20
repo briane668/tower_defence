@@ -295,7 +295,8 @@ seamless tileable texture, old castle stone bricks, hand-painted, muted grey-bei
 ## 5. 待辦與想法
 
 ### 近期
-- [ ] **手機優化**：直拿時提示轉橫向、全螢幕按鈕、按鈕放大。目前 17:6 的畫面在手機直拿時太小。
+- [x] **手機優化**：全螢幕按鈕（iPhone Safari 不支援時隱藏）、直拿提示轉橫向、橫拿時畫面與控制列塞進一屏、小螢幕自動放大畫面文字。
+- [ ] 手機上角色仍偏小：考慮「手機模式」（鏡頭跟著城堡周圍）或兩指縮放。
 - [ ] **數值平衡**：玩幾波後調經驗曲線、怪物血量、出怪節奏、金幣量。
 - [ ] **真正的存檔**：用 localStorage 存 `S`，並提供「繼續遊戲」。
 - [ ] **分享**：開 GitHub Pages（Settings → Pages → `main`），手機和沒有 Claude 帳號的朋友都能玩。
