@@ -149,7 +149,7 @@ button{touch-action:manipulation}
   <div id="tip" class="tip"><span id="tipTxt"></span></div>
   <div id="leg" class="menu" hidden><div class="mp lgp"><div class="mt"><b class="lgt">傳承</b><span class="mg">榮耀 <b id="legGlory">0</b></span><button id="legClose" class="x">返回</button></div><div class="mb"><p class="sub">每一局結束都會得到榮耀（守住的波數 ×3、打倒首領 ×10、勝利 +50）。在這裡換成永久加成，下一局開始生效。</p><div id="legList"></div></div></div></div>
   <div id="cards" class="cards" hidden><div class="cbox"><h2 id="cardTitle"></h2><div id="cardList" class="clist"></div><button id="reroll" class="ib2" hidden>重抽一次（禮拜堂）</button></div></div>
-  <div class="brk" id="brk" hidden><button id="prepBtn" class="btn">整備城堡</button><button id="nextBtn" class="btn primary"></button></div>
+  <div class="brk" id="brk" hidden><button id="prepBtn" style="display:none" class="btn">整備城堡</button><button id="nextBtn" class="btn primary"></button></div>
   <div id="intro" class="intro" hidden><div class="ilines" id="ilines"></div><div class="tbtns"><button id="contBtn" class="tb main" hidden>繼續守城</button><button id="newBtn" class="tb">新的守城</button><button id="legBtn" class="tb" hidden>傳承</button></div><p class="tst" id="tStats"></p><button id="startBtn" hidden></button><p class="itap" id="itap" hidden></p></div>
   <div id="menu" class="menu" hidden>
     <div class="mp" role="dialog" aria-label="選單">
@@ -1609,7 +1609,7 @@ const pickN=(arr,n)=>{const p=[...arr],r=[];while(r.length<n&&p.length)r.push(p.
 const blessN=()=>Math.min(5,3+ML('cards')+(hasSup('chapel')?1:0)+(S.relic==='star'?1:0)+CU('sleepless'));
 function queueCards(l){cardQ.push(...l);if(!cardOpen)nextCard()}
 function nextCard(){
-  const m=cardQ.shift();if(!m){cardOpen=false;$('cards').hidden=true;saveGame();return}
+  const m=cardQ.shift();if(!m){cardOpen=false;$('cards').hidden=true;saveGame();if(inBreak&&!over&&S.wave>0){setMenu(true);document.querySelector('#menu .mt button[data-tab="castle"]').click()}return}
   cardMode=m;
   if(m==='bless')cardChoices=pickN(Object.keys(PERKS).filter(k=>PK(k)<PERKS[k].max),blessN());
   else if(m==='curse')cardChoices=pickN(Object.keys(CURSES).filter(k=>CU(k)<2),3);
@@ -1800,7 +1800,7 @@ function tip(id,t){if(TIPS[id]||tipQ.some(q=>q.id===id))return;tipQ.push({id,t})
 function tipsTick(dt){
   if(!intro&&!over){const hp=hero();
     if(S.wave===1&&!inBreak)tip('shoot','按住畫面瞄準，按越久飛越遠，放開射箭。射中頭部傷害加倍！');
-    if(inBreak&&S.wave>=1&&!cardOpen){tip('prep','天亮了！白天是整備時間：按「整備城堡」或右上角的選單升級。');
+    if(inBreak&&S.wave>=1&&!cardOpen){tip('prep','每波打完會直接打開升級畫面；關掉後按「迎戰下一波」開始。右上角的選單也能隨時回來升級。');
       if(!S.floors&&S.gold>=FLOOR_COST[0])tip('floor','先在「城堡」分頁加蓋一層樓，新樓層會來一位弓手夥伴幫你守城。');
       if(hp.pts>0)tip('hero','主角升級了！到「主角」分頁點天賦，加強你自己的箭。');
       if(S.wave>=2&&S.gold>=80&&!S.sk.blast&&!S.sk.pierce&&!S.sk.multi)tip('skill','「技能」分頁可以學爆炸箭、穿透箭、多重箭。冷卻好了會自動施放。');
