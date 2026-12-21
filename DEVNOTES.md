@@ -29,7 +29,7 @@
 git clone https://github.com/briane668/tower_defence && cd tower_defence
 python3 -m http.server 8000   # 開 http://localhost:8000
 ```
-- 素材流程：新角色零件 → `tools/atlas.py`（需要原始零件 PNG，目前只有合成後的 `sprites.png`，關節資料在 `index.html` 的 `SJ`）。新場景圖直接放 `castle/`，在 `CIK` 或 `BGK` 清單登記。
+- 素材流程：原始零件 PNG 在 `tools/parts/`。新增角色時把零件放進去、在 `tools/atlas.py` 的 `P` 標關節點，執行 `python3 tools/atlas.py` 會產生 `sprites.png` 與 `sprites.json`，再把 `sprites.json` 內容貼進 `index.html` 的 `const SJ=`。新場景圖直接放 `castle/`，在 `CIK` 或 `BGK` 清單登記。
 - 改完後用 Playwright 截圖檢查，或用第 6 節的自動模擬跑一輪。
 
 

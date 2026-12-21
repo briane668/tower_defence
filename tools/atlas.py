@@ -1,3 +1,4 @@
+import os;os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'parts'))
 from PIL import Image,ImageOps;import numpy as np,json,colorsys
 P={
 'archer':{'F':.12,'mirror':True,'parts':{
@@ -83,6 +84,6 @@ for k in sorted(pieces,key=lambda k:-pieces[k].size[1]):
 at=Image.new('RGBA',(W,y+rowh))
 for k,(px,py) in pos.items():
     at.paste(pieces[k],(px,py));meta[k]['r']=[px,py,*pieces[k].size]
-at.save('/home/claude/tower/sprites.png')
-json.dump(meta,open('/home/claude/tower/sprites.json','w'),separators=(',',':'))
+at.save('../../sprites.png')
+json.dump(meta,open('../../sprites.json','w'),separators=(',',':'))
 print(at.size,len(meta))
