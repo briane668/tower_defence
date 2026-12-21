@@ -76,7 +76,8 @@ button{touch-action:manipulation}
 #brk .restActions button{font-size:clamp(13px,1.3vw,18px);padding:6px 12px}
 #prepBtn{background:transparent;color:#eeddbd;border:1px solid #af9061;box-shadow:none}
 #menu [hidden]{display:none!important}
-#rangerBadge{background:linear-gradient(90deg,#211914 8%,#2f1e19ee 28%,transparent 60%),url(castle/ash-ranger.png) right 5%/195% auto;color:#fbe7b9;display:grid;align-content:center;padding:12px 5%;height:clamp(85px,14vw,160px);border:2px solid #51361e;margin-bottom:10px}
+#rangerBadge{position:relative;overflow:hidden;background:radial-gradient(ellipse at 78% 30%,#b99767,#5d3825 40%,#251a15 73%);color:#fbe7b9;display:grid;align-content:center;padding:12px 5%;height:clamp(85px,14vw,160px);border:2px solid #51361e;margin-bottom:10px}
+#rangerPortrait{position:absolute;right:0;bottom:0;height:100%;width:auto;aspect-ratio:540/335;max-width:54%;object-fit:contain;object-position:bottom;pointer-events:none;cursor:default}
 #rangerBadge b{font-size:clamp(18px,3vw,30px);letter-spacing:.08em}
 #rankName{color:#eab977}
 #menu summary{cursor:pointer;font-weight:900;padding:9px 0}
@@ -213,7 +214,7 @@ button{touch-action:manipulation}
           <h3 class="sh">後備塔樓<span id="supInfo"></span></h3>
           <div class="shop" id="supList"></div>
         </section>
-        <section data-p="hero" hidden><div id="rangerBadge"><b>灰燼遊俠</b><span id="rankName"></span></div><div id="heroExtras"><details id="wepBox"><summary>武器庫</summary><p class="sub" id="wepInfo"></p><div id="wepList" class="wl"></div></details><details id="skillBox" open><summary>箭矢技能</summary><p class="sub">學會的技能會自動施放：冷卻結束後，你射出的下一箭就是特殊箭，射完再進入冷卻。好幾個技能同時好了，會合在同一發裡。</p><div id="skills"></div></details></div><details id="talents"><summary>天賦樹</summary><p class="sub">主角只靠自己射殺怪物升級，跟金幣無關。每升一級得到 1 點，可以在兩波之間分配。</p><div id="heroPanel"></div></details></section>
+        <section data-p="hero" hidden><div id="rangerBadge"><canvas id="rangerPortrait" width="540" height="335" aria-hidden="true"></canvas><b>灰燼遊俠</b><span id="rankName"></span></div><div id="heroExtras"><details id="wepBox"><summary>武器庫</summary><p class="sub" id="wepInfo"></p><div id="wepList" class="wl"></div></details><details id="skillBox" open><summary>箭矢技能</summary><p class="sub">學會的技能會自動施放：冷卻結束後，你射出的下一箭就是特殊箭，射完再進入冷卻。好幾個技能同時好了，會合在同一發裡。</p><div id="skills"></div></details></div><details id="talents"><summary>天賦樹</summary><p class="sub">主角只靠自己射殺怪物升級，跟金幣無關。每升一級得到 1 點，可以在兩波之間分配。</p><div id="heroPanel"></div></details></section>
         <section data-p="crew" hidden><p class="sub">夥伴擊殺敵人就能升級。選擇裝備來強化他們。</p><div id="crew"></div></section>
         <section data-p="opt" hidden>
           <h2 class="ttl">設定</h2><label><input type="checkbox" id="expert"> 跳過新手引導，顯示全部管理項目</label><p class="sub">記住此偏好。下次新局可直接選遺物。</p>
@@ -1402,130 +1403,100 @@ function flameAt(x,y,sz){const f=Math.sin(clock*25+x)*.25*sz;ctx.fillStyle='rgba
 let lastLoose=-10,loosePower=0,looseBlast=false,reloadTime=.3;
 const rangerRank=()=>[5,10,15,20,30].filter(l=>hero().lv>=l).length;
 const rangerTitles=['守夜人','王國遊俠','灰石騎士','誓約守衛','黎明守望者','傳說守護者'];
+// Atlas rectangles in source pixels. Joints stay in world units.
+const rangerSheet=new Image(),rangerParts={
+  hood:[14,4,400,406],chest:[490,4,274,406],cape:[811,6,432,401],
+  shoulder:[93,416,241,380],bracer:[540,424,176,363],glove:[895,462,294,289],
+  thigh:[102,805,211,443],boot:[493,804,220,448],quiver:[932,801,185,451]
+};
+let rangerReady=false;
+rangerSheet.onload=()=>{
+  const c=$('rangerPortrait').getContext('2d');
+  c.imageSmoothingQuality='high';
+  c.drawImage(rangerSheet,...rangerParts.cape,265,205,410,340);
+  c.drawImage(rangerSheet,...rangerParts.quiver,329,77,126,335);
+  c.drawImage(rangerSheet,...rangerParts.chest,88,207,335,469);
+  c.drawImage(rangerSheet,...rangerParts.hood,103,4,261,268);
+  rangerReady=true;
+};
+rangerSheet.src='castle/ranger-parts.png';
+
+// A hinged cloth train. Each joint trails its neighbour, with damped wind and recoil.
+const cloakJoints=Array.from({length:12},()=>({angle:0,speed:0}));
+let cloakTime=0;
+function rangerCape(p,s,pull,rank){
+  const dt=Math.min(.034,Math.max(0,clock-cloakTime)),rest=inBreak||intro;
+  cloakTime=clock;
+  const wind=theme==='rain'?1.45:1,age=clock-lastLoose;
+  const reach=(rest?22:39+pull*4+rank)*wind,step=reach/cloakJoints.length;
+  const [x,y,w,h]=rangerParts.cape,sw=w/cloakJoints.length;
+  let px=0,py=0;
+  ctx.save();ctx.translate(p.x,p.y);ctx.scale(s,s);
+  for(let i=0;i<cloakJoints.length;i++){
+    const joint=cloakJoints[i],u=i/cloakJoints.length;
+    const gust=Math.sin(clock*(rest?2:4)*wind-5*u)*(.05+.16*u)*wind;
+    const impulse=Math.max(0,1-Math.abs(age-.11-u*.14)*7)*loosePower;
+    const target=gust+(rest?.32:-.12)-.14*pull-.42*impulse;
+    const upstream=i?cloakJoints[i-1].angle:target;
+    joint.speed+=(target*.58+upstream*.42-joint.angle)*155*dt;
+    joint.speed*=Math.exp(-13*dt);
+    joint.angle+=joint.speed*dt;
+    const dx=step*Math.cos(joint.angle),dy=step*Math.sin(joint.angle);
+    ctx.save();ctx.translate(px,py);ctx.transform(dx/step,dy/step,0,1,0,0);
+    ctx.drawImage(rangerSheet,x+i*sw,y,sw+1,h,0,-2,step+.16,rest?42:38);
+    ctx.restore();px+=dx;py+=dy;
+  }
+  ctx.restore();
+}
 function ranger(A){
   const {R,s,pull}=A,j=R.j,rank=rangerRank(),age=clock-lastLoose;
-  const recoil=age>=0&&age<.42?Math.sin(age*11)*Math.exp(-age*6)*loosePower:0;
-  const ink='#241c20',gold=rank>=2?'#ffcf70':'#c28d47';
-  function local(p,rot,draw){
-    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(rot);ctx.scale(s,s);
-    ctx.lineJoin='round';ctx.lineCap='round';draw();ctx.restore();
+  function piece(key,p,angle,x,y,w,h){
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);ctx.scale(s,s);
+    ctx.drawImage(rangerSheet,...rangerParts[key],x,y,w,h);ctx.restore();
   }
-  function paint(d,fill,edge=ink,w=.85){
-    const path=new Path2D(d);
-    if(fill){ctx.fillStyle=fill;ctx.fill(path)}
-    if(edge){ctx.strokeStyle=edge;ctx.lineWidth=w;ctx.stroke(path)}
-  }
-  function shade(x,y,X,Y,...colors){
-    const g=ctx.createLinearGradient(x,y,X,Y);
-    colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g;
-  }
-  function steel(a,b){
-    return shade(a,0,b,0,'#525158',rank>=4?'#fffcde':'#f3e3c4','#9c9da0','#565360','#292733');
-  }
-  function cape(){
-    local(j.neck,0,()=>{
-      const rest=inBreak||intro,wind=theme==='rain'?1.28:1;
-      const span=(rest?14:34*wind)+pull*6+recoil*17;
-      // Travelling folds lag behind the clasp. Keep the hem above the roof.
-      const edge=(u,v)=>{
-        const phase=clock*(rest?2:4.2)*wind-6*u;
-        const lift=(rest?22:9)+4*Math.sin(phase)-recoil*9;
-        const x=3+span*u-v*(1-u)*5+Math.cos(phase)*u*2;
-        const y=1+lift*u+v*(8+19*u)+u*3*Math.sin(phase+v*3);
-        return [x,y];
-      };
-      const at=(u,v)=>edge(u,v).join(' ');
-      const fabric=shade(0,0,span*.25,28,looseBlast&&age<.22?'#ff9738':'#f85a34','#ac241d','#681423','#310f1c');
-      const top='M'+at(0,0)+' Q'+at(.4,0)+' '+at(.6,0)+' T'+at(1,0);
-      paint(top+' L'+at(.92,.21)+' '+at(1,.18)+' '+at(.82,.53)+' '+at(.9,.5)+' '+at(.68,.84)+' '+at(.69,.7)+' '+at(.54,1)+' Q'+at(.25,1.35)+' -3 39 Z',fabric);
-      paint('M2 3 Q'+at(.52,.44)+' '+at(.93,.12)+' Q'+at(.54,.8)+' -1 13Z','#5c0a19',null);
-      paint('M2 3 Q'+at(.51,.51)+' '+at(.9,.16),null,'#e7472b',1.4);
-      paint('M0 8 Q'+at(.24,.8)+' '+at(.65,.76)+' Q'+at(.24,1.15)+' -2 31Z','#951427',null);
-      if(rank>=1)paint(top,null,gold,rank>=4?1.4:.7);
-      if(rank>=3)paint('M9 8 l4 6 4 -3 -4 8Z',gold,null);
-    });
-  }
-  function limb(a,b,r,plate){
-    local(a,Math.atan2(a.x-b.x,b.y-a.y),()=>{
-      const l=Math.hypot(a.x-b.x,a.y-b.y)/s;
-      ctx.scale(r/3,l/13);
-      paint('M-3 -1 Q0 -4 3 -1 L2.4 13 Q0 16 -2.4 13Z','#50352a');
-      paint('M-3 3L3 2M-3 6L3 5M-2 10L2 9',null,'#231a1e',1.3);
-      if(plate){
-        paint('M-3.7 0 L3.5 1 2.3 10 0 12 -2.7 10Z',steel(-4,4));
-        paint('M-3 2 L3 3 M-2 9 L2 10',null,gold,.8);
-      }
-    });
+  // Image axes run from the proximal joint at the top to the distal one at the bottom.
+  function link(key,a,b,width,top,bottom,tilt=0){
+    const len=Math.hypot(b.x-a.x,b.y-a.y)/s;
+    piece(key,a,Math.atan2(a.x-b.x,b.y-a.y)+tilt,-width/2,-top,width,len+top+bottom);
   }
   function arm(side){
     const sh=side==='F'?j.sf:j.sb,el=j['e'+side],hand=j['w'+side];
-    limb(sh,el,3.2,false);limb(el,hand,2.8,true);
-    local(hand,A.ang,()=>{paint('M-2 -3Q-4 0 -2 3L2 2 3 -2Z','#40251d');paint('M-2 0H1',null,'#ac7951')});
-    local(sh,Math.atan2(sh.x-el.x,el.y-sh.y),()=>{
-      if(rank>=1)paint('M-5 2H5L4 8 0 10 -4 8Z',steel(-5,5));
-      paint('M-5 5Q-6 -5 0 -5Q6 -5 5 5L0 7Z',steel(-5,5));
-      paint('M-5 4L0 6 5 4',null,gold,1);
-      paint('M-4 2L0 4 4 2M-2 -1L0 2 2 -1',null,rank>=2?gold:'#625a54',.65);
-    });
+    link('shoulder',sh,el,9.8+(rank>=1?1.3:0),4.4,1.7,-.15);
+    link('bracer',el,hand,7.2,2,1,-.05);
+    piece('glove',hand,Math.atan2(el.x-hand.x,hand.y-el.y)-.72,-3.1,-3.3,6.2,6.6);
   }
   function leg(side){
     const knee=j['k'+side],shin=R.i['s'+side],a=shin.rot+bang(SJ[shin.key]);
-    const l=blen(SJ[shin.key])*A.k,foot={x:knee.x+Math.cos(a)*l,y:knee.y+Math.sin(a)*l};
-    limb(j['h'+side],knee,4,false);limb(knee,foot,3.5,true);
-    local(foot,0,()=>paint('M-3 -6L3 -5 3 0H-8Q-9 -3 -4 -3Z','#392526'));
-    local(knee,0,()=>paint('M-4 -2L0 -5 4 -2 3 2 0 5 -4 2Z',steel(-4,4)));
-  }
-  function body(){
-    local(R.i.torso,R.i.torso.rot,()=>{
-      paint('M-7 -5L6 -5 10 9 3 7 1 11 -6 8 -10 9Z',steel(-10,9));
-      paint('M-3 1L-5 8M2 1L3 7M-8 4L-4 3M4 3L8 5',null,ink,.7);
-      paint('M-1 2L0 7 1 2',null,gold,.7);
-      paint('M-8 -16L0 -19 8 -15 6 -3 0 1 -6 -3 -9 -10Z',steel(-9,8));
-      paint('M-8 -12L-2 -5 6 -10M-2 -5L-2 -2',null,gold,1);
-      paint('M5 -16L-6 -2',null,'#502c1b',2.3);
-      paint('M-8 -3L7 -2 7 1 -8 0Z','#45281c');
-      paint('M-4 -3H0V0H-4Z',null,gold,1);
-      paint('M-9 -17Q0 -21 10 -15L8 -10 -1 -13 -7 -11Z','#9e2120');
-    });
-    local(j.neck,R.i.head.rot,()=>{
-      paint('M-9 -9L-7 -15Q-2 -20 5 -15Q9 -12 8 -6L11 0 3 3 -5 0 -6 -6Z',shade(-4,-16,4,0,'#647080','#22293a','#111522'));
-      paint('M-9 -9L-4 -12 1 -6 -2 0 -7 -2Z','#20191d');
-      paint('M-6 -8L-8 -5 -6 -5 -6 -3 -3 -2 -1 -6Z','#b6764a',null);
-      paint('M-6 -4L-4 -4 -3 -5',null,'#623526',.65);
-      paint('M-1 -14Q3 -14 4 -10Q1 -11 -1 -14Z',null,gold,.5);
-      paint('M-9 -9L-5 -13Q1 -11 4 -3L8 0',null,gold,1.1);
-      paint('M1 -13L6 -8 4 -10',null,'#697182',.7);
-      if(rank>=3)paint('M-6 -8L-4 -8',null,'#ffde87',1);
-    });
-  }
-  function clasp(){
-    local(j.neck,0,()=>{
-      ctx.translate(-5,3);ctx.rotate(clock*.28);
-      if(rank>=3||looseBlast&&age<.28){ctx.shadowColor='#ff9b19';ctx.shadowBlur=rank===5?13:6}
-      for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);paint('M-1 1L0 '+(rank===5?5:3.5)+' 1 1Z',gold,null)}
-      ctx.beginPath();ctx.arc(0,0,1.8,0,7);ctx.fillStyle='#ff910b';ctx.fill();
-      ctx.strokeStyle='#ffe5a1';ctx.lineWidth=.7;ctx.stroke();
-    });
+    const len=blen(SJ[shin.key])*A.k;
+    link('thigh',j['h'+side],knee,9.3,2,2,-.08);
+    piece('boot',knee,a-Math.PI/2,-6.5,-3,9.4,len/s+3.4);
   }
   function back(){
-    cape();leg('B');leg('F');
-    local(j.neck,.34,()=>{
-      ctx.translate(10,0);
-      for(let i=-1;i<=1;i++){
-        ctx.save();ctx.rotate(i*.18);
-        paint('M0 2V-17',null,'#33221b',1.3);
-        paint('M0 -12L-1 -13V-19L1 -17V-12Z','#f9dfb4',ink,.5);ctx.restore();
-      }
-      paint('M-4 -9H4L3 9H-3Z','#643823');paint('M-4 -8H4',null,gold,1.5);
-    });
-    arm('F');
+    rangerCape(j.neck,s,pull,rank);
+    piece('quiver',j.neck,.23,4,-16,10,31);
+    leg('B');leg('F');arm('F');
   }
-  return {back,body,front(){arm('B');clasp()}};
+  function body(){
+    piece('chest',R.i.torso,R.i.torso.rot,-9.3,-19,19.5,30);
+    piece('hood',j.neck,R.i.head.rot-.18,-9.1,-16.8,19.4,20);
+  }
+  function front(){
+    arm('B');
+    // The warm light belongs to the sun clasp, never the eyes.
+    const flash=looseBlast&&age<.28?1-age/.28:0;
+    if(rank>=2||flash){
+      ctx.save();ctx.translate(j.neck.x+2*s,j.neck.y+2*s);ctx.scale(s,s);
+      const r=2+rank+flash*8,g=ctx.createRadialGradient(0,0,0,0,0,r);
+      g.addColorStop(0,'#fff5a0');g.addColorStop(.28,'#ffae3299');g.addColorStop(1,'#ff631000');
+      ctx.fillStyle=g;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();
+    }
+  }
+  return {back,body,front};
 }
 function drawArcher(A,nock,o){
   const {R,k,grip,H,ang,s}=A,hf=o.hurt?' grayscale(.75) brightness(.8)':'',dk='brightness(.68)'+hf,md='brightness(.84)'+hf,nf=hf||null,xb=o.cls==='xbow';
-  const ash=o.wep?ranger(A):null;
-  if(ash)ash.back();
+  const ash=o.wep&&rangerReady?ranger(A):null;
+  if(ash){ctx.save();ctx.imageSmoothingQuality='high';ash.back()}
   else{part(R,'tB',k,dk);part(R,'sB',k,dk);part(R,'uF',k,md);part(R,'fF',k,md)}
   const Wp=o.wep||(xb?WEP.xlight:WEP.short),se=stringEnds(Wp,s),back=-se.bx,tip=se.ty,c=Math.cos(ang),sn=Math.sin(ang);
   ctx.save();ctx.translate(grip.x,grip.y);ctx.rotate(ang);ctx.lineCap='round';wepShape(ctx,Wp,s,nock&&xb);ctx.restore();
@@ -1542,7 +1513,7 @@ function drawArcher(A,nock,o){
       if(o.pierce){ctx.fillStyle='rgba(120,170,230,.55)';ctx.beginPath();ctx.arc(tx,ty,4.5*s,0,7);ctx.fill()}
     }
   }
-  if(ash)ash.front();else{part(R,'uB',k,nf);part(R,'fB',k,nf)}
+  if(ash){ash.front();ctx.restore()}else{part(R,'uB',k,nf);part(R,'fB',k,nf)}
 }
 const footShade=layer(128,24,c=>{
   c.translate(64,12);c.scale(64,12);
@@ -2447,7 +2418,7 @@ function saveGame(){if(over||intro||!inBreak||cardOpen)return;lsSet(SAVE_K,{S,t:
 function loadSave(){const d=lsGet(SAVE_K,null);return d&&d.S&&d.S.hp>0&&d.S.wave>0?d:null}
 function clearSave(){try{localStorage.removeItem(SAVE_K)}catch(_){}}
 setInterval(saveGame,8000);addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});addEventListener('pagehide',saveGame);
-function resetWorld(){lastLoose=-10;looseBlast=false;pAng=Math.PI*1.1;PA=null;boulders=[];finalStage=stageDelay=0;crewChat=null;blastWaves.length=0;clearPhysics();for(const d of debris)M&&engine&&M.Composite.remove(engine.world,d.b);debris=[];spears=[];coins=[];spawnQ=[];bossQ=[];bats=[];rocks=[];rams=[];mounds=[];boneFx=[];reforms=[];wargs=[];cardQ=[];nightT=0;victory=false;endless=false;cardOpen=false;theme='plain';$('cards').hidden=true;$('cont').hidden=true;boss=null;bossPending=false;skCd={blast:0,pierce:0,multi:0};slow=0;slowCd=0;
+function resetWorld(){for(const joint of cloakJoints)joint.angle=joint.speed=0;lastLoose=-10;looseBlast=false;pAng=Math.PI*1.1;PA=null;boulders=[];finalStage=stageDelay=0;crewChat=null;blastWaves.length=0;clearPhysics();for(const d of debris)M&&engine&&M.Composite.remove(engine.world,d.b);debris=[];spears=[];coins=[];spawnQ=[];bossQ=[];bats=[];rocks=[];rams=[];mounds=[];boneFx=[];reforms=[];wargs=[];cardQ=[];nightT=0;victory=false;endless=false;cardOpen=false;theme='plain';$('cards').hidden=true;$('cont').hidden=true;boss=null;bossPending=false;skCd={blast:0,pierce:0,multi:0};slow=0;slowCd=0;
   enemies=[];arrows=[];parts=[];texts=[];bubbles=[];comps=[];toSpawn=0;over=false;banner=null;dropT=-1;$('over').classList.remove('on')}
 function rebuildAll(){syncComps();buildTower();S.maxHp=wallMax();S.hp=Math.min(S.hp,S.maxHp);buildWall();buildSpikes();buildSupport();shown.hero=shown.crew=shown.sk=shown.wep=shown.sup=null}
 function newRun(){resetWorld();clearSave();S=fresh();S.gold+=40*ML('gold');hero().pts+=ML('hero');rebuildAll();S.hp=S.maxHp;inBreak=true;nextAuto=30;setMenu(false);runStart=Date.now();if(expertMode)queueCards(['relic']);else startWave()}
