@@ -1404,22 +1404,24 @@ let lastLoose=-10,loosePower=0,looseBlast=false,reloadTime=.3;
 const rangerRank=()=>[5,10,15,20,30].filter(l=>hero().lv>=l).length;
 const rangerTitles=['守夜人','王國遊俠','灰石騎士','誓約守衛','黎明守望者','傳說守護者'];
 // Atlas rectangles in source pixels. Joints stay in world units.
-const rangerSheet=new Image(),rangerParts={
-  hood:[14,4,400,406],chest:[490,4,274,406],cape:[811,6,432,401],
+const rangerSheet=new Image(),rangerHead=new Image(),rangerParts={
+  chest:[490,4,274,406],cape:[811,6,432,401],
   shoulder:[93,416,241,380],bracer:[540,424,176,363],glove:[895,462,294,289],
   thigh:[102,805,211,443],boot:[493,804,220,448],quiver:[932,801,185,451]
 };
 let rangerReady=false;
-rangerSheet.onload=()=>{
+rangerSheet.onload=rangerHead.onload=()=>{
+  if(!rangerSheet.naturalWidth||!rangerHead.naturalWidth)return;
   const c=$('rangerPortrait').getContext('2d');
   c.imageSmoothingQuality='high';
   c.drawImage(rangerSheet,...rangerParts.cape,265,205,410,340);
   c.drawImage(rangerSheet,...rangerParts.quiver,329,77,126,335);
   c.drawImage(rangerSheet,...rangerParts.chest,88,207,335,469);
-  c.drawImage(rangerSheet,...rangerParts.hood,103,4,261,268);
+  c.drawImage(rangerHead,126,32,212,212);
   rangerReady=true;
 };
 rangerSheet.src='castle/ranger-parts.png';
+rangerHead.src='castle/ranger-head.png';
 
 // A hinged cloth train. Each joint trails its neighbour, with damped wind and recoil.
 const cloakJoints=Array.from({length:12},()=>({angle:0,speed:0}));
@@ -1478,7 +1480,9 @@ function ranger(A){
   }
   function body(){
     piece('chest',R.i.torso,R.i.torso.rot,-9.3,-19,19.5,30);
-    piece('hood',j.neck,R.i.head.rot-.18,-9.1,-16.8,19.4,20);
+    // Rotate around the collar, keeping the face aligned with the shot.
+    ctx.save();ctx.translate(j.neck.x,j.neck.y);ctx.rotate(R.i.head.rot-.06);
+    ctx.scale(s,s);ctx.drawImage(rangerHead,-6.4,-10.6,12.6,12.6);ctx.restore();
   }
   function front(){
     arm('B');
