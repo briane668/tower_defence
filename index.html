@@ -145,7 +145,7 @@ button{touch-action:manipulation}
   <button id="menuBtn" class="menuBtn" aria-label="開啟選單"><i></i><i></i><i></i></button>
   <div id="over"><div class="ovc"><h2 id="overT">城門被攻破了</h2><p id="overTxt"></p><div class="ost" id="overStats"></div><p class="ogl" id="overGlory"></p><div class="opts" style="justify-content:center"><button id="cont" class="btn primary" hidden>繼續無盡守城</button><button id="again" class="btn primary">再守一次</button><button id="toTitle" class="btn">回到標題</button></div></div></div>
   <div id="tip" class="tip"><span id="tipTxt"></span></div>
-  <div id="leg" class="menu" hidden><div class="mp lgp"><div class="mt"><b class="lgt">傳承</b><span class="mg">榮耀 <b id="legGlory">0</b></span><button id="legClose" class="x">返回</button></div><div class="mb"><p class="sub">每一局結束都會得到榮耀（守住的夜數 ×3、打倒首領 ×10、勝利 +50）。在這裡換成永久加成，下一局開始生效。</p><div id="legList"></div></div></div></div>
+  <div id="leg" class="menu" hidden><div class="mp lgp"><div class="mt"><b class="lgt">傳承</b><span class="mg">榮耀 <b id="legGlory">0</b></span><button id="legClose" class="x">返回</button></div><div class="mb"><p class="sub">每一局結束都會得到榮耀（守住的波數 ×3、打倒首領 ×10、勝利 +50）。在這裡換成永久加成，下一局開始生效。</p><div id="legList"></div></div></div></div>
   <div id="cards" class="cards" hidden><div class="cbox"><h2 id="cardTitle"></h2><div id="cardList" class="clist"></div><button id="reroll" class="ib2" hidden>重抽一次（禮拜堂）</button></div></div>
   <div class="brk" id="brk" hidden><button id="prepBtn" class="btn">整備城堡</button><button id="nextBtn" class="btn primary"></button></div>
   <div id="intro" class="intro" hidden><div class="ilines" id="ilines"></div><div class="tbtns"><button id="contBtn" class="tb main" hidden>繼續守城</button><button id="newBtn" class="tb">新的守城</button><button id="legBtn" class="tb" hidden>傳承</button></div><p class="tst" id="tStats"></p><button id="startBtn" hidden></button><p class="itap" id="itap" hidden></p></div>
@@ -157,9 +157,9 @@ button{touch-action:manipulation}
         <button id="closeMenu" class="x">回到戰場</button>
       </div>
       <div class="mb">
-        <p class="lock" id="lockNote" hidden>戰鬥中無法整備。守住這一夜，就能升級城堡、夥伴與技能。</p>
+        <p class="lock" id="lockNote" hidden>戰鬥中無法整備。守住這一波，就能升級城堡、夥伴與技能。</p>
         <section data-p="castle">
-          <div class="stat"><span>城牆</span><div class="meter"><b id="hpFill"></b></div><strong id="hpTxt">100</strong><span>第 <b id="wave">1</b> 夜</span><span>擊倒 <b id="kills">0</b></span></div>
+          <div class="stat"><span>城牆</span><div class="meter"><b id="hpFill"></b></div><strong id="hpTxt">100</strong><span>第 <b id="wave">1</b> 波</span><span>擊倒 <b id="kills">0</b></span></div>
           <div class="cl"><div><b id="clName"></b><span>每升一級城牆耐久 +3%、城堡多一樣裝飾；每 5 級外觀進化，並解鎖更高的樓層與兵器。</span></div><button class="btn primary" id="bCastle"><b>升級城堡</b><span id="clNext"></span><i></i></button></div>
           <div class="shop">
             <button class="btn" id="bFloor"><b>加蓋一層</b><span>新樓層會來一位弓手夥伴</span><i></i></button>
@@ -181,7 +181,7 @@ button{touch-action:manipulation}
           <h3 class="sh">後備塔樓<span id="supInfo"></span></h3>
           <div class="shop" id="supList"></div>
         </section>
-        <section data-p="hero" hidden><p class="sub">主角只靠自己射殺怪物升級，跟金幣無關。每升一級得到 1 點，可以在兩夜之間分配。</p><div id="heroPanel"></div></section>
+        <section data-p="hero" hidden><p class="sub">主角只靠自己射殺怪物升級，跟金幣無關。每升一級得到 1 點，可以在兩波之間分配。</p><div id="heroPanel"></div></section>
         <section data-p="wep" hidden><p class="sub" id="wepInfo"></p><div id="wepList" class="wl"></div></section>
         <section data-p="crew" hidden><p class="sub">夥伴要自己射殺怪物才會得到經驗；Lv 5 與 Lv 10 可以轉職；裝備用金幣升級。</p><div id="crew"></div></section>
         <section data-p="skill" hidden><p class="sub">學會的技能會自動施放：冷卻結束後，你射出的下一箭就是特殊箭，射完再進入冷卻。好幾個技能同時好了，會合在同一發裡。</p><div id="skills"></div></section>
@@ -189,7 +189,7 @@ button{touch-action:manipulation}
           <h2 class="ttl">守城</h2>
           <div class="opts"><button id="snd" class="btn">聲音：開</button><button id="mus" class="btn">音樂：開</button><button id="fs" class="btn">全螢幕</button></div>
           <p class="sub">按住畫面瞄準，放開射箭，按越久飛越遠。城牆就是你的血量，倒了就輸。射中頭部傷害加倍，射中手腳有機會打斷。怪物死掉會掉金幣，自動飛進左上角的金庫。休息時夥伴會回壁爐邊烤火。</p>
-          <p class="sub">鍵盤：Esc 或 M 開關選單，Enter 提早迎戰下一夜。</p>
+          <p class="sub">鍵盤：Esc 或 M 開關選單，Enter 提早迎戰下一波。</p>
         </section>
       </div>
     </div>
@@ -784,7 +784,7 @@ function nightPlan(n){let p=WAVES[n];if(!p){const b=WAVES[26+((n-31)%4)];p={...b
   return {q,boss:(p.boss||[]).slice()}}
 function startWave(){
   S.wave++;inBreak=false;theme=themeOf(S.wave);rainD=[];const P=nightPlan(S.wave);spawnQ=P.q;bossQ=P.boss;toSpawn=spawnQ.length;spawnT=.6;bossPending=bossQ.length>0;
-  banner={t:'第 '+S.wave+' 夜'+(THEMES[theme]?'・'+THEMES[theme]:''),life:2.6};
+  banner={t:'第 '+S.wave+' 波'+(THEMES[theme]?'・'+THEMES[theme]:''),life:2.6};
   S.seen=S.seen||[];const nw=[...new Set([...spawnQ,...bossQ])].filter(k=>!S.seen.includes(k));
   if(nw.length){texts.push({x:W/2,y:340+DY*.6,t:'新敵人：'+nw.map(k=>MNAME[k]||k).join('、'),life:3.2,c:'#ffd166',s:22});S.seen.push(...nw)}
 }
@@ -1042,7 +1042,7 @@ function update(dt){
   if(banner){banner.life-=dt/ts;if(banner.life<=0)banner=null}
   shake=Math.max(0,shake-dt);wallJ=Math.max(0,wallJ-dt);
   if(S.hp<=0){S.hp=0;over=true;slow=0;
-    document.getElementById('overT').textContent='城門被攻破了';document.getElementById('cont').hidden=true;document.getElementById('overTxt').textContent='你撐到第 '+S.wave+' 夜，擊倒 '+S.kills+' 隻怪物，身邊有 '+S.floors+' 位夥伴。';
+    document.getElementById('overT').textContent='城門被攻破了';document.getElementById('cont').hidden=true;document.getElementById('overTxt').textContent='你撐到第 '+S.wave+' 波，擊倒 '+S.kills+' 隻怪物，身邊有 '+S.floors+' 位夥伴。';
     endRun(false);document.getElementById('over').classList.add('on')}
 }
 
@@ -1169,7 +1169,7 @@ function hud(){
   ctx.textAlign='left';ctx.font='700 13px "Noto Serif TC",serif';ctx.fillStyle='rgba(30,20,10,.8)';ctx.fillText('城牆 '+Math.ceil(S.hp)+' / '+S.maxHp,w+11,10);ctx.fillStyle='#f4ead2';ctx.fillText('城牆 '+Math.ceil(S.hp)+' / '+S.maxHp,w+10,9);
   ctx.beginPath();ctx.arc(8,30,7,0,7);ctx.fillStyle='#e8b43a';ctx.fill();ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#fff1b0';ctx.fillRect(5,26,2,5);
   ctx.font='700 17px Cinzel,"Noto Serif TC",serif';ctx.lineJoin='round';ctx.strokeStyle='rgba(30,20,10,.75)';ctx.lineWidth=3;ctx.strokeText(String(S.gold),22,36);ctx.fillStyle='#f6dc8a';ctx.fillText(String(S.gold),22,36);
-  const gw=ctx.measureText(String(S.gold)).width;ctx.font='700 13px "Noto Serif TC",serif';const wt='第 '+Math.max(1,S.wave)+(endless?'':' / '+NIGHTS)+' 夜'+(THEMES[theme]&&!inBreak?'・'+THEMES[theme]:'')+'　主角 Lv '+hero().lv;ctx.strokeText(wt,22+gw+16,35);ctx.fillStyle='#e8dcc0';ctx.fillText(wt,22+gw+16,35);
+  const gw=ctx.measureText(String(S.gold)).width;ctx.font='700 13px "Noto Serif TC",serif';const wt='第 '+Math.max(1,S.wave)+(endless?'':' / '+NIGHTS)+' 波'+(THEMES[theme]&&!inBreak?'・'+THEMES[theme]:'')+'　主角 Lv '+hero().lv;ctx.strokeText(wt,22+gw+16,35);ctx.fillStyle='#e8dcc0';ctx.fillText(wt,22+gw+16,35);
   let x=10;for(const k of Object.keys(SK)){const L=S.sk[k];if(!L)continue;const cd=skCd[k]/SK[k].cd(L),y=62;
     ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fillStyle=cd>0?'rgba(40,28,16,.8)':'rgba(110,60,20,.9)';ctx.fill();
     if(cd>0){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,13,-Math.PI/2,-Math.PI/2+Math.PI*2*cd);ctx.closePath();ctx.fillStyle='rgba(0,0,0,.55)';ctx.fill()}
@@ -1197,7 +1197,7 @@ function draw(){
   drawMounds();drawRams();drawWargs();drawBoneFx();drawBats();drawFog();
   drawWall();
   if(spikeImg)ctx.drawImage(spikeImg,WX-100,GROUND-60,110,64);
-  drawSiege();drawTorches();drawSupport();
+  drawSiege();drawSupport();
   towerLayer(towerBack);
   drawFires();
   if(sprOk){
@@ -1255,7 +1255,7 @@ addEventListener('keydown',ev=>{if(/INPUT|SELECT|TEXTAREA/.test(ev.target.tagNam
 
 // ---------- campaign, perks, support tower, siege, bats, bombers ----------
 const NIGHTS=30;
-const THEMES={plain:'',fog:'霧夜',rain:'雨夜',orc:'獸人突襲',bats:'蝠群',horde:'屍潮',boss:'首領來襲'};
+const THEMES={plain:'',fog:'濃霧',rain:'大雨',orc:'獸人突襲',bats:'蝠群',horde:'屍潮',boss:'首領來襲'};
 function themeOf(n){if(n%5===0)return 'boss';if(n<3)return 'plain';const h=Math.abs(Math.sin((n+1)*12.9898+(S.seed||0)*.0078233)*43758.5453)%1;return ['fog','orc','rain','bats','horde','plain','plain'][Math.floor(h*7)]}
 let theme='plain',rainD=[],bats=[],rocks=[],victory=false,endless=false,cardOpen=false,cardChoices=[],rerolls=0,balCd=2,catCd=3,catArm=0,balRec=0,balAng=Math.PI+.1,supLayer=null;
 const PK=k=>(S.perks&&S.perks[k])||0;
@@ -1279,8 +1279,8 @@ const PERKS={
 const wallMax=()=>Math.round(WALL[S.wallLv].hp*(1+.08*ML('wall'))*(1+.25*PK('fort'))*(1+.03*((S.cLv||1)-1))*(S.relic==='aegis'?1.3:1)*(1-.15*CU('rust')));
 // support tower
 const SX=TX+TW+12,SW=84;
-const SUP={forge:{n:'鐵匠鋪',d:'能打造主角的弓與弩；夥伴裝備便宜 30%，全員傷害 +10%'},infirm:{n:'醫護室',d:'每夜結束城牆回復 20%，夥伴受傷時間減半'},
-  chapel:{n:'禮拜堂',d:'祝福卡變成 4 選 1，還可以重抽一次'},watch:{n:'瞭望台',d:'夥伴射程 +150，準度提高 20%'},vault:{n:'金庫',d:'金幣 +25%，每夜結束拿 5% 利息（最多 60）'}};
+const SUP={forge:{n:'鐵匠鋪',d:'能打造主角的弓與弩；夥伴裝備便宜 30%，全員傷害 +10%'},infirm:{n:'醫護室',d:'每波結束城牆回復 20%，夥伴受傷時間減半'},
+  chapel:{n:'禮拜堂',d:'祝福卡變成 4 選 1，還可以重抽一次'},watch:{n:'瞭望台',d:'夥伴射程 +150，準度提高 20%'},vault:{n:'金庫',d:'金幣 +25%，每波結束拿 5% 利息（最多 60）'}};
 const SUP_COST=[120,220,350,500];
 const hasSup=k=>!!(S.sup&&S.sup.includes(k));
 const supRoof=()=>GROUND-BASE-S.sup.length*FH;
@@ -1406,7 +1406,7 @@ function nightEnd(){
   if(hasSup('infirm'))S.hp=Math.min(S.maxHp,S.hp+S.maxHp*.2);
   if(hasSup('vault')){const it=Math.min(60,Math.floor(S.gold*.05));if(it>0){S.gold+=it;texts.push({x:W/2,y:280+DY*.6,t:'+'+it+' 金庫利息',life:2,c:'#f2c14e',s:20})}}
   if(S.wave>=NIGHTS&&!endless){victory=true;over=true;banner=null;texts.length=0;
-    $('overT').textContent='天亮了';$('overTxt').textContent='你守住了灰石鎮整整 '+NIGHTS+' 夜，擊倒 '+S.kills+' 隻怪物。晨光照進河谷，鎮民從地窖走了出來。';
+    $('overT').textContent='天亮了';$('overTxt').textContent='你守住了灰石鎮整整 '+NIGHTS+' 波，擊倒 '+S.kills+' 隻怪物。晨光照進河谷，鎮民從地窖走了出來。';
     endRun(true);$('cont').hidden=false;$('over').classList.add('on');return}
   if(CU('rust')){S.gold+=80*CU('rust');texts.push({x:W/2,y:310+DY*.6,t:'+'+(80*CU('rust'))+' 腐蝕的獎賞',life:2,c:'#f2c14e',s:18})}
   rerolls=(hasSup('chapel')?1:0)+ML('reroll');const q=['bless'];if(S.wave%5===0&&CU('tyrant'))q.push('bless');if(S.wave%3===0)q.push('curse');if(Math.random()<.45)q.push('event');queueCards(q);
@@ -1582,17 +1582,16 @@ function drawMounds(){for(const m of mounds){ctx.beginPath();ctx.ellipse(m.x,GRO
 // ---------- curses, relics, events ----------
 const CURSES={
   blood:{n:'血月',bad:'怪物攻擊傷害 +30%',good:'金幣 +30%',c:'血'},
-  swarm:{n:'群聚',bad:'每夜怪物數量 +25%',good:'主角與夥伴經驗 +40%',c:'群'},
+  swarm:{n:'群聚',bad:'每波怪物數量 +25%',good:'主角與夥伴經驗 +40%',c:'群'},
   iron:{n:'鐵皮',bad:'怪物血量 +25%',good:'所有人的箭傷害 +15%',c:'鐵'},
   haste:{n:'疾行',bad:'怪物移動快 12%',good:'技能冷卻 -15%',c:'疾'},
-  dark:{n:'永夜',bad:'火把照明範圍 -22%',good:'主角暴擊率 +10%',c:'暗'},
   rust:{n:'腐蝕',bad:'城牆最大耐久 -15%',good:'每天早上多 80 金幣',c:'蝕'},
   elite:{n:'菁英潮',bad:'菁英怪出現機率加倍',good:'菁英怪掉的金幣再加倍',c:'菁'},
   tyrant:{n:'暴君',bad:'首領血量 +40%',good:'打倒首領多一張祝福',c:'暴'},
   sleepless:{n:'無眠',bad:'白天整備時間縮短 12 秒',good:'祝福卡多一張可以選',c:'眠'}};
 const RELICS={
   bow:{n:'祖傳長弓',d:'主角的箭傷害 +20%'},caravan:{n:'商隊契約',d:'開局多 150 金幣'},vet:{n:'老兵',d:'開局就有一層樓和一位 Lv 3 夥伴'},
-  aegis:{n:'守護聖物',d:'城牆最大耐久 +30%'},torch:{n:'火把匠之子',d:'開局 2 支火把，而且已是油燈火盆'},star:{n:'星辰護符',d:'祝福卡永遠多一張可以選'},
+  aegis:{n:'守護聖物',d:'城牆最大耐久 +30%'},star:{n:'星辰護符',d:'祝福卡永遠多一張可以選'},
   hunter:{n:'獵人直覺',d:'主角開局 Lv 3，有 2 點可以分配'},mason:{n:'石匠世家',d:'城堡開局 Lv 4'}};
 function applyRelic(k){S.relic=k;
   if(k==='caravan')S.gold+=150;
@@ -1606,8 +1605,7 @@ const EVENTS=[
   {n:'迷途弓手',d:'一位老弓手在城下討口熱湯。',need:()=>S.floors>0,o:[{t:'請他指導',d:'隨機一位夥伴 +2 級',f:()=>{const c=S.crew[Math.random()*S.crew.length|0];if(c)c.lv=Math.min(MAXLV,c.lv+2)}},{t:'收下謝禮',d:'+60 金幣',f:()=>{S.gold+=60}}]},
   {n:'古老祭壇',d:'城外的石台在黎明時發出微光。',o:[{t:'獻上城牆',d:'城牆耐久 -25%，換一張祝福',ok:()=>S.hp>S.maxHp*.3,f:()=>{S.hp-=S.maxHp*.25;cardQ.unshift('bless')}},{t:'離開',d:'不碰來路不明的東西',f:()=>{}}]},
   {n:'埋藏寶箱',d:'昨晚的爆炸翻出了一只舊箱子。',o:[{t:'撬開它',d:'得到一筆金幣',f:()=>{const g=60+S.wave*8;S.gold+=g;banner={t:'+'+g+' 金幣',life:1.5}}},{t:'交給主角研究',d:'主角得到半級經驗',f:()=>heroXp(heroNeed(hero().lv)*.5)}]},
-  {n:'火把油商',d:'他說他的油燒得又亮又久。',o:[{t:'買燈油',d:'60 金幣，火把品質 +1（不受城堡等級限制）',ok:()=>S.gold>=60&&S.torch.q<3,f:()=>{S.gold-=60;S.torch.q++}},{t:'買一支火把',d:'40 金幣，火把 +1',ok:()=>S.gold>=40&&S.torch.n<7,f:()=>{S.gold-=40;S.torch.n++}}]},
-  {n:'流浪鐵匠',d:'他背著鐵砧走了一整夜。',need:()=>S.floors>0,o:[{t:'請他打鐵',d:'50 金幣，每位夥伴隨機一項裝備 +1',ok:()=>S.gold>=50,f:()=>{S.gold-=50;for(const c of S.crew){const k=['w','s','r'][Math.random()*3|0];if(c.eq[k]<5)c.eq[k]++}}},{t:'請他喝酒',d:'城牆回復 15%',f:()=>{S.hp=Math.min(S.maxHp,S.hp+S.maxHp*.15)}}]},
+  {n:'流浪鐵匠',d:'他背著鐵砧走了一整天。',need:()=>S.floors>0,o:[{t:'請他打鐵',d:'50 金幣，每位夥伴隨機一項裝備 +1',ok:()=>S.gold>=50,f:()=>{S.gold-=50;for(const c of S.crew){const k=['w','s','r'][Math.random()*3|0];if(c.eq[k]<5)c.eq[k]++}}},{t:'請他喝酒',d:'城牆回復 15%',f:()=>{S.hp=Math.min(S.maxHp,S.hp+S.maxHp*.15)}}]},
   {n:'朝聖者',d:'一群朝聖者想在城裡借宿一天。',o:[{t:'收留他們',d:'城牆回復 30%',f:()=>{S.hp=Math.min(S.maxHp,S.hp+S.maxHp*.3)}},{t:'收過路費',d:'+50 金幣',f:()=>{S.gold+=50}}]}];
 let cardQ=[],cardMode='bless',curEv=null;
 const pickN=(arr,n)=>{const p=[...arr],r=[];while(r.length<n&&p.length)r.push(p.splice(Math.random()*p.length|0,1)[0]);return r};
@@ -1626,7 +1624,7 @@ function nextCard(){
 function openCards(){queueCards(['bless'])}
 function renderCards(){
   const m=cardMode,box=$('cards');box.className='cards '+m;
-  $('cardTitle').textContent=m==='bless'?'第 '+S.wave+' 夜守住了・選一張祝福':m==='curse'?'詛咒祭壇・必須選一張（每張都附帶獎賞）':m==='relic'?'出發之前・帶上一件傳家之物':'黎明・'+curEv.n+'：'+curEv.d;
+  $('cardTitle').textContent=m==='bless'?'第 '+S.wave+' 波守住了・選一張祝福':m==='curse'?'詛咒祭壇・必須選一張（每張都附帶獎賞）':m==='relic'?'出發之前・帶上一件傳家之物':'黎明・'+curEv.n+'：'+curEv.d;
   $('cardList').innerHTML=cardChoices.map(k=>{
     if(m==='bless'){const P=PERKS[k],c=PK(k);return '<button class="card" data-k="'+k+'"><b>'+P.n+(P.max>1&&P.max<99?' '+(c+1)+'/'+P.max:'')+'</b><span>'+P.d+'</span></button>'}
     if(m==='curse'){const C=CURSES[k];return '<button class="card cu" data-k="'+k+'"><b>'+C.n+(CU(k)?' ×'+(CU(k)+1):'')+'</b><span class="bad">'+C.bad+'</span><span class="good">獎賞：'+C.good+'</span></button>'}
@@ -1771,7 +1769,7 @@ const LEG={
   gold:{n:'家族金庫',max:5,cost:[10,20,35,55,80],d:L=>'開局多 '+(40*L)+' 金幣'},
   wall:{n:'祖傳石匠',max:5,cost:[12,25,40,60,85],d:L=>'城牆最大耐久 +'+(8*L)+'%'},
   hero:{n:'弓術傳承',max:3,cost:[30,60,100],d:L=>'主角開局就有 '+L+' 個天賦點'},
-  reroll:{n:'禱告',max:2,cost:[40,90],d:L=>'每夜的祝福可以重抽 '+L+' 次'},
+  reroll:{n:'禱告',max:2,cost:[40,90],d:L=>'每波的祝福可以重抽 '+L+' 次'},
   cards:{n:'先知',max:1,cost:[80],d:L=>'祝福卡多一張可以選'},
   relic:{n:'寶庫鑰匙',max:1,cost:[60],d:L=>'開局遺物變成四選一'},
   forge:{n:'傳說鍛造',max:1,cost:[70],d:L=>'鐵匠鋪可以打造精靈長弓與龍骨弩'},
@@ -1786,16 +1784,16 @@ function resetWorld(){clearPhysics();for(const d of debris)M&&engine&&M.Composit
   enemies=[];arrows=[];parts=[];texts=[];bubbles=[];comps=[];toSpawn=0;over=false;banner=null;dropT=-1;$('over').classList.remove('on')}
 function rebuildAll(){syncComps();buildTower();S.maxHp=wallMax();S.hp=Math.min(S.hp,S.maxHp);buildWall();buildSpikes();buildSupport();shown.hero=shown.crew=shown.sk=shown.wep=shown.sup=null}
 function newRun(){resetWorld();clearSave();S=fresh();S.gold+=40*ML('gold');hero().pts+=ML('hero');rebuildAll();S.hp=S.maxHp;inBreak=false;nextAuto=2;setMenu(false);runStart=Date.now();setTimeout(()=>queueCards(['relic']),300)}
-function continueRun(){const d=loadSave();if(!d)return newRun();resetWorld();S=Object.assign(fresh(),d.S);rebuildAll();inBreak=true;nextAuto=30;setMenu(false);banner={t:'第 '+S.wave+' 夜之後・繼續守城',life:2.2}}
+function continueRun(){const d=loadSave();if(!d)return newRun();resetWorld();S=Object.assign(fresh(),d.S);rebuildAll();inBreak=true;nextAuto=30;setMenu(false);banner={t:'第 '+S.wave+' 波之後・繼續守城',life:2.2}}
 let runStart=Date.now();
 function runGlory(win){return S.wave*3+(S.bossKills||0)*10+(win?50:0)}
 function endRun(win){const g=runGlory(win);META.glory+=g;META.total+=g;META.runs++;if(win)META.wins++;META.best=Math.max(META.best,S.wave);lsSet(META_K,META);clearSave();
   const mins=Math.max(1,Math.round((Date.now()-runStart)/60000));
-  $('overStats').innerHTML='<span>守住 <b>'+(win?S.wave:Math.max(0,S.wave-1))+'</b> 夜</span><span>擊倒 <b>'+S.kills+'</b></span><span>首領 <b>'+(S.bossKills||0)+'</b></span><span>主角 <b>Lv '+hero().lv+'</b></span><span>城堡 <b>Lv '+(S.cLv||1)+'</b></span><span>約 <b>'+mins+'</b> 分鐘</span>';
+  $('overStats').innerHTML='<span>守住 <b>'+(win?S.wave:Math.max(0,S.wave-1))+'</b> 波</span><span>擊倒 <b>'+S.kills+'</b></span><span>首領 <b>'+(S.bossKills||0)+'</b></span><span>主角 <b>Lv '+hero().lv+'</b></span><span>城堡 <b>Lv '+(S.cLv||1)+'</b></span><span>約 <b>'+mins+'</b> 分鐘</span>';
   $('overGlory').textContent='+'+g+' 榮耀（共 '+META.glory+'）';}
 // title screen
-function titleUi(){const d=loadSave();$('contBtn').hidden=!d;if(d)$('contBtn').textContent='繼續守城（第 '+d.S.wave+' 夜之後）';
-  $('tStats').textContent=META.runs?'榮耀 '+META.glory+'・最佳紀錄 第 '+META.best+' 夜・勝利 '+META.wins+' 次':'';$('legBtn').hidden=!META.runs&&!META.glory}
+function titleUi(){const d=loadSave();$('contBtn').hidden=!d;if(d)$('contBtn').textContent='繼續守城（第 '+d.S.wave+' 波之後）';
+  $('tStats').textContent=META.runs?'榮耀 '+META.glory+'・最佳紀錄 第 '+META.best+' 波・勝利 '+META.wins+' 次':'';$('legBtn').hidden=!META.runs&&!META.glory}
 function legUi(){$('legGlory').textContent=META.glory;
   $('legList').innerHTML=Object.keys(LEG).map(k=>{const T=LEG[k],L=ML(k),c=T.cost[L];return '<div class="lg"><div><b>'+T.n+' <small>'+L+' / '+T.max+'</small></b><span>'+(L?T.d(L):'尚未解鎖')+(L<T.max?'　→　'+T.d(L+1):'')+'</span></div><button data-leg="'+k+'"'+(L>=T.max||META.glory<c?' disabled':'')+'>'+(L>=T.max?'已滿':c+' 榮耀')+'</button></div>'}).join('')+
   '<h3 class="sh">解鎖遺物</h3>'+Object.keys(LOCKED_RELICS).map(k=>{const has=META.unl.includes(k),c=LOCKED_RELICS[k];return '<div class="lg"><div><b>'+RELICS[k].n+'</b><span>'+RELICS[k].d+'</span></div><button data-rel="'+k+'"'+(has||META.glory<c?' disabled':'')+'>'+(has?'已解鎖':c+' 榮耀')+'</button></div>'}).join('')}
@@ -1812,7 +1810,7 @@ function tipsTick(dt){
       if(S.wave>=3&&(S.cLv||1)===1&&S.gold>=cCost(1))tip('castle','升級城堡會改變外觀，每 5 級解鎖更高的樓層、更強的城牆與兵器。');
       if(hasSup('forge'))tip('forge','鐵匠鋪開張了！「武器」分頁可以打造不同的弓與弩。');
       if(S.hp<S.maxHp*.5)tip('fix','城牆受損了，可以在「城堡」分頁修補，或蓋醫護室。')}
-    if(cardOpen&&cardMode==='bless')tip('card','每守住一夜可以選一張祝福，效果整局都有效。');
+    if(cardOpen&&cardMode==='bless')tip('card','每守住一波可以選一張祝福，效果整局都有效。');
     if(cardOpen&&cardMode==='curse')tip('curse','詛咒祭壇：一定要選一張，但每張詛咒都附帶獎賞。');
     if(!inBreak&&enemies.some(e=>!e.gone&&e.aff))tip('elite','有光暈和名牌的是菁英怪，血比較厚，但掉兩倍金幣與經驗。')}
   const el=$('tip');if(over||intro){el.classList.remove('on');tipT=0;return}
@@ -1905,7 +1903,7 @@ function ui(){heroUi();wepUi();$('menuBtn').classList.toggle('dot',hero().pts>0&
   setTxt('clName',TIER_N[cTier()]+' · Lv '+S.cLv);setTxt('clNext',clNext());setTxt('torchDesc','目前 '+S.torch.n+' 支，照得到的怪夥伴才看得見、才會射');setTxt('tqDesc',S.torch.q<3?TQ[S.torch.q].n+' → '+TQ[S.torch.q+1].n+'（照明半徑 '+TQ[S.torch.q].r+' → '+TQ[S.torch.q+1].r+'）':'已是'+TQ[3].n);
   setTxt('spikeDesc',S.spikeLv<3?'牆前木樁 Lv '+(S.spikeLv+1)+'：刺傷並拖慢怪物':'木樁已滿級（Lv 3）');
   const pct=(100*S.hp/S.maxHp).toFixed(1)+'%';if(shown.hp!==pct){shown.hp=pct;$('hpFill').style.width=pct}
-  const show=inBreak&&!over&&!intro&&!paused&&!cardOpen,nt=show?'迎戰第 '+(S.wave+1)+' 夜（'+Math.ceil(nextAuto)+'）':'';
+  const show=inBreak&&!over&&!intro&&!paused&&!cardOpen,nt=show?'迎戰第 '+(S.wave+1)+' 波（'+Math.ceil(nextAuto)+'）':'';
   if(shown.nb!==nt){shown.nb=nt;$('nextBtn').textContent=nt;$('brk').hidden=!show}
   const lk=!canPrep();if(shown.lk!==lk){shown.lk=lk;$('menu').classList.toggle('locked',lk);$('lockNote').hidden=!lk}
   const sig=S.gold+'|'+S.crew.map((c,i)=>c.cls+c.lv+'.'+Math.floor(c.xp/xpNeed(c.lv)*20)+c.eq.w+c.eq.s+c.eq.r+(comps[i]&&comps[i].hurt>0?'h':'')).join(',')+S.dmgLvl;
