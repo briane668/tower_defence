@@ -433,7 +433,7 @@ function room(c,i){
   stone(c,x2,in0,24,yb-in0,12);
   plank(c,TX-8,top,TW+16,9);c.fillStyle='#1a0f08';c.fillRect(TX+106,top+1.5,22,6);c.strokeStyle=OL;c.lineWidth=1;c.strokeRect(TX+106,top+1.5,22,6);
 }
-const CI={},CIK=['p_bannerR','p_bannerB','p_shield','p_flower','p_ivy','p_lantern','p_bunting','p_gargoyle','p_pot','ground','floor','roof','wall1','wall2','wall3','wall4','turret1','turret2','turret3','room_forge','room_infirm','room_chapel','room_watch','room_vault'];let CIn=0;const CIok=()=>CIn===CIK.length;
+const CI={},CIK=['p_shield','p_flower','p_ivy','p_lantern','p_gargoyle','p_pot','ground','floor','roof','wall1','wall2','wall3','wall4','turret1','turret2','turret3','room_forge','room_infirm','room_chapel','room_watch','room_vault'];let CIn=0;const CIok=()=>CIn===CIK.length;
 for(const k of CIK){const im=new Image();im.onload=()=>{CI[k]=im;if(++CIn===CIK.length&&typeof S!=='undefined'){try{buildTower();buildWall();buildSupport()}catch(_){}}};im.src='castle/'+k+'.png'}
 function buildTower(){
   const n=S.floors,roof=GROUND-BASE-n*FH,LW=TW+60,by=GROUND-BASE;
@@ -455,7 +455,6 @@ function buildTower(){
     c.strokeStyle='#5a3d24';c.lineWidth=2.5;for(const lx of [TX+108,TX+124]){c.beginPath();c.moveTo(lx,GROUND);c.lineTo(lx,by+9);c.stroke()}for(let y=GROUND-7;y>by+9;y-=8){c.beginPath();c.moveTo(TX+108,y);c.lineTo(TX+124,y);c.stroke()}
     plank(c,TX-8,by,TW+16,9);c.fillStyle='#1a0f08';c.fillRect(TX+106,by+1.5,22,6);
     for(let i=0;i<n;i++)room(c,i);
-    if(cTier()<3){c.fillStyle='#4a3a2a';c.fillRect(TX+TW-10,roof-58,4,58);}c.strokeStyle=OL;c.lineWidth=1;c.strokeRect(TX+TW-10,roof-58,4,58);
   });
   towerFront=layer(LW,H,c=>{c.translate(-(TX-30),0);seed=57;
     for(let i=0;i<n;i++){const yb=GROUND-BASE-i*FH,top=yb-FH;plank(c,TX+4,top+9,8,FH-33,'#6b4a2c',true);stone(c,TX-4,yb-24,30,24,12)}
@@ -480,7 +479,7 @@ function buildWall(){
       stone(c,0,10,WW,h-10,11);stone(c,-6,h-16,WW+12,16,8);for(let x=-1;x<WW;x+=13)stone(c,x,0,9,11,9);
       if(L>=3)plank(c,-3,10,WW+6,7,'#5a3d24');
       if(L>=4){c.fillStyle='#5f6368';c.fillRect(-1,h-34,WW+2,22);c.strokeStyle=OL;c.lineWidth=1.2;c.strokeRect(-1,h-34,WW+2,22);c.fillStyle='#9a9ea3';for(const yy of [h-30,h-16])for(let xx=3;xx<WW;xx+=7){c.beginPath();c.arc(xx,yy,1.2,0,7);c.fill()}
-        c.fillStyle='#9a2f24';c.beginPath();c.moveTo(4,17);c.lineTo(16,17);c.lineTo(16,46);c.lineTo(10,40);c.lineTo(4,46);c.closePath();c.fill();c.strokeStyle=OL;c.stroke();c.fillStyle='#e8d6a8';c.fillRect(8.5,24,3,10)}}
+      }}
   });
   NOTCH=[];for(let i=0;i<10;i++)NOTCH.push(rnd());NOTCH[0]=0;NOTCH[9]=0;
   CR=[];for(let i=0;i<9;i++){let x=3+rnd()*(WW-6),y=14+rnd()*(h-30);const p=[[x,y]];for(let s=0;s<4;s++){x=Math.max(1,Math.min(WW-1,x+(rnd()-.5)*12));y+=4+rnd()*8;p.push([x,y])}CR.push(p)}
@@ -787,6 +786,11 @@ const KEYS={
   skel:{head:'skel_head',torso:'skel_torso',uarm:'skel_uarm',farm:'skel_farm',thigh:'skel_thigh',shin:'skel_shin',club:'skel_sword'},
   necro:{head:'necro_head',torso:'necro_torso',uarm:'necro_uarm',farm:'necro_farm',thigh:'necro_thigh',shin:'necro_shin',club:'necro_staff'},
   ogre:{head:'ogre_head',torso:'ogre_torso',uarm:'ogre_uarm',farm:'ogre_farm',thigh:'ogre_thigh',shin:'ogre_shin',club:'ogre_club'}};
+// Adjust atlas-space geometry once so poses, arrow hits and detached parts agree.
+Object.assign(SJ.orc_head,{w:242,h:350,pv:[103,275]});
+Object.assign(SJ.orc_torso,{w:431,h:748,pv:[222,441],neck:[241,56],sf:[279,137],sb:[120,132]});
+Object.assign(SJ.orc_uarm,{w:262,h:382,pv:[125,58],end:[116,348]});
+Object.assign(SJ.orc_farm,{w:212,h:395,pv:[128,29],end:[117,355]});
 const PAR={head:['torso','neck'],uF:['torso','sf'],fF:['uF','eF'],uB:['torso','sb'],fB:['uB','eB'],tF:['torso','hF'],sF:['tF','kF'],tB:['torso','hB'],sB:['tB','kB'],club:['fF','wF']};
 const ORDER=['uB','fB','tB','sB','tF','sF','torso','head','uF','fF','club'],BACK=new Set(['uB','fB','tB','sB']);
 const bang=p=>Math.atan2(p.end[1]-p.pv[1],p.end[0]-p.pv[0]),blen=p=>Math.hypot(p.end[0]-p.pv[0],p.end[1]-p.pv[1]);
@@ -795,7 +799,7 @@ function l2w(it,k,lx,ly){const p=SJ[it.key],c=Math.cos(it.rot),s=Math.sin(it.rot
 function w2l(x,y,rot,k,ox,oy,px,py){const c=Math.cos(-rot),s=Math.sin(-rot),dx=px-x,dy=py-y;return [(dx*c-dy*s)/k+ox,(dx*s+dy*c)/k+oy]}
 function solid(key,lx,ly){const p=SJ[key];if(lx<0||ly<0||lx>=p.w||ly>=p.h)return false;
   if(!AD)return lx>p.w*.12&&lx<p.w*.88&&ly>p.h*.12&&ly<p.h*.88;
-  const r=p.r,ax=r[0]+Math.min(r[2]-1,lx*p.F|0),ay=r[1]+Math.min(r[3]-1,ly*p.F|0);return AD[(ay*SPR.width+ax)*4+3]>110}
+  const r=p.r,ax=r[0]+Math.min(r[2]-1,lx*r[2]/p.w|0),ay=r[1]+Math.min(r[3]-1,ly*r[3]/p.h|0);return AD[(ay*SPR.width+ax)*4+3]>110}
 const FC={};function fimg(f){let c=FC[f];if(!c){c=document.createElement('canvas');c.width=SPR.width;c.height=SPR.height;const x=c.getContext('2d');x.filter=f;x.drawImage(SPR,0,0);FC[f]=c}return c}
 function drawSpr(key,x,y,rot,k,ox,oy,f){const p=SJ[key],r=p.r;ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(k,k);ctx.drawImage(f?fimg(f):SPR,r[0],r[1],r[2],r[3],-ox,-oy,p.w,p.h);ctx.restore()}
 function rig(keys,x,footY,P,k,fx,miss){
@@ -1034,7 +1038,7 @@ function spawn(type){
   rollElite(e);
   if(T.boss){
     e.x=fieldView().x+(boss?12:112);boss=e;
-    if(k==='boss')e.flag=true;
+    if(k==='boss')e.commanding=true;
     if(k==='lich')e.souls=[0,1,2];
     if(k==='ogreking')e.throwIn=3;
   }
@@ -1136,6 +1140,7 @@ function hitEnemy(a,e,inst,lx,ly){
   if(wardHit(e)){a.st='gone';detonateArrow(a,e);return}
   recoil(e,a,inst);
   const T=e.T,head=inst==='head',limb=inst!=='torso'&&!head,ang=Math.atan2(a.vy,a.vx);
+  if(head&&e.commanding)e.commanding=false;
   const d=Math.round(a.dmg*(head?(T.boss?1.5:2)+(a.owner==='p'?(curW().head||0)+(HS('heart')?.5:0):0):limb?.75:1)*(a.owner==='p'?(1+(T.k>=.07||T.boss?.15*HS('heavy'):0))*(T.boss&&HS('armor')?1.3:1):1)*(.92+Math.random()*.16));e.hp-=d;e.flash=.08;e.kb+=(a.owner==='p'?18:8)*e.kbRes;e.lastHit=a.owner;if(a.crit){texts.push({x:a.x,y:a.y-34,t:'暴擊',life:.8,c:'#ffb347',s:18});a.crit=0}
   blood(a.x,a.y,a.vx,T.blood,10);if(!T.dry)spray(a.x,a.y,ang,26);else boneChips(a.x,a.y,a.vx,3);arrowContact(a,head?'head':T.bone?'bone':'flesh');if(a.owner==='p')impact(head?'head':'hit',ang);else if(head)shake=Math.max(shake,.05);dmgText(a.x,a.y,d,head);if(PK('frost'))e.slowT=2;if(head&&PK('vamp'))S.hp=Math.min(S.maxHp,S.hp+3);
   if(a.kind==='fire'||a.kind==='blast'){e.burn=3.5;e.burnD=Math.max(e.burnD,a.dmg*.6*(theme==='rain'?.5:1));e.burnOwner=a.owner}
@@ -1630,7 +1635,7 @@ function hud(){
 }
 // Boss encounters. Keep the queue alive between the three final assaults.
 let boulders=[],finalStage=0,stageDelay=0,stageSize=0;
-const stages=['','霜火之陣','碎城之石','赤旗末戰'];
+const stages=['','霜火之陣','碎城之石','督軍決戰'];
 function spawnStep(dt){
   if(stageDelay>0){stageDelay-=dt;return}
   spawnT-=dt;
@@ -1651,7 +1656,6 @@ function spawnStep(dt){
   }
   spawnT=Math.max(.25,1.35-S.wave*.05)*(.5+Math.random());
 }
-function flagPoint(e){return {x:e.x-16,y:GROUND-e.T.k*AH-47}}
 function soulPoint(e,id){
   const angle=clock*1.45+id*Math.PI*2/3;
   return {x:e.x+Math.cos(angle)*75,y:GROUND-96+Math.sin(angle)*76};
@@ -1675,14 +1679,6 @@ function bossTargets(a){
   }
   for(const e of enemies){
     if(!e.T.boss||e.gone)continue;
-    if(e.flag){
-      const p=flagPoint(e);
-      if(Math.abs(a.x-p.x)<13&&a.y>=p.y-19&&a.y<=p.y+89){
-        e.flag=false;chips(a.x,a.y,14);combatSound('split',a.owner);
-        texts.push({...p,t:'戰旗折斷！',life:1.5,c:'#ffd478',s:22});
-        a.st='gone';detonateArrow(a);return true;
-      }
-    }
     if(e.souls)for(const id of e.souls){
       const p=soulPoint(e,id);
       if(Math.hypot(a.x-p.x,a.y-p.y)<20){
@@ -1693,7 +1689,7 @@ function bossTargets(a){
   return false;
 }
 function bossUpdate(dt,alive){
-  const leaders=alive.filter(e=>e.flag);
+  const leaders=alive.filter(e=>e.commanding);
   for(const e of alive){
     e.rallied=!e.T.boss&&leaders.some(l=>Math.abs(l.x-e.x)<370);
     if(e.k!=='ogreking'||e.x<fieldView().x)continue;
@@ -1722,17 +1718,6 @@ function bossUpdate(dt,alive){
 function drawBossEffects(){
   ctx.save();
   for(const e of enemies){
-    if(e.rallied){
-      ctx.fillStyle='#ffbb53';ctx.beginPath();ctx.moveTo(e.x-5,GROUND-5);ctx.lineTo(e.x,GROUND-12);ctx.lineTo(e.x+5,GROUND-5);ctx.fill();
-    }
-    if(e.flag){
-      const p=flagPoint(e),w=Math.sin(clock*5)*6;
-      ctx.save();ctx.translate(p.x,p.y);
-      ctx.fillStyle='#40251e';ctx.fillRect(-4,-16,8,108);ctx.fillStyle='#dba257';ctx.fillRect(-2,-16,2,105);
-      ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(6,-14);ctx.lineTo(0,-7);ctx.lineTo(-6,-14);ctx.closePath();shape('#f3bd5b');
-      ctx.beginPath();ctx.moveTo(-3,-7);ctx.quadraticCurveTo(-35,-16,-88,w);ctx.lineTo(-70,18+w);ctx.lineTo(-91,42+w);ctx.quadraticCurveTo(-45,30,-3,44);ctx.closePath();shape('#9a2821');
-      ctx.strokeStyle='#ffe0a0';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-54,7);ctx.lineTo(-37,30);ctx.lineTo(-20,7);ctx.lineTo(-37,17);ctx.closePath();ctx.stroke();ctx.restore();
-    }
     if(e.souls?.length){
       ctx.strokeStyle='rgba(105,255,241,.68)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,GROUND-96,75,0,7);ctx.stroke();
       for(const id of e.souls){
@@ -1762,7 +1747,7 @@ function bossBar(){
   const scale=Math.min(1.5,UIS),w=440*scale;
   group.forEach((e,i)=>{
     const y=16+i*67*scale,x=Math.max((W-w)/2,18+356*Math.min(1.9,UIS));
-    const hint=e.flag?'射斷旗桿，解除加速':e.k==='boss'?'戰旗已斷':e.souls?(e.souls.length?'擊碎魂火 × '+e.souls.length:'護盾已破'):'射碎飛來的巨石';
+    const hint=e.commanding?'命中頭部，解除加速':e.k==='boss'?'加速已解除':e.souls?(e.souls.length?'擊碎魂火 × '+e.souls.length:'護盾已破'):'射碎飛來的巨石';
     const prefix=S.wave===NIGHTS?finalStage+' / 3　':'';
     ctx.fillStyle='rgba(40,25,20,.91)';ctx.strokeStyle='#d0a365';ctx.lineWidth=2;
     ctx.beginPath();ctx.roundRect(x,y,w,59*scale,7);ctx.fill();ctx.stroke();
@@ -1811,7 +1796,6 @@ function draw(){
   towerLayer(towerFront);if(decoLayer)towerLayer(decoLayer);drawCrown();
   drawSiege();
   if(sprOk)for(const e of enemies)if(e.st==='climb')drawEnemy(e);
-  if(flagPos()){const fp=flagPos(),fy=fp.y,fx=fp.x,wv=Math.sin(clock*3.5)*5;ctx.beginPath();ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx+24,fy+4+wv,fx+44,fy+10);ctx.quadraticCurveTo(fx+24,fy+16+wv,fx,fy+22);ctx.closePath();shape('#9a2f24')}
   ctx.font='900 13px "Noto Serif TC",serif';ctx.textAlign='left';
   for(let i=0;i<S.floors;i++){const c=comps[i],cr=S.crew[i];if(!cr)continue;const top=roomY(i)-FH,h=c&&c.hurt>0;ctx.save();if(c.rest>.5)ctx.translate(-30,0);ctx.fillStyle=h?'#7a1e14':'#4a3220';ctx.fillRect(TX+50,top+13,42,17);ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.strokeRect(TX+50,top+13,42,17);ctx.fillStyle='#f4ead2';ctx.fillText(h?'受傷':'Lv '+cr.lv,TX+54,top+26);
     const f=cr.lv>=MAXLV?1:cr.xp/xpNeed(cr.lv);ctx.fillStyle='#2a1d12';ctx.fillRect(TX+50,top+31,42,4);ctx.fillStyle='#7ec8e3';ctx.fillRect(TX+50,top+31,42*f,4);
@@ -1917,11 +1901,10 @@ function buildSupport(){
     plank(c,SX-6,by,SW+12,8);
     for(let i=0;i<n;i++){const yb=by-i*FH;supRoom(c,S.sup[i],yb,yb-FH)}
     if(CIok())c.drawImage(CI.roof,0,0,CI.roof.width*.6,CI.roof.height,SX-6,roof-40,SW+12,56);else for(let x=SX-4;x<SX+SW;x+=26)stone(c,x,roof-16,16,16,8);
-    c.fillStyle='#4a3a2a';c.fillRect(SX+SW-14,roof-44,3,44)});
+  });
 }
 function drawSupport(){
   if(!supLayer)return;ctx.drawImage(supLayer,SX-10,0,(SW+20),H);
-  const roof=supRoof();{const fy=roof-44,fx=SX+SW-12,wv=Math.sin(clock*3.2+1)*4;ctx.beginPath();ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx-18,fy+3+wv,fx-32,fy+8);ctx.quadraticCurveTo(fx-18,fy+13+wv,fx,fy+16);ctx.closePath();shape('#2f5070')}
   ctx.save();ctx.globalCompositeOperation='lighter';
   S.sup.forEach((k,i)=>{const yb=GROUND-BASE-i*FH,f=flick(i+7);let gx=SX+SW/2,gy=yb-30,col='255,170,90',a=.18;
     if(k==='forge'){gx=SX+SW*.68;gy=yb-22;col='255,110,40';a=.45}else if(k==='chapel'){gx=SX+SW/2;gy=yb-40;col='255,210,140';a=.25}
@@ -2111,7 +2094,7 @@ const UNL={5:'外觀進化「石砌堡樓」：可蓋第 3 層、升石牆、弩
   10:'外觀進化「紅頂城堡」：第 4 層、高石牆、投石車、後備塔樓第 2 層、鐵籠火盆',
   15:'外觀進化「白石要塞」：第 5 層、後備塔樓第 3 層、聖火燈塔',
   20:'外觀進化「王冠城塞」：屋頂點起照亮整片戰場的王冠烽火，後備塔樓第 4 層'};
-const LVD=['','','門邊掛上一盞提燈','藤蔓爬上牆角','門口擺上盆花','','門上掛起家徽盾','鋪上石板台階','屋頂拉起彩旗串','每層窗台種滿花','','各層外牆點起壁燈','樓層間鑲上石雕飾帶','角樓頂裝上風向雞','左側再起一座小角樓','','屋頂四角立起石像鬼','門前種起修剪過的樹籬','大門換成鐵框拱門','屋簷掛起一串金色燈籠',''];
+const LVD=['','','門邊掛上一盞提燈','藤蔓爬上牆角','門口擺上盆花','','門上掛起家徽盾','鋪上石板台階','門邊再添一盞提燈','每層窗台種滿花','','各層外牆點起壁燈','樓層間鑲上石雕飾帶','角樓頂裝上風向雞','左側再起一座小角樓','','屋頂四角立起石像鬼','門前種起修剪過的樹籬','大門換成鐵框拱門','屋簷掛起一串金色燈籠',''];
 const clNext=()=>S.cLv>=CL_MAX?'城堡已是最高等級':'Lv '+(S.cLv+1)+'：'+(UNL[S.cLv+1]||LVD[S.cLv+1]+'；城牆耐久 +3%');
 let decoLayer=null;
 function buildDeco(){
@@ -2121,12 +2104,10 @@ function buildDeco(){
     if(L>=3){P('ivy',TX-12,GROUND-64,22);if(L>=12)P('ivy',TX+TW-14,GROUND-70,20)}
     if(L>=2)P('lantern',TX+18,GROUND-66,9);
     if(L>=4){P('pot',TX+128,GROUND-22,18);P('pot',TX+148,GROUND-20,16)}
-    if(L>=5)P(T>=4?'bannerB':'bannerR',TX+60,GROUND-74,16);
     if(L>=6)P('shield',TX+12,GROUND-90,16);
-    if(L>=8)P('bunting',TX-4,roof-14,TW-50);
+    if(L>=8)P('lantern',TX+TW-23,GROUND-66,9);
     if(L>=9)for(let i=0;i<n;i++){const yb=GROUND-BASE-i*FH;P('flower',TX-30,yb-33,28)}
     if(L>=11)for(let i=0;i<n;i++){const yb=GROUND-BASE-i*FH;P('lantern',TX+TW-6,yb-60,7)}
-    if(L>=15){P('bannerR',TX+TW-30,GROUND-74,14)}
     if(L>=16){P('gargoyle',TX+52,roof-46,0.001+18);P('gargoyle',TX+TW-74,roof-46,18)}
     if(L>=17){P('pot',TX+TW-6,GROUND-30,16);P('pot',TX-28,GROUND-28,16)}
     if(T>=3){const im=CI['turret'+(T>=5?3:T>=4?2:1)],tw=48,th=tw*im.height/im.width;c.drawImage(im,TX+TW-tw+4,roof-th+4,tw,th);if(L>=14)c.drawImage(im,TX-16,roof-th*.7+4,tw*.7,th*.7)}
@@ -2142,8 +2123,6 @@ function buildDeco(){
     if(L>=4)for(const x of [TX+150,TX+166]){c.beginPath();c.moveTo(x-5,GROUND);c.lineTo(x+5,GROUND);c.lineTo(x+6,GROUND-9);c.lineTo(x-6,GROUND-9);c.closePath();c.fillStyle='#a0522d';c.fill();c.strokeStyle=OL;c.lineWidth=1;c.stroke();flower(x-6,GROUND-9)}
     if(L>=6){c.save();c.translate(TX+8,GROUND-58);c.beginPath();c.moveTo(-8,-8);c.lineTo(8,-8);c.lineTo(8,2);c.quadraticCurveTo(8,9,0,12);c.quadraticCurveTo(-8,9,-8,2);c.closePath();c.fillStyle=T>=4?'#2f5070':'#8a2f24';c.fill();c.strokeStyle=T>=4?'#e0c070':OL;c.lineWidth=1.5;c.stroke();c.fillStyle='#e8d6a8';c.fillRect(-1.2,-5,2.4,13);c.fillRect(-5,-1,10,2.4);c.restore()}
     if(L>=7){stone(c,TX-14,GROUND-5,34,5,6);stone(c,TX-8,GROUND-9,24,4,6)}
-    if(L>=8){const x0=TX-6,x1=TX+TW-44,y0=roof-17;c.strokeStyle='#3a2a1c';c.lineWidth=1;c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo((x0+x1)/2,y0+16,x1,y0);c.stroke();
-      for(let i=1;i<12;i++){const t=i/12,x=x0+t*(x1-x0),y=y0+16*2*t*(1-t);c.fillStyle=['#c0432e','#e8b43a','#2f5070'][i%3];c.beginPath();c.moveTo(x-4,y);c.lineTo(x+4,y);c.lineTo(x,y+9);c.closePath();c.fill()}}
     if(L>=9)for(let i=0;i<n;i++){const yb=GROUND-BASE-i*FH;if(CIok())flower(TX-26,yb-25);else flower(TX-2,yb-24)}
     if(L>=11)for(let i=0;i<n;i++){const yb=GROUND-BASE-i*FH;c.fillStyle='#2a2a2e';c.fillRect(TX-9,yb-52,4,8);c.fillStyle='#ffd27a';c.fillRect(TX-8.5,yb-56,3,4)}
     if(T>=3&&CIok()){const im=CI['turret'+(T>=5?3:T>=4?2:1)],tw=48,th=tw*im.height/im.width;c.drawImage(im,TX+TW-tw+4,roof-th+4,tw,th);if(L>=14)c.drawImage(im,TX-16,roof-th*.7+4,tw*.7,th*.7)}
@@ -2159,7 +2138,6 @@ function buildDeco(){
     if(T>=5&&!CIok()){const x=TX+TW-16,y=roof-50-48;c.fillStyle='#e0b43a';c.beginPath();c.moveTo(x-12,y);c.lineTo(x-12,y-14);c.lineTo(x-6,y-8);c.lineTo(x,y-18);c.lineTo(x+6,y-8);c.lineTo(x+12,y-14);c.lineTo(x+12,y);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=1.3;c.stroke();c.fillStyle='#c0432e';c.beginPath();c.arc(x,y-5,2.5,0,7);c.fill()}
   });
 }
-function flagPos(){const T=cTier(),r=roofY()-lift();if(CIok()&&T>=3)return null;if(T>=5)return {x:TX+TW-16,y:r-50-48-44};if(T>=3)return {x:TX+TW-16,y:r-50-48-(S.cLv>=13?14:0)-22};return {x:TX+TW-8,y:r-58}}
 function drawCrown(){if(cTier()<5)return;const p=CIok()?{x:TX+TW-20,y:roofY()-lift()-48*291/120+8}:{x:TX+TW-16,y:roofY()-lift()-50-48-22};fireFX(p.x,p.y+4,1.3,9);ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(p.x,p.y,4,p.x,p.y,120);g.addColorStop(0,'rgba(255,200,90,.5)');g.addColorStop(1,'rgba(255,160,60,0)');ctx.fillStyle=g;ctx.fillRect(p.x-120,p.y-120,240,240);ctx.restore()}
 // ---------- elites ----------
 const AFF={regen:{n:'再生',c:'120,210,110'},split:{n:'分裂',c:'210,150,230'},fp:{n:'火焰免疫',c:'255,140,60'},swift:{n:'迅捷',c:'120,200,230'},giant:{n:'巨力',c:'232,196,106'}};
