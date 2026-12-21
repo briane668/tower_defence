@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="720" viewBox="0 0 320 240">
+  <defs>
+    <linearGradient id="oak" x2="0" y2="1">
+      <stop stop-color="#e1ab62"/><stop offset=".48" stop-color="#996035"/><stop offset="1" stop-color="#58351f"/>
+    </linearGradient>
+    <linearGradient id="iron" x2=".2" y2="1">
+      <stop stop-color="#e4d7b3"/><stop offset=".32" stop-color="#88857b"/><stop offset="1" stop-color="#3b3a42"/>
+    </linearGradient>
+    <linearGradient id="hide" x2=".1" y2="1">
+      <stop stop-color="#462f39"/><stop offset=".65" stop-color="#96505a"/><stop offset="1" stop-color="#d88c68"/>
+    </linearGradient>
+    <pattern id="tiles" width="18" height="9" patternUnits="userSpaceOnUse">
+      <path fill="#914431" stroke="#422520" stroke-width="1" d="M0 0H18V9H0Z"/>
+      <path fill="#c66f45" stroke="none" d="M1 5L17 3V7L1 8Z"/>
+    </pattern>
+    <g id="wheel">
+      <circle r="12" fill="#503626"/><path d="M0-10V10M-10 0H10M-7-7L7 7M-7 7L7-7" stroke="#bd874b" stroke-width="2"/>
+      <circle r="10" stroke="#836043" stroke-width="3" fill="none"/>
+      <circle r="4" fill="url(#iron)"/><circle r="1.5" fill="#322921" stroke="none"/>
+    </g>
+  </defs>
+  <g stroke="#302120" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" fill="url(#oak)">
+    <!-- Ram carriage, 140 x 90. The suspended log and wheels move separately. -->
+    <path d="M9 76L39 9H50L22 76ZM101 76L81 10H91L114 76Z"/>
+    <path d="M20 64L42 14M104 67L87 15" stroke="#e1b678"/>
+    <path d="M4 64H129V76H4Z"/><path d="M6 67H125M22 71L55 70M71 72H106" stroke="#e5ac6a"/>
+    <path d="M19 37L33 7H105L120 37Z" fill="url(#tiles)"/>
+    <path d="M31 6L104 5L108 10H29ZM15 34H122L120 40H16Z"/>
+    <path d="M20 35L32 6H37L26 35ZM108 35L100 6H105L118 35Z" fill="url(#iron)"/>
+    <path d="M111 14L128 20V73H111Z"/>
+    <path d="M109 25H130V31H109ZM109 57H130V63H109Z" fill="url(#iron)"/>
+    <path d="M54 7H85V44L69 54L54 44Z" fill="#742b21"/>
+    <path d="M59 12H80V41L69 48L59 41Z" fill="none" stroke="#e4ae62"/>
+    <path d="M62 21L69 27L77 21L73 34L69 40L65 34Z" fill="#ebcb8e"/>
+    <path d="M61 15H77" stroke="#f3da9a"/>
+    <!-- Banded battering head, x=150 y=0, 160 x 40 -->
+    <g transform="translate(150 0)">
+      <path d="M3 13H133V28H3Z"/><path d="M5 16H112M11 23L71 21M98 24H128" stroke="#e0a961"/>
+      <path d="M9 11H15V29H9ZM85 11H91V29H85ZM113 10H122V30H113Z" fill="url(#iron)"/>
+      <path d="M125 7L147 9L157 18L156 26L137 32L125 28Z" fill="url(#iron)"/>
+      <path d="M131 13Q120 1 146 4L139 8Q129 7 138 15Z" fill="#deb66f"/>
+      <path d="M141 15L149 17L143 20Z" fill="#ffb747"/>
+    </g>
+    <use xlink:href="#wheel" x="166" y="60"/>
+    <!-- Catapult chassis, x=0 y=100, 76 x 60 -->
+    <g transform="translate(0 100)">
+      <path d="M11 40L33 7H43L65 40H51L37 17L23 40Z"/>
+      <path d="M17 37L34 11M43 14L59 37" stroke="#edc280"/>
+      <path d="M4 34H72V45H4Z"/><path d="M7 37H70" stroke="#ddaf74"/>
+      <path d="M32 8H44V45H32Z"/>
+      <path d="M28 25H48M29 28H47M29 31H47" stroke="#dfb972" stroke-width="2.5"/>
+      <circle cx="38" cy="11" r="7" fill="url(#iron)"/><circle cx="38" cy="11" r="3"/>
+      <use xlink:href="#wheel" x="16" y="46"/><use xlink:href="#wheel" x="60" y="46"/>
+    </g>
+    <!-- Ballista, x=90 y=100, 80 x 60 -->
+    <g transform="translate(90 100)">
+      <path d="M4 22L71 25L69 35L5 39Z"/>
+      <path d="M10 25L63 28M10 35L58 32" stroke="#ecc487"/>
+      <path d="M14 22H22V38H14ZM36 23H42V36H36Z" fill="url(#iron)"/>
+      <path d="M52 2Q84 30 52 58L46 56Q65 29 46 4Z" fill="url(#iron)"/>
+      <path d="M53 7Q77 31 52 53" stroke="#e1cf9e" fill="none"/>
+      <circle cx="60" cy="30" r="8" fill="#b77938"/><circle cx="60" cy="30" r="4" fill="url(#iron)"/>
+      <path d="M45 3L56 2M45 57L56 58" stroke="#b0472f" stroke-width="4"/>
+    </g>
+    <!-- Bat wing, x=180 y=100, 72 x 60 -->
+    <g transform="translate(180 100)">
+      <path d="M3 40Q19 8 39 7Q60 6 70 29Q52 18 48 41Q32 30 28 48Q15 38 5 55Z" fill="url(#hide)"/>
+      <path d="M4 42Q21 9 39 9L46 2M38 10Q48 20 48 40M38 10Q28 24 28 47M38 10L7 48" fill="none" stroke-width="3"/>
+      <path d="M9 34Q21 12 35 10M43 13L48 28M33 17L29 33" fill="none" stroke="#d69473"/>
+    </g>
+    <!-- Bat face, x=260 y=100, 52 x 60 -->
+    <g transform="translate(260 100)">
+      <path d="M18 49L10 56L14 41M33 47L42 56L38 39" fill="#48353c"/>
+      <path d="M11 30Q7 49 26 54Q45 49 41 30L48 4Q34 5 31 16H21Q19 6 4 3Z" fill="#392d36"/>
+      <path d="M10 10L15 23L19 18ZM42 10L37 23L33 18Z" fill="#c16a60"/>
+      <path d="M10 26Q23 10 42 26L34 42L26 48L18 42Z" fill="#68505a"/>
+      <path d="M13 25L24 29L19 33ZM39 25L28 29L33 33Z" fill="#ffb337"/>
+      <path d="M18 36H34L30 44L26 39L22 44Z" fill="#fff3ca"/>
+    </g>
+  </g>
+</svg>
