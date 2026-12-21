@@ -285,7 +285,7 @@ python3 -m http.server 8000   # 用 http 開，命中判定才能讀圖集 alpha
 4. **城堡**：`room()`、`buildTower()`（產生前後兩層離屏畫布）、`buildWall()`、`buildSpikes()`、`drawWall()`（依損傷裁切、畫裂痕）、`drawFires()`、`drawLights()`、`coolOutside()`、`drawRester()`（坐下或走路的夥伴）。
 5. **聲音**：`initAudio()`、`combatSound()`、`sfx()`。
 6. **物理**：`initPhysics()`，靜態地面、城堡、城牆。
-7. **骨架**：`SJ`（圖集與關節資料）、`rig()`（解出各零件的世界座標）、`archerRig()`（含拉弓手的兩段反向運動學）、`drawSpr()`、`solid()`（alpha 命中判定）、`makeRag()`（布娃娃）、`drawShard()`、血漬函式。
+7. **骨架**：`SJ`（圖集與關節資料）、`rig()`（解出各零件的世界座標）、`archerRig()`（夥伴用兩段反向運動學，主角另算側視拉弓與取箭姿勢）、`drawSpr()`、`solid()`（alpha 命中判定）、`makeRag()`（布娃娃）、`drawShard()`、血漬函式。
 8. **遊戲邏輯**：
    - 職業與裝備：`CLS`、`cstat()`（計算夥伴最終數值）。
    - 成長與掉落：`giveXp()`、`dropCoins()`。
@@ -314,7 +314,8 @@ python3 -m http.server 8000   # 用 http 開，命中判定才能讀圖集 alpha
   - 跑者 0.041
   - 大隻獸人 0.07
   - 首領 0.13
-- 怪物朝右；弓手朝左（圖已鏡像）。
+- 怪物朝右，弓手朝左。灰燼遊俠沿用主角骨架，`ranger()` 分三層畫出披風、板甲、兜帽和手臂。弓弦取 `A.H`，取箭時右手取 `R.j.wB`，讓手能離弦。披風依遊戲時間、蓄力、放箭、雨勢與整備狀態變形。
+- `rangerRank()` 從現有主角等級推算外觀，無須改存檔。`castle/ash-ranger.png` 為原始概念圖，主角頁透過 CSS 顯示其中的肖像。
 - 弓手的弓、弩、箭都是程式畫的，不是圖片。
 
 ### 存檔與傳承
