@@ -170,11 +170,6 @@ button{touch-action:manipulation}
             <button class="btn" id="bSpike"><b>拒馬木樁</b><span id="spikeDesc"></span><i></i></button>
             <button class="btn" id="bFix"><b>修補城牆</b><span>城牆 +30% 耐久</span><i></i></button>
           </div>
-          <h3 class="sh" hidden>火把與視野</h3>
-          <div class="shop" hidden>
-            <button class="btn" id="bTorch"><b>多立一支火把</b><span id="torchDesc"></span><i></i></button>
-            <button class="btn" id="bTq"><b>升級火把</b><span id="tqDesc"></span><i></i></button>
-          </div>
           <h3 class="sh">城牆兵器</h3>
           <div class="shop">
             <button class="btn" id="bBal"><b>弩炮</b><span id="balDesc"></span><i></i></button>
@@ -1873,14 +1868,13 @@ $('toTitle').addEventListener('click',()=>{resetWorld();S=fresh();rebuildAll();s
 $('tip').addEventListener('click',()=>{tipT=.01});
 $('mus').addEventListener('click',()=>{initAudio();setMusic(!musicOn)});
 
-const costs={bCastle:()=>S.cLv<CL_MAX?cCost(S.cLv):undefined,bTorch:()=>S.torch.n<Math.max(lim('torch'),S.relic==='torch'?2:0)&&S.torch.n<7?50+35*S.torch.n:undefined,bTq:()=>S.torch.q<3&&S.torch.q<lim('tq')?TQ_COST[S.torch.q+1]:undefined,
+const costs={bCastle:()=>S.cLv<CL_MAX?cCost(S.cLv):undefined,
   bFloor:()=>S.floors<lim('floors')?FLOOR_COST[S.floors]:undefined,bDmg:()=>S.dmgLvl<5?Math.round(40*Math.pow(1.5,S.dmgLvl)):undefined,bWall:()=>S.wallLv<4&&S.wallLv<lim('wall')?WALL_COST[S.wallLv+1]:undefined,bSpike:()=>S.spikeLv<3?SPIKE_COST[S.spikeLv]:undefined,bFix:()=>S.hp<S.maxHp?20+10*S.wallLv:undefined,bBal:()=>S.bal<3&&cTier()>=2?BAL_COST[S.bal]:undefined,bCat:()=>S.cat<3&&cTier()>=3?CAT_COST[S.cat]:undefined};
-const UNDEF={bCastle:'已達最高',bTorch:()=>S.torch.n>=7?'已滿':'城堡 Lv '+needLv('torch',S.torch.n+1)+' 解鎖',bTq:()=>S.torch.q>=3?'已滿級':'城堡 Lv '+needLv('tq',S.torch.q+1)+' 解鎖',bFloor:()=>S.floors>=5?'已滿 5 層':'城堡 Lv '+needLv('floors',S.floors+1)+' 解鎖',bDmg:'已滿 5 級',bWall:()=>S.wallLv>=4?'已滿級':'城堡 Lv '+needLv('wall',S.wallLv+1)+' 解鎖',bSpike:'已滿級',bFix:'城牆完好',bBal:()=>S.bal>=3?'已滿級':'城堡 Lv 5 解鎖',bCat:()=>S.cat>=3?'已滿級':'城堡 Lv 10 解鎖'};
+const UNDEF={bCastle:'已達最高',bFloor:()=>S.floors>=5?'已滿 5 層':'城堡 Lv '+needLv('floors',S.floors+1)+' 解鎖',bDmg:'已滿 5 級',bWall:()=>S.wallLv>=4?'已滿級':'城堡 Lv '+needLv('wall',S.wallLv+1)+' 解鎖',bSpike:'已滿級',bFix:'城牆完好',bBal:()=>S.bal>=3?'已滿級':'城堡 Lv 5 解鎖',bCat:()=>S.cat>=3?'已滿級':'城堡 Lv 10 解鎖'};
 const buy={
   bCastle:()=>{const t0=cTier();S.cLv++;const o=S.maxHp;S.maxHp=wallMax();S.hp+=S.maxHp-o;buildTower();sfx('lvl');shake=.2;
     for(let i=0;i<40;i++)parts.push({x:TX+Math.random()*TW,y:roofY()+Math.random()*(GROUND-roofY()),vx:(Math.random()-.5)*60,vy:-30-Math.random()*80,life:1.2,c:'#ffd36a',s:2,up:1});
     banner={t:cTier()>t0?'城堡進化：'+TIER_N[cTier()]:'城堡 Lv '+S.cLv,life:2.4};shown.sup=null},
-  bTorch:()=>{S.torch.n++;sfx('coin')},bTq:()=>{S.torch.q++;banner={t:'火把升級：'+TQ[S.torch.q].n,life:1.8};sfx('lvl')},
   bFloor:()=>{S.floors++;syncComps();buildTower();dropF=S.floors-1;dropT=0;dropDust=false;
     bubbles.push({i:S.floors-1,t:'我來幫忙了！',life:2.2})},
   bDmg:()=>{S.dmgLvl++},bFix:()=>{S.hp=Math.min(S.maxHp,S.hp+S.maxHp*.3)},
@@ -1902,7 +1896,7 @@ function ui(){heroUi();wepUi();$('menuBtn').classList.toggle('dot',hero().pts>0&
   setTxt('gold',String(S.gold));setTxt('wave',String(Math.max(1,S.wave)));setTxt('kills',String(S.kills));setTxt('hpTxt',Math.ceil(S.hp)+'');setTxt('wallDesc',S.wallLv<4?'目前'+WALL[S.wallLv].n+'，升成'+WALL[S.wallLv+1].n+'（耐久 '+WALL[S.wallLv+1].hp+'）':'已是最堅固的'+WALL[4].n);setTxt('balDesc',S.bal<3?'架在牆頂，平射巨箭穿透一整排（Lv '+(S.bal+1)+'：傷害 '+[0,80,125,180][S.bal+1]+'）':'弩炮已滿級');setTxt('catDesc',S.cat<3?'放在牆後，往怪物最密集處拋石（Lv '+(S.cat+1)+'：傷害 '+[0,90,140,200][S.cat+1]+'）':'投石車已滿級');
   {const sg=S.gold+'|'+S.sup.join(',')+canPrep()+S.cLv;if(shown.sup!==sg){shown.sup=sg;const n=S.sup.length,c=SUP_COST[n],cap=lim('sup');$('supInfo').textContent=n>=4?'（4 層已滿）':n>=cap?'（城堡 Lv '+needLv('sup',n+1)+' 才能蓋第 '+(n+1)+' 層）':'（第 '+(n+1)+' 層：'+c+' 金幣）';
     $('supList').innerHTML=Object.keys(SUP).map(k=>{const has=S.sup.includes(k);return '<button class="btn" data-sup="'+k+'"'+(has||n>=cap||S.gold<c||!canPrep()?' disabled':'')+'><b>'+SUP[k].n+(has?'（已建）':'')+'</b><span>'+SUP[k].d+'</span><i>'+(has?'已建造':n>=4?'已滿':n>=cap?'需要城堡升級':c+' 金幣')+'</i></button>'}).join('')}}
-  setTxt('clName',TIER_N[cTier()]+' · Lv '+S.cLv);setTxt('clNext',clNext());setTxt('torchDesc','目前 '+S.torch.n+' 支，照得到的怪夥伴才看得見、才會射');setTxt('tqDesc',S.torch.q<3?TQ[S.torch.q].n+' → '+TQ[S.torch.q+1].n+'（照明半徑 '+TQ[S.torch.q].r+' → '+TQ[S.torch.q+1].r+'）':'已是'+TQ[3].n);
+  setTxt('clName',TIER_N[cTier()]+' · Lv '+S.cLv);setTxt('clNext',clNext());
   setTxt('spikeDesc',S.spikeLv<3?'牆前木樁 Lv '+(S.spikeLv+1)+'：刺傷並拖慢怪物':'木樁已滿級（Lv 3）');
   const pct=(100*S.hp/S.maxHp).toFixed(1)+'%';if(shown.hp!==pct){shown.hp=pct;$('hpFill').style.width=pct}
   const show=inBreak&&!over&&!intro&&!paused&&!cardOpen,nt=show?'迎戰第 '+(S.wave+1)+' 波（'+Math.ceil(nextAuto)+'）':'';
