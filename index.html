@@ -97,6 +97,8 @@ button{touch-action:manipulation}
 .wc canvas{width:90px;height:90px;flex:none;background:radial-gradient(#f4ead2,#d8c79e);border-radius:6px;border:1px solid rgba(36,23,13,.3)}
 .wc>div{display:grid;gap:4px;min-width:0}.wc b{font-size:17px}.wc b small{font-size:11px;margin-left:6px;padding:1px 5px;background:#6e4c2d;color:#ffe3a6;border-radius:3px}.wc span{font-size:13px;color:#5a4630}
 .wc button{font:inherit;font-weight:900;min-height:38px;background:#c8642a;color:#fff6e4;border:2px solid #24170d;border-radius:3px;cursor:pointer}.wc button:disabled{background:#a89878;color:#e8dcc4;cursor:default}
+#leg{z-index:9}
+.ilines .t{font-family:Cinzel,'Noto Serif TC',serif!important;letter-spacing:.06em!important;font-size:clamp(38px,7vw,88px)!important}
 .tip{position:absolute;top:58px;left:50%;transform:translate(-50%,-14px);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:4;max-width:min(560px,86%);background:linear-gradient(#f1e5c4,#e2d1a4);color:#2a1d12;border:2px solid #24170d;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 14px rgba(120,80,30,.35);padding:10px 16px 10px 38px;font-size:15px;line-height:1.5;cursor:pointer}
 .tip.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.tip::before{content:'✦';position:absolute;left:13px;top:9px;color:#8a3d15;font-size:17px}
 .tbtns{display:grid;gap:10px;margin-top:22px;min-width:min(280px,70vw)}
@@ -714,7 +716,7 @@ const SK={
 const skCost=L=>L>=5?undefined:[80,140,220,320,450][L];
 let skCd={blast:0,pierce:0,multi:0},paused=false,hpLag=100,intro=false,introI=0,introT=0,introZ=1;
 const canPrep=()=>inBreak&&!over&&!cardOpen;
-const STORY=[['<p class="t">守城</p><p class="s">灰石鎮的最後燈火</p>']];
+const STORY=[['<p class="t">Tower Defence</p><p class="s">灰石鎮的最後燈火</p>']];
 const skReady=()=>Object.keys(SK).filter(k=>S.sk[k]>0&&skCd[k]<=0);
 const KEYS2={zombie:KEYS.zombie,runner:KEYS.runner,brute:KEYS.brute,shield:KEYS.zombie,spear:KEYS.runner,climber:KEYS.zombie,bomber:KEYS.zombie,shaman:KEYS.runner,digger:KEYS.zombie,skel:KEYS.skel,skshield:KEYS.skel,necro:KEYS.necro,ogre:KEYS.ogre,rotter:KEYS.rotter,grunt:KEYS.grunt,ogreking:KEYS.ogre,lich:KEYS.necro,boss:KEYS.brute};
 const SLOW_CD=30,SLOW_T=4;
