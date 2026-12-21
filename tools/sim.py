@@ -19,7 +19,7 @@ def test_page():
     hooks = {
         "function release(){": (TOOLS / "bot.js").read_text() + """
 window.simReady=()=>!!(sprOk && AD && M && engine && BGn===3 && CIok());
-window.simStart=()=>{intro=false;newRun()};
+window.simStart=()=>{intro=false;expertMode=true;newRun()};
 window.simHasCards=()=>cardOpen;
 window.simPrepare=()=>{botCards();if(!S.wave)update(.01);else botShop();setMenu(false)};
 let metrics;

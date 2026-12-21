@@ -62,9 +62,24 @@ button{touch-action:manipulation}
 #over.on{display:grid}
 #over h2{font:900 40px/1.1 "Noto Serif TC",serif;margin:0 0 8px;color:var(--parch)}
 #over p{margin:0 0 16px;color:var(--parch)}
-.brk{position:absolute;left:50%;top:54%;transform:translateX(-50%);display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:92%}
-#scout{width:100%;text-align:center;font-weight:900;font-size:clamp(13px,1.7vw,18px);color:#fff1c8;background:linear-gradient(90deg,transparent,#41271cf5 16%,#41271cf5 84%,transparent);padding:7px 40px;border-block:1px solid #e1bb78}
-#nextBtn{letter-spacing:.08em}
+.brk{position:absolute;top:50%;left:3%;transform:translateY(-50%);width:min(61%,750px);max-height:96%;overflow:auto;padding:clamp(9px,1.35vw,22px);background:linear-gradient(#392619ee,#25180feb),url(wood.jpg) center/360px;border:2px solid #362112;box-shadow:inset 0 0 0 2px #ae8652,0 6px 22px #21130855;border-radius:5px}
+.restHead,.restActions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.restHead{font-size:clamp(15px,1.65vw,23px);color:#fff2cd}
+#purse{font-size:.85em;color:#ffd37b}
+#scout{font-size:14px;color:#ffcc92}
+#offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(26%,1fr));gap:clamp(4px,.7vw,12px);margin:1vw 0}
+#offers button{display:flex;flex-direction:column;gap:3px;padding:clamp(6px,1vw,16px);background:linear-gradient(145deg,#fff4d7,#e6ce9f);text-align:left}
+#offers button:disabled{opacity:.65}
+#offers b{font-size:clamp(14px,1.5vw,21px)}
+#offers span,#offers i{font-size:clamp(12px,1.12vw,16px);line-height:1.4}
+#offers i{margin-top:auto;color:#8a4016;font-style:normal}
+#brk .restActions button{font-size:clamp(13px,1.3vw,18px);padding:6px 12px}
+#prepBtn{background:transparent;color:#eeddbd;border:1px solid #af9061;box-shadow:none}
+#menu [hidden]{display:none!important}
+#menu summary{cursor:pointer;font-weight:900;padding:9px 0}
+#menu details{border-top:1px solid #a88c60;margin-top:10px}
+@media(max-width:760px){.brk{width:66%;left:1.5%}#brk .restActions button{padding:4px 7px;min-height:36px}}
+@media(orientation:portrait){.brk{width:96%;left:2%}#offers button{padding:4px}#scout{font-size:12px}}
 #musicLevel{accent-color:#934426;min-width:140px;vertical-align:middle}
 .menuBtn{width:40px;height:40px;background:#eddbb6;box-shadow:0 2px 0 #533824}
 .brk[hidden]{display:none}.brk .btn{font-size:17px;box-shadow:0 4px 0 #24170d;text-align:center;padding:10px 20px;font-weight:900}
@@ -162,12 +177,16 @@ button{touch-action:manipulation}
   <div id="tip" class="tip"><span id="tipTxt"></span></div>
   <div id="leg" class="menu" hidden><div class="mp lgp"><div class="mt"><b class="lgt">傳承</b><span class="mg">榮耀 <b id="legGlory">0</b></span><button id="legClose" class="x">返回</button></div><div class="mb"><p class="sub">每一局結束都會得到榮耀（守住的波數 ×3、打倒首領 ×10、勝利 +50）。在這裡換成永久加成，下一局開始生效。</p><div id="legList"></div></div></div></div>
   <div id="cards" class="cards" hidden><div class="cbox"><h2 id="cardTitle"></h2><div id="cardList" class="clist"></div><button id="reroll" class="ib2" hidden>重抽一次（禮拜堂）</button></div></div>
-  <div class="brk" id="brk" hidden><div id="scout" hidden></div><button id="prepBtn" style="display:none" class="btn">整備城堡</button><button id="nextBtn" class="btn primary"></button></div>
+  <div class="brk" id="brk" hidden>
+    <div class="restHead"><b id="restTitle"></b><b id="purse"></b></div>
+    <div id="scout" hidden></div><div id="offers"></div>
+    <div class="restActions"><button id="prepBtn" class="btn">詳細管理</button><button id="nextBtn" class="btn primary"></button></div>
+  </div>
   <div id="intro" class="intro" hidden><div class="ilines" id="ilines"></div><div class="tbtns"><button id="contBtn" class="tb main" hidden>繼續守城</button><button id="newBtn" class="tb">新的守城</button><button id="legBtn" class="tb" hidden>傳承</button><button id="storyBtn" class="tb sm">序章</button></div><p class="tst" id="tStats"></p><button id="startBtn" hidden></button><p class="itap" id="itap" hidden></p></div>
   <div id="menu" class="menu" hidden>
     <div class="mp" role="dialog" aria-label="選單">
       <div class="mt">
-        <button data-tab="castle" class="on">城堡</button><button data-tab="hero">主角</button><button data-tab="wep">武器</button><button data-tab="crew">夥伴</button><button data-tab="skill">技能</button><button data-tab="opt">設定</button>
+        <button data-tab="castle" class="on">城堡</button><button data-tab="hero">主角</button><button data-tab="crew">夥伴</button><button data-tab="opt" aria-label="設定" title="設定">⚙</button>
         <span class="mg">金幣 <b id="gold">0</b></span>
         <button id="closeMenu" class="x">回到戰場</button>
       </div>
@@ -191,12 +210,10 @@ button{touch-action:manipulation}
           <h3 class="sh">後備塔樓<span id="supInfo"></span></h3>
           <div class="shop" id="supList"></div>
         </section>
-        <section data-p="hero" hidden><p class="sub">主角只靠自己射殺怪物升級，跟金幣無關。每升一級得到 1 點，可以在兩波之間分配。</p><div id="heroPanel"></div></section>
-        <section data-p="wep" hidden><p class="sub" id="wepInfo"></p><div id="wepList" class="wl"></div></section>
-        <section data-p="crew" hidden><p class="sub">夥伴要自己射殺怪物才會得到經驗；Lv 5 與 Lv 10 可以轉職；裝備用金幣升級。</p><div id="crew"></div></section>
-        <section data-p="skill" hidden><p class="sub">學會的技能會自動施放：冷卻結束後，你射出的下一箭就是特殊箭，射完再進入冷卻。好幾個技能同時好了，會合在同一發裡。</p><div id="skills"></div></section>
+        <section data-p="hero" hidden><div id="heroExtras"><details id="wepBox"><summary>武器庫</summary><p class="sub" id="wepInfo"></p><div id="wepList" class="wl"></div></details><details id="skillBox" open><summary>箭矢技能</summary><p class="sub">學會的技能會自動施放：冷卻結束後，你射出的下一箭就是特殊箭，射完再進入冷卻。好幾個技能同時好了，會合在同一發裡。</p><div id="skills"></div></details></div><details id="talents"><summary>天賦樹</summary><p class="sub">主角只靠自己射殺怪物升級，跟金幣無關。每升一級得到 1 點，可以在兩波之間分配。</p><div id="heroPanel"></div></details></section>
+        <section data-p="crew" hidden><p class="sub">夥伴擊殺敵人就能升級。選擇裝備來強化他們。</p><div id="crew"></div></section>
         <section data-p="opt" hidden>
-          <h2 class="ttl">守城</h2>
+          <h2 class="ttl">設定</h2><label><input type="checkbox" id="expert"> 跳過新手引導，顯示全部管理項目</label><p class="sub">記住此偏好。下次新局可直接選遺物。</p>
           <div class="opts"><button id="snd" class="btn">聲音：開</button><button id="mus" class="btn">音樂：開</button><button id="fs" class="btn">全螢幕</button></div>
           <p class="sub">按住畫面瞄準，放開射箭，按越久飛越遠。城牆就是你的血量，倒了就輸。射中頭部傷害加倍，射中手腳有機會打斷。怪物死掉會掉金幣，自動飛進左上角的金庫。休息時夥伴會回壁爐邊烤火。</p>
           <label class="sub">配樂音量　<input type="range" id="musicLevel" min="0" max="100" step="5"> <output id="musicPct" for="musicLevel"></output></label>
@@ -322,6 +339,8 @@ let bgLayer=null;function buildBg(){bgLayer=layer(W,H,c=>{
   c.strokeStyle='rgba(0,0,0,.15)';c.lineWidth=2;for(const y of [GROUND+26,GROUND+52]){c.beginPath();c.moveTo(0,y);for(let x=0;x<=W;x+=20)c.lineTo(x,y+Math.sin(x*.03)*3);c.stroke()}
   for(let i=0;i<90;i++){c.fillStyle=['#7a6a54','#6b5c48','#8a7b62'][i%3];c.beginPath();c.ellipse(rnd()*W,GROUND+8+rnd()*70,2+rnd()*4,1.5+rnd()*2.5,0,0,7);c.fill()}
 });}buildBg();
+// Preserve the original meadow before the painted landscape finishes loading.
+const meadow=bgLayer;
 const ovl=layer(W,H,c=>{
   const v=c.createRadialGradient(W/2,H*.45,H*.35,W/2,H*.5,W*.7);v.addColorStop(0,'rgba(70,45,20,0)');v.addColorStop(1,'rgba(70,45,20,.38)');c.fillStyle=v;c.fillRect(0,0,W,H);
   seed=5;for(let i=0;i<14000;i++){c.fillStyle=rnd()<.5?'rgba(60,40,20,.07)':'rgba(255,250,235,.06)';c.fillRect(rnd()*W,rnd()*H,1,1)}
@@ -966,9 +985,9 @@ function startWave(){
   boulders=[];finalStage=stageDelay=0;
   for(const c of comps)c.cd=Math.min(c.cd,.5);
   S.wave++;inBreak=false;theme=themeOf(S.wave);rainD=[];const P=nightPlan(S.wave);spawnQ=P.q;bossQ=P.boss;toSpawn=spawnQ.length;stageSize=Math.ceil(toSpawn/4);spawnT=.6;bossPending=bossQ.length>0;
-  banner={t:'第 '+S.wave+' 波'+(THEMES[theme]?'・'+THEMES[theme]:''),life:2.6};
+  banner=S.wave===1?null:{t:'第 '+S.wave+' 波'+(THEMES[theme]?'・'+THEMES[theme]:''),life:2.6};
   S.seen=S.seen||[];const nw=[...new Set([...spawnQ,...bossQ])].filter(k=>!S.seen.includes(k));
-  if(nw.length){texts.push({x:W/2,y:340+DY*.6,t:'新敵人：'+nw.map(k=>MNAME[k]||k).join('、'),life:3.2,c:'#ffd166',s:22});S.seen.push(...nw)}
+  if(nw.length&&S.wave>2){texts.push({x:W/2,y:340+DY*.6,t:'新敵人：'+nw.map(k=>MNAME[k]||k).join('、'),life:3.2,c:'#ffd166',s:22});S.seen.push(...nw)}
 }
 function pickType(){
   if(spawnQ.length)return spawnQ.shift();
@@ -983,8 +1002,8 @@ function pickType(){
 // Anchor the view at the castle. Keep the same bounds throughout each fight.
 function fieldView(){
   const wave=S.wave+(inBreak?1:0);
-  const z=intro?1:Math.min(1+.053*Math.max(0,11-Math.max(2,wave)),H/(H-roofY()+160));
-  return {z,x:W-W/z,y:H-H/z};
+  const z=intro?1:Math.min(1+.067*Math.max(0,11-Math.max(2,wave)),H/(H-roofY()+160));
+  return {z,x:(W-110)*(1-1/z),y:H-H/z};
 }
 function spawn(type){
   const k=type||pickType();if(k==='bat'){spawnBat();return}if(k==='warg'){spawnWarg();return}if(k==='ram'){spawnRam();return}if(k==='mound'){spawnMound();return}const T=TYPES[k],m=(1+.13*(S.wave-1)+.011*(S.wave-1)*(S.wave-1)+(S.wave>15?.02*(S.wave-15)*(S.wave-15):0)+(S.wave>30?.12*(S.wave-30):0)+(T.boss?.2*(S.wave/5-1):0))*(T.boss&&S.wave===NIGHTS?2:1)*(1+.25*CU('iron'))*(T.boss?1+.4*CU('tyrant'):1);
@@ -1193,8 +1212,8 @@ function update(dt){
   const alive=enemies.filter(e=>!e.gone);
   bossUpdate(dt,alive);
   if(toSpawn>0||bossPending)spawnStep(dt);
-  else if(!alive.length&&!boulders.length&&!bats.some(b=>b.st!=='dead')&&!rams.some(r=>r.st!=='dead')&&!mounds.length&&!reforms.length&&!wargs.some(g=>g.st!=='dead')&&!inBreak){inBreak=true;nextAuto=S.wave?Math.max(10,25-12*CU('sleepless')):30;if(S.wave){banner={t:'守住了！',life:2};S.gold+=5+S.wave*2;texts.push({x:W/2,y:250+DY*.6,t:'+'+(5+S.wave*2)+' 守城獎勵',life:2,c:'#f2c14e',s:22});theme='plain';nightEnd()}}
-  if(inBreak&&!cardOpen&&!over){nextAuto-=dt/ts;if(nextAuto<=0)startWave()}
+  else if(!alive.length&&!boulders.length&&!bats.some(b=>b.st!=='dead')&&!rams.some(r=>r.st!=='dead')&&!mounds.length&&!reforms.length&&!wargs.some(g=>g.st!=='dead')&&!inBreak){inBreak=true;nextAuto=S.wave?Math.max(10,25-12*CU('sleepless')):30;if(S.wave){banner=null;S.gold+=5+S.wave*2;theme='plain';nightEnd()}}
+  if(inBreak&&!cardOpen&&!over&&(expertMode||S.wave>=13)){nextAuto-=dt/ts;if(nextAuto<=0)startWave()}
   siegeUpdate(dt,alive);batsUpdate(dt);ramsUpdate(dt);moundsUpdate(dt);nightUpdate(dt);bonesUpdate(dt);wargsUpdate(dt);
   if(dropT>=0){dropT+=dt;if(!dropDust&&dropT>.27){dropDust=true;shake=.15;const y=GROUND-BASE-dropF*FH;
       for(let i=0;i<26;i++)parts.push({x:TX-6+Math.random()*(TW+12),y,vx:(Math.random()-.5)*220,vy:-Math.random()*120,life:.7,c:'#a8987a',s:3+Math.random()*3,dust:1})}
@@ -1458,7 +1477,7 @@ function txt(t,x,y,size,col){size*=UIS;ctx.font='900 '+size+'px "Noto Serif TC",
 function bubblesDraw(){
   ctx.font='900 '+(15*UIS)+'px "Noto Serif TC",serif';ctx.textAlign='center';
   for(const b of bubbles){if(b.i>=S.floors)continue;const p=compPos(b.i),w=ctx.measureText(b.t).width+20;
-    const x=Math.min(p.x,TX+5)-w/2-12,y=p.y-34;
+    const x=inBreak?Math.min(TX+TW/2,fieldView().x+W/fieldView().z-w/2-8):Math.min(p.x,TX+5)-w/2-12,y=p.y-34;
     ctx.globalAlpha=Math.min(1,b.life*2);ctx.beginPath();ctx.roundRect(x-w/2,y-14*UIS,w,27*UIS,6);ctx.moveTo(x+w/2-14,y+13*UIS);ctx.lineTo(x+w/2+4,y+21*UIS);ctx.lineTo(x+w/2-4,y+13*UIS);shape('#f4ead2');
     ctx.fillStyle=OL;ctx.fillText(b.t,x,y+5);ctx.globalAlpha=1}
 }
@@ -1477,7 +1496,7 @@ function hud(){
   ctx.textAlign='left';ctx.font='700 13px "Noto Serif TC",serif';ctx.fillStyle='rgba(30,20,10,.8)';ctx.fillText('城牆 '+Math.ceil(S.hp)+' / '+S.maxHp,w+11,10);ctx.fillStyle='#f4ead2';ctx.fillText('城牆 '+Math.ceil(S.hp)+' / '+S.maxHp,w+10,9);
   ctx.beginPath();ctx.arc(8,30,7,0,7);ctx.fillStyle='#e8b43a';ctx.fill();ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#fff1b0';ctx.fillRect(5,26,2,5);
   ctx.font='700 17px Cinzel,"Noto Serif TC",serif';ctx.lineJoin='round';ctx.strokeStyle='rgba(30,20,10,.75)';ctx.lineWidth=3;ctx.strokeText(String(S.gold),22,36);ctx.fillStyle='#f6dc8a';ctx.fillText(String(S.gold),22,36);
-  const gw=ctx.measureText(String(S.gold)).width;ctx.font='700 13px "Noto Serif TC",serif';const wt='第 '+Math.max(1,S.wave)+(endless?'':' / '+NIGHTS)+' 波'+(THEMES[theme]&&!inBreak?'・'+THEMES[theme]:'')+'　主角 Lv '+hero().lv;ctx.strokeText(wt,22+gw+16,35);ctx.fillStyle='#e8dcc0';ctx.fillText(wt,22+gw+16,35);
+  const gw=ctx.measureText(String(S.gold)).width;ctx.font='700 13px "Noto Serif TC",serif';const wt='第 '+Math.max(1,S.wave)+(endless?'':' / '+NIGHTS)+' 波'+(THEMES[theme]&&!inBreak?'・'+THEMES[theme]:'')+(unlocked(9)?'　主角 Lv '+hero().lv:'');ctx.strokeText(wt,22+gw+16,35);ctx.fillStyle='#e8dcc0';ctx.fillText(wt,22+gw+16,35);
   let x=10;for(const k of Object.keys(SK)){const L=S.sk[k];if(!L)continue;const cd=skCd[k]/SK[k].cd(L),y=62;
     ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fillStyle=cd>0?'rgba(40,28,16,.8)':'rgba(110,60,20,.9)';ctx.fill();
     if(cd>0){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,13,-Math.PI/2,-Math.PI/2+Math.PI*2*cd);ctx.closePath();ctx.fillStyle='rgba(0,0,0,.55)';ctx.fill()}
@@ -1640,7 +1659,10 @@ function draw(){
   const view=fieldView();ctx.scale(view.z,view.z);ctx.translate(-view.x,-view.y);
   if(shake>0)ctx.translate((Math.random()-.5)*shake*30,(Math.random()-.5)*shake*30);ctx.translate(kick.x,kick.y);
   if(intro&&introZ>1.001){const px=TX+TW*.6,py=GROUND-40;ctx.translate(px,py);ctx.scale(introZ,introZ);ctx.translate(-px,-py)}
-  ctx.drawImage(bgLayer,0,0,W,H);clouds();
+  const forest=intro?1:Math.min(1,Math.max(0,(S.wave+(inBreak?1:0)-3)/4));
+  if(forest<1)ctx.drawImage(meadow,0,0,W,H);
+  if(forest>0){ctx.globalAlpha=forest;ctx.drawImage(bgLayer,0,0,W,H);ctx.globalAlpha=1}
+  ctx.save();ctx.translate(0,view.y*.55);clouds();ctx.restore();
   if(S.wave===NIGHTS&&finalStage&&!inBreak&&!over){
     const sky=ctx.createLinearGradient(0,0,0,GROUND);
     sky.addColorStop(0,['','#243261','#874c29','#9e2b22'][finalStage]);
@@ -1686,7 +1708,7 @@ function draw(){
   bossBar();
   if(!intro)hud();
   if(banner){ctx.globalAlpha=Math.min(1,banner.life);ctx.textAlign='center';txt(banner.t,W/2,200+DY*.6,60,'#f4ead2');ctx.globalAlpha=1}
-  if(!intro&&S.wave<=1&&S.kills===0&&!aim.on){ctx.textAlign='center';ctx.globalAlpha=.65+.3*Math.sin(clock*3);txt('按住畫面瞄準，放開射箭',W/2-60,290+DY*.6,22,'#f4ead2');ctx.globalAlpha=1}
+  if(!intro&&!inBreak&&S.wave===1&&S.kills===0&&!aim.on){ctx.textAlign='center';ctx.globalAlpha=.65+.3*Math.sin(clock*3);txt('按住瞄準，放開射箭。按越久飛越遠',W/2,290+DY*.6,22,'#f4ead2');ctx.globalAlpha=1}
 }
 
 // ---------- input ----------
@@ -1696,7 +1718,7 @@ function evPos(ev){
   const r=cv.getBoundingClientRect(),v=fieldView();
   return {x:v.x+(ev.clientX-r.left)/r.width*W/v.z,y:v.y+(ev.clientY-r.top)/r.height*H/v.z};
 }
-cv.addEventListener('pointerdown',ev=>{if(over||intro)return;const w=evPos(ev);aim.x=w.x;aim.y=w.y;aim.on=true;aim.t0=performance.now();try{cv.setPointerCapture(ev.pointerId)}catch(_){}});
+cv.addEventListener('pointerdown',ev=>{if(over||intro||inBreak||paused)return;const w=evPos(ev);aim.x=w.x;aim.y=w.y;aim.on=true;aim.t0=performance.now();try{cv.setPointerCapture(ev.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',ev=>{const w=evPos(ev);aim.x=w.x;aim.y=w.y});
 function release(){if(!aim.on)return;aim.on=false;if(over||paused||playerCd>0)return;
   const o=PA?PA.grip:playerPos(),sp=heroShotV(),a=aimAngle(),r=skReady(),B=r.includes('blast'),P=r.includes('pierce'),Mu=r.includes('multi');pAng=a;
@@ -1706,10 +1728,10 @@ function release(){if(!aim.on)return;aim.on=false;if(over||paused||playerCd>0)re
   for(const k of r)skCd[k]=SK[k].cd(S.sk[k])*(PK('focus')?.75:1)*(1-.15*CU('haste'));
   playerCd=(curW().cd||.32)*(1-.3*PK('quick'))*(1-.04*HS('draw'))*(chainT>0?.3:1);combatSound(curW().xb?'crossbow':'bow','p',.52+.48*power())}
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>{aim.on=false});
-function setMenu(open){if(!open)setTimeout(saveGame,50);if((over||intro)&&open)return;paused=open;aim.on=false;$('menu').hidden=!open;$('menuBtn').hidden=open;if(open)shown.crew=shown.sk=shown.hero=shown.wep=null}
+function setMenu(open){if(!open)setTimeout(saveGame,50);if((over||intro||cardOpen)&&open)return;paused=open;aim.on=false;$('menu').hidden=!open;$('menuBtn').hidden=open;if(open)shown.crew=shown.sk=shown.hero=shown.wep=null}
 addEventListener('keydown',ev=>{if(/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName))return;
   if(ev.key==='Escape'||ev.key==='m'||ev.key==='M'){setMenu($('menu').hidden);ev.preventDefault();return}
-  if(ev.key==='Enter'&&inBreak&&!over&&!paused)startWave()});
+  if(ev.key==='Enter'&&canPrep()&&!paused&&!ev.target.closest('#brk button:focus')){ev.preventDefault();startWave()}});
 
 // ---------- campaign, perks, support tower, siege, bats, bombers ----------
 const NIGHTS=30;
@@ -1879,7 +1901,17 @@ function nightEnd(){
     $('overT').textContent='天亮了';$('overTxt').textContent='你守住了灰石鎮整整 '+NIGHTS+' 波，擊倒 '+S.kills+' 隻怪物。晨光照進河谷，鎮民從地窖走了出來。';
     endRun(true);$('cont').hidden=false;$('over').classList.add('on');return}
   if(CU('rust')){S.gold+=80*CU('rust');texts.push({x:W/2,y:310+DY*.6,t:'+'+(80*CU('rust'))+' 腐蝕的獎賞',life:2,c:'#f2c14e',s:18})}
-  rerolls=(hasSup('chapel')?1:0)+ML('reroll');const q=['bless'];if(S.wave%5===0&&CU('tyrant'))q.push('bless');if(S.wave%3===0)q.push('curse');if(Math.random()<.45)q.push('event');queueCards(q);
+  rerolls=(hasSup('chapel')?1:0)+ML('reroll');const q=[];
+  if(!S.relic&&unlocked(13))q.push('relic');
+  if(!expertMode&&S.wave<=12){
+    if(S.wave===5||S.wave===8||S.wave===10)q.push('bless');
+    queueCards(q);return;
+  }
+  if(!q.length)q.push('bless');
+  if(S.wave%5===0&&CU('tyrant'))q.push('bless');
+  if(S.relic&&S.wave%3===0)q.push('curse');
+  if(S.relic&&Math.random()<.45)q.push('event');
+  queueCards(q);
 }
 
 // ---------- hero leveling (independent of gold) ----------
@@ -2073,15 +2105,15 @@ const CURSES={
   tyrant:{n:'暴君',bad:'首領血量 +40%',good:'打倒首領多一張祝福',c:'暴'},
   sleepless:{n:'無眠',bad:'白天整備時間縮短 12 秒',good:'祝福卡多一張可以選',c:'眠'}};
 const RELICS={
-  bow:{n:'祖傳長弓',d:'主角的箭傷害 +20%'},caravan:{n:'商隊契約',d:'開局多 150 金幣'},vet:{n:'老兵',d:'開局就有一層樓和一位 Lv 3 夥伴'},
+  bow:{n:'祖傳長弓',d:'主角的箭傷害 +20%'},caravan:{n:'商隊契約',d:'獲得 150 金幣'},vet:{n:'老兵',d:'至少一層樓，首位夥伴至少 Lv 3'},
   aegis:{n:'守護聖物',d:'城牆最大耐久 +30%'},star:{n:'星辰護符',d:'祝福卡永遠多一張可以選'},
-  hunter:{n:'獵人直覺',d:'主角開局 Lv 3，有 2 點可以分配'},mason:{n:'石匠世家',d:'城堡開局 Lv 4'}};
+  hunter:{n:'獵人直覺',d:'主角至少 Lv 3，獲得 2 點天賦'},mason:{n:'石匠世家',d:'城堡至少 Lv 4'}};
 function applyRelic(k){S.relic=k;
   if(k==='caravan')S.gold+=150;
-  if(k==='vet'){S.floors=Math.max(1,S.floors);syncComps();if(S.crew[0])S.crew[0].lv=3;buildTower()}
+  if(k==='vet'){S.floors=Math.max(1,S.floors);syncComps();if(S.crew[0])S.crew[0].lv=Math.max(3,S.crew[0].lv);buildTower()}
   if(k==='torch')S.torch={n:2,q:1};
-  if(k==='hunter'){const h=hero();h.lv=3;h.pts+=2}
-  if(k==='mason'){S.cLv=4;buildTower()}
+  if(k==='hunter'){const h=hero();h.lv=Math.max(3,h.lv);h.pts+=2}
+  if(k==='mason'){S.cLv=Math.max(4,S.cLv);buildTower()}
   const o=S.maxHp;S.maxHp=wallMax();S.hp+=Math.max(0,S.maxHp-o)}
 const EVENTS=[
   {n:'流浪商人',d:'一輛篷車在晨霧裡停在城門外。',o:[{t:'買一張祝福',d:'花 70 金幣',ok:()=>S.gold>=70,f:()=>{S.gold-=70;cardQ.unshift('bless')}},{t:'婉拒',d:'目送篷車離開',f:()=>{}}]},
@@ -2095,7 +2127,7 @@ const pickN=(arr,n)=>{const p=[...arr],r=[];while(r.length<n&&p.length)r.push(p.
 const blessN=()=>Math.min(5,3+ML('cards')+(hasSup('chapel')?1:0)+(S.relic==='star'?1:0)+CU('sleepless'));
 function queueCards(l){cardQ.push(...l);if(!cardOpen)nextCard()}
 function nextCard(){
-  const m=cardQ.shift();if(!m){cardOpen=false;$('cards').hidden=true;saveGame();if(inBreak&&!over&&S.wave>0){setMenu(true);document.querySelector('#menu .mt button[data-tab="castle"]').click()}return}
+  const m=cardQ.shift();if(!m){cardOpen=false;$('cards').hidden=true;saveGame();return}
   cardMode=m;
   if(m==='bless')cardChoices=pickN(Object.keys(PERKS).filter(k=>PK(k)<PERKS[k].max),blessN());
   else if(m==='curse')cardChoices=pickN(Object.keys(CURSES).filter(k=>CU(k)<2),3);
@@ -2107,7 +2139,7 @@ function nextCard(){
 function openCards(){queueCards(['bless'])}
 function renderCards(){
   const m=cardMode,box=$('cards');box.className='cards '+m;
-  $('cardTitle').textContent=m==='bless'?'第 '+S.wave+' 波守住了・選一張祝福':m==='curse'?'詛咒祭壇・必須選一張（每張都附帶獎賞）':m==='relic'?'出發之前・帶上一件傳家之物':'黎明・'+curEv.n+'：'+curEv.d;
+  $('cardTitle').textContent=m==='bless'?'第 '+S.wave+' 波守住了・選一張祝福':m==='curse'?'詛咒祭壇・必須選一張（每張都附帶獎賞）':m==='relic'?'選一件傳家之物':'黎明・'+curEv.n+'：'+curEv.d;
   $('cardList').innerHTML=cardChoices.map(k=>{
     if(m==='bless'){const P=PERKS[k],c=PK(k);return '<button class="card" data-k="'+k+'"><b>'+P.n+(P.max>1&&P.max<99?' '+(c+1)+'/'+P.max:'')+'</b><span>'+P.d+'</span></button>'}
     if(m==='curse'){const C=CURSES[k];return '<button class="card cu" data-k="'+k+'"><b>'+C.n+(CU(k)?' ×'+(CU(k)+1):'')+'</b><span class="bad">'+C.bad+'</span><span class="good">獎賞：'+C.good+'</span></button>'}
@@ -2256,7 +2288,7 @@ const LEG={
   hero:{n:'弓術傳承',max:3,cost:[30,60,100],d:L=>'主角開局就有 '+L+' 個天賦點'},
   reroll:{n:'禱告',max:2,cost:[40,90],d:L=>'每波的祝福可以重抽 '+L+' 次'},
   cards:{n:'先知',max:1,cost:[80],d:L=>'祝福卡多一張可以選'},
-  relic:{n:'寶庫鑰匙',max:1,cost:[60],d:L=>'開局遺物變成四選一'},
+  relic:{n:'寶庫鑰匙',max:1,cost:[60],d:L=>'遺物變成四選一'},
   forge:{n:'傳說鍛造',max:1,cost:[70],d:L=>'鐵匠鋪可以打造精靈長弓與龍骨弩'},
   bounty:{n:'獵首懸賞',max:3,cost:[25,50,90],d:L=>'打倒首領多拿 '+(60*L)+' 金幣'}};
 const LOCKED_RELICS={vet:25,hunter:30,star:40,mason:45};
@@ -2268,8 +2300,8 @@ setInterval(saveGame,8000);addEventListener('visibilitychange',()=>{if(document.
 function resetWorld(){boulders=[];finalStage=stageDelay=0;crewChat=null;blastWaves.length=0;clearPhysics();for(const d of debris)M&&engine&&M.Composite.remove(engine.world,d.b);debris=[];spears=[];coins=[];spawnQ=[];bossQ=[];bats=[];rocks=[];rams=[];mounds=[];boneFx=[];reforms=[];wargs=[];cardQ=[];nightT=0;victory=false;endless=false;cardOpen=false;theme='plain';$('cards').hidden=true;$('cont').hidden=true;boss=null;bossPending=false;skCd={blast:0,pierce:0,multi:0};slow=0;slowCd=0;
   enemies=[];arrows=[];parts=[];texts=[];bubbles=[];comps=[];toSpawn=0;over=false;banner=null;dropT=-1;$('over').classList.remove('on')}
 function rebuildAll(){syncComps();buildTower();S.maxHp=wallMax();S.hp=Math.min(S.hp,S.maxHp);buildWall();buildSpikes();buildSupport();shown.hero=shown.crew=shown.sk=shown.wep=shown.sup=null}
-function newRun(){resetWorld();clearSave();S=fresh();S.gold+=40*ML('gold');hero().pts+=ML('hero');rebuildAll();S.hp=S.maxHp;inBreak=false;nextAuto=2;setMenu(false);runStart=Date.now();setTimeout(()=>queueCards(['relic']),300)}
-function continueRun(){const d=loadSave();if(!d)return newRun();resetWorld();S=Object.assign(fresh(),d.S);rebuildAll();inBreak=true;nextAuto=30;setMenu(false);banner={t:'第 '+S.wave+' 波之後・繼續守城',life:2.2}}
+function newRun(){resetWorld();clearSave();S=fresh();S.gold+=40*ML('gold');hero().pts+=ML('hero');rebuildAll();S.hp=S.maxHp;inBreak=true;nextAuto=30;setMenu(false);runStart=Date.now();if(expertMode)queueCards(['relic']);else startWave()}
+function continueRun(){const d=loadSave();if(!d)return newRun();resetWorld();S=Object.assign(fresh(),d.S);rebuildAll();inBreak=true;nextAuto=30;setMenu(false);banner=S.wave===1?null:{t:'第 '+S.wave+' 波之後・繼續守城',life:2.2}}
 let runStart=Date.now();
 function runGlory(win){return S.wave*3+(S.bossKills||0)*10+(win?50:0)}
 function endRun(win){const g=runGlory(win);META.glory+=g;META.total+=g;META.runs++;if(win)META.wins++;META.best=Math.max(META.best,S.wave);lsSet(META_K,META);clearSave();
@@ -2286,19 +2318,9 @@ function legUi(){$('legGlory').textContent=META.glory;
 let TIPS=lsGet(TIP_K,{}),tipT=0,tipQ=[];
 function tip(id,t){if(TIPS[id]||tipQ.some(q=>q.id===id))return;tipQ.push({id,t})}
 function tipsTick(dt){
-  if(!intro&&!over){const hp=hero();
-    if(S.wave===1&&!inBreak)tip('shoot','按住畫面瞄準，按越久飛越遠，放開射箭。射中頭部傷害加倍！');
-    if(inBreak&&S.wave>=1&&!cardOpen){tip('prep','每波打完會直接打開升級畫面；關掉後按「迎戰下一波」開始。右上角的選單也能隨時回來升級。');
-      if(!S.floors&&S.gold>=FLOOR_COST[0])tip('floor','先在「城堡」分頁加蓋一層樓，新樓層會來一位弓手夥伴幫你守城。');
-      if(hp.pts>0)tip('hero','主角升級了！到「主角」分頁點天賦，加強你自己的箭。');
-      if(S.wave>=2&&S.gold>=80&&!S.sk.blast&&!S.sk.pierce&&!S.sk.multi)tip('skill','「技能」分頁可以學爆炸箭、穿透箭、多重箭。冷卻好了會自動施放。');
-      if(S.wave>=3&&(S.cLv||1)===1&&S.gold>=cCost(1))tip('castle','升級城堡會改變外觀，每 5 級解鎖更高的樓層、更強的城牆與兵器。');
-      if(hasSup('forge'))tip('forge','鐵匠鋪開張了！「武器」分頁可以打造不同的弓與弩。');
-      if(S.hp<S.maxHp*.5)tip('fix','城牆受損了，可以在「城堡」分頁修補，或蓋醫護室。')}
-    if(cardOpen&&cardMode==='bless')tip('card','每守住一波可以選一張祝福，效果整局都有效。');
-    if(cardOpen&&cardMode==='curse')tip('curse','詛咒祭壇：一定要選一張，但每張詛咒都附帶獎賞。');
-    if(!inBreak&&enemies.some(e=>!e.gone&&e.aff))tip('elite','有光暈和名牌的是菁英怪，血比較厚，但掉兩倍金幣與經驗。')}
-  const el=$('tip');if(over||intro||boss){el.classList.remove('on');tipT=0;return}
+  if(!intro&&!over&&!inBreak&&S.wave>5&&enemies.some(e=>!e.gone&&e.aff))
+    tip('elite','有光暈和名牌的是菁英怪，血比較厚，但掉兩倍金幣與經驗。');
+  const el=$('tip');if(over||intro||boss||inBreak||paused){el.classList.remove('on');tipT=0;return}
   if(tipT>0){tipT-=dt;if(tipT<=0)el.classList.remove('on')}
   else if(tipQ.length&&!el.classList.contains('on')){const q=tipQ.shift();TIPS[q.id]=1;lsSet(TIP_K,TIPS);$('tipTxt').textContent=q.t;el.classList.add('on');tipT=7}}
 // music: small procedural score (day lute, night drums)
@@ -2376,7 +2398,7 @@ $('snd').addEventListener('click',()=>{initAudio();setSound(!soundOn)});
       else{await (el.requestFullscreen||el.webkitRequestFullscreen).call(el);try{await screen.orientation.lock('landscape')}catch(_){}}}
     catch(_){fb.hidden=true}});
   for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{fb.textContent=fe()?'離開全螢幕':'全螢幕'})}
-$('nextBtn').addEventListener('click',()=>{if(inBreak&&!over&&!cardOpen)startWave()});
+$('nextBtn').addEventListener('click',()=>{if(canPrep()&&!paused)startWave()});
 $('supList').addEventListener('click',ev=>{const b=ev.target.closest('button[data-sup]');if(!b||!canPrep())return;const k=b.dataset.sup,n=S.sup.length,c=SUP_COST[n];if(n>=4||S.sup.includes(k)||S.gold<c)return;S.gold-=c;S.sup.push(k);buildSupport();sfx('lvl');banner={t:'後備塔樓：'+SUP[k].n,life:1.8};shown.crew=null});
 $('heroPanel').addEventListener('click',ev=>{const n=ev.target.closest('button[data-t]');if(n){selT=n.dataset.t;shown.hero=null;return}
   if(ev.target.closest('#learn')){const h=hero(),T=TAL[selT];if(!canPrep()||h.pts<1||!reqOk(selT)||HS(selT)>=T.max)return;h.pts--;h.st[selT]=HS(selT)+1;sfx('lvl');shown.hero=null}});
@@ -2426,8 +2448,87 @@ $('crew').addEventListener('click',ev=>{
   else if(b.dataset.promo){const k=b.dataset.promo;if(canPromote(cr)&&CLS[cr.cls].next.includes(k)){cr.cls=k;comps[i].cd=1;sparkle(p.x,p.y,30);sfx('lvl');texts.push({x:p.x,y:p.y-36,t:'轉職：'+CLS[k].n,life:2,c:'#ffd166',s:22});bubbles=bubbles.filter(q=>q.i!==i);bubbles.push({i,t:'我現在是'+CLS[k].n+'！',life:2})}}
 });
 const shown={};
+let expertMode=lsGet('shoucheng_expert',false);
+$('expert').checked=expertMode;
+$('expert').onchange=()=>{
+  expertMode=$('expert').checked;
+  lsSet('shoucheng_expert',expertMode);
+};
+function unlocked(wave){return expertMode||S.wave+(inBreak?1:0)>=wave}
+
+const suggestions={
+  bFloor:['加蓋一層','招募一位弓手'],
+  bDmg:['強化箭頭','全隊箭傷 +15%'],
+  bFix:['修補城牆','恢復 30% 耐久'],
+  bWall:['升級城牆','提高耐久上限'],
+  bCastle:['升級城堡','耐久 +3%'],
+  bSpike:['拒馬木樁','刺傷並減速'],
+  bBal:['弩炮','巨箭穿透敵群'],
+  bCat:['投石車','砸向密集敵群'],
+  blast:['爆炸箭','自動引爆群傷'],
+  multi:['多重箭','同時射出多箭'],
+  pierce:['穿透箭','貫穿前排敵人']
+};
+function restUi(){
+  if(intro||over||(!paused&&!canPrep()))return;
+  const layout=[expertMode,S.wave,inBreak,S.floors,S.cLv].join('/');
+  if(shown.layout!==layout){
+    shown.layout=layout;
+    const hide=(selector,on)=>document.querySelectorAll(selector).forEach(el=>el.hidden=on);
+    hide('[data-tab=hero]',!unlocked(3));
+    hide('[data-tab=crew]',!unlocked(6)||(!S.floors&&!expertMode));
+    hide('#talents',!unlocked(9));
+    hide('#wepBox',!unlocked(6));
+    hide('.cl,#bSpike',!unlocked(4));
+    hide('#supList',!unlocked(6));
+    $('supList').previousElementSibling.hidden=!unlocked(6);
+    const siege=$('bBal').parentElement;
+    siege.hidden=siege.previousElementSibling.hidden=!unlocked(9);
+    const current=document.querySelector('.mt button.on');
+    if(current.hidden)document.querySelector('[data-tab=castle]').click();
+  }
+  if(paused)return;
+  const sig=[layout,S.gold,S.hp,S.dmgLvl,S.wallLv,S.spikeLv,S.bal,S.cat,...Object.values(S.sk)].join('/');
+  if(shown.offers===sig)return;
+  shown.offers=sig;
+  $('restTitle').textContent=S.wave?'守住第 '+S.wave+' 波':'守城準備';
+  $('purse').textContent='金幣 '+S.gold;
+  const ids=[];
+  if(S.hp<S.maxHp*.75)ids.push('bFix');
+  if(!S.floors)ids.push('bFloor');
+  if(unlocked(3)&&!S.sk.blast)ids.push('blast');
+  if(unlocked(4)&&S.cLv===1)ids.push('bCastle');
+  if(unlocked(6)&&!S.sk.multi)ids.push('multi');
+  if(unlocked(9))ids.push('bBal','bCat');
+  ids.push('bFloor','bDmg');
+  if(unlocked(3))ids.push('blast');
+  ids.push('bWall','bFix');
+  if(unlocked(4))ids.push('bCastle','bSpike');
+  if(unlocked(6))ids.push('pierce','multi');
+  const offers=[];
+  for(const id of new Set(ids)){
+    const cost=costs[id]?costs[id]():skCost(S.sk[id]);
+    if(cost!==undefined)offers.push({id,cost});
+  }
+  offers.sort((a,b)=>(a.cost>S.gold)-(b.cost>S.gold));
+  $('offers').innerHTML=offers.slice(0,3).map(({id,cost})=>{
+    const [name,desc]=suggestions[id];
+    return '<button class="btn" data-offer="'+id+'"'+(cost>S.gold?' disabled':'')+'><b>'+name+'</b><span>'+desc+'</span><i>'+cost+' 金幣</i></button>';
+  }).join('')||'<span>本波整備完成</span>';
+}
+$('offers').onclick=ev=>{
+  const b=ev.target.closest('[data-offer]');
+  if(!b||paused||!canPrep())return;
+  const id=b.dataset.offer;
+  const item=costs[id]?$(id):document.querySelector('[data-sk="'+id+'"]');
+  if(!item||item.disabled)return;
+  item.click();
+  if(costs[id])sfx('coin');
+  saveGame();ui();
+};
+
 function setTxt(id,v){if(shown[id]!==v){shown[id]=v;$(id).textContent=v}}
-function ui(){heroUi();wepUi();$('menuBtn').classList.toggle('dot',hero().pts>0&&canPrep());
+function ui(){restUi();if(paused){heroUi();wepUi()}$('menuBtn').classList.toggle('dot',unlocked(9)&&hero().pts>0&&canPrep());
   for(const id in costs){const c=costs[id](),el=$(id),lbl=c===undefined?(typeof UNDEF[id]==='function'?UNDEF[id]():UNDEF[id]):c+' 金幣';
     const dis=over||!canPrep()||c===undefined||S.gold<c;if(shown[id]!==lbl+dis){shown[id]=lbl+dis;el.querySelector('i').textContent=lbl;el.disabled=dis}}
   setTxt('gold',String(S.gold));setTxt('wave',String(Math.max(1,S.wave)));setTxt('kills',String(S.kills));setTxt('hpTxt',Math.ceil(S.hp)+'');setTxt('wallDesc',S.wallLv<4?'目前'+WALL[S.wallLv].n+'，升成'+WALL[S.wallLv+1].n+'（耐久 '+WALL[S.wallLv+1].hp+'）':'已是最堅固的'+WALL[4].n);setTxt('balDesc',S.bal<3?'架在牆頂，平射巨箭穿透一整排（Lv '+(S.bal+1)+'：傷害 '+[0,80,125,180][S.bal+1]+'）':'弩炮已滿級');setTxt('catDesc',S.cat<3?'放在牆後，往怪物最密集處拋石（Lv '+(S.cat+1)+'：傷害 '+[0,90,140,200][S.cat+1]+'）':'投石車已滿級');
@@ -2436,7 +2537,7 @@ function ui(){heroUi();wepUi();$('menuBtn').classList.toggle('dot',hero().pts>0&
   setTxt('clName',TIER_N[cTier()]+' · Lv '+S.cLv);setTxt('clNext',clNext());
   setTxt('spikeDesc',S.spikeLv<3?'牆前木樁 Lv '+(S.spikeLv+1)+'：刺傷並拖慢怪物':'木樁已滿級（Lv 3）');
   const pct=(100*S.hp/S.maxHp).toFixed(1)+'%';if(shown.hp!==pct){shown.hp=pct;$('hpFill').style.width=pct}
-  const show=inBreak&&!over&&!intro&&!paused&&!cardOpen,nt=show?'迎戰第 '+(S.wave+1)+' 波（'+Math.ceil(nextAuto)+'）':'';
+  const show=inBreak&&!over&&!intro&&!paused&&!cardOpen,nt=show?'迎戰第 '+(S.wave+1)+' 波'+(expertMode||S.wave>=13?'（'+Math.ceil(nextAuto)+'）':''):'';
   if(shown.nb!==nt){
     shown.nb=nt;$('nextBtn').textContent=nt;$('brk').hidden=!show;
     const next=S.wave+1,scout=$('scout');
@@ -2445,17 +2546,17 @@ function ui(){heroUi();wepUi();$('menuBtn').classList.toggle('dot',hero().pts>0&
       '斥候回報 · '+(WAVES[next]?.boss||['ogreking','boss']).map(k=>MNAME[k]).join('、');
   }
   const lk=!canPrep();if(shown.lk!==lk){shown.lk=lk;$('menu').classList.toggle('locked',lk);$('lockNote').hidden=!lk}
-  const sig=S.gold+'|'+S.crew.map((c,i)=>c.cls+c.lv+'.'+Math.floor(c.xp/xpNeed(c.lv)*20)+c.eq.w+c.eq.s+c.eq.r+(comps[i]&&comps[i].hurt>0?'h':'')).join(',')+S.dmgLvl;
+  const sig=unlocked(13)+'|'+S.gold+'|'+S.crew.map((c,i)=>c.cls+c.lv+'.'+Math.floor(c.xp/xpNeed(c.lv)*20)+c.eq.w+c.eq.s+c.eq.r+(comps[i]&&comps[i].hurt>0?'h':'')).join(',')+S.dmgLvl;
   if(shown.crew!==sig){shown.crew=sig;
     $('crew').innerHTML=S.crew.length?S.crew.map((c,i)=>{const st=cstat(i),C=st.C,h=comps[i]&&comps[i].hurt>0,need=xpNeed(c.lv),mx=c.lv>=MAXLV;
-      let promo='';if(canPromote(c))promo='<div class="promo"><span>可以轉職，選一條路：</span>'+C.next.map(k=>'<button data-i="'+i+'" data-promo="'+k+'"><b>'+CLS[k].n+'</b><small>'+CLS_DESC[k]+'</small></button>').join('')+'</div>';
-      else if(C.next)promo='<p class="hint">Lv '+PROMO_LV[C.t]+' 可轉職</p>';
+      let promo='';if(unlocked(13)&&canPromote(c))promo='<div class="promo"><span>可以轉職，選一條路：</span>'+C.next.map(k=>'<button data-i="'+i+'" data-promo="'+k+'"><b>'+CLS[k].n+'</b><small>'+CLS_DESC[k]+'</small></button>').join('')+'</div>';
+      else if(unlocked(13)&&C.next)promo='<p class="hint">Lv '+PROMO_LV[C.t]+' 可轉職</p>';
       return '<div class="cc"><div class="ch"><b>'+(i+1)+' 樓</b><span>'+C.n+' · Lv '+c.lv+(h?' · 受傷中':'')+'</span></div>'+
       '<div class="xp"><i style="width:'+(mx?100:Math.min(100,c.xp/need*100)).toFixed(1)+'%"></i></div><small class="xpt">'+(mx?'已達最高等級':'經驗 '+Math.floor(c.xp)+' / '+need)+'</small>'+
       '<div class="st"><span>威力 <b>'+st.dmg+'</b></span><span>射速 <b>'+(1/st.cd).toFixed(2)+'</b>/秒</span><span>精準射程 <b>'+Math.round(st.range)+'</b></span></div>'+
       '<div class="eq">'+['w','s','r'].map(k=>{const L=c.eq[k],cost=eqCost(L);return '<button data-i="'+i+'" data-eq="'+k+'"'+(cost===undefined||S.gold<cost?' disabled':'')+'><b>'+EQ[k].n+' Lv '+L+'</b><small>'+EQ[k].d+'</small><em>'+(cost===undefined?'已滿級':cost+' 金幣')+'</em></button>'}).join('')+'</div>'+promo+'</div>'}).join(''):'<p class="empty">蓋第一層樓之後，夥伴會出現在這裡。</p>'}
-  const ssig=S.gold+'|'+S.sk.blast+S.sk.pierce+S.sk.multi;
-  if(shown.sk!==ssig){shown.sk=ssig;$('skills').innerHTML=Object.keys(SK).map(k=>{const L=S.sk[k],c=skCost(L),T=SK[k];
+  const ssig=unlocked(6)+'|'+S.gold+'|'+S.sk.blast+S.sk.pierce+S.sk.multi;
+  if(shown.sk!==ssig){shown.sk=ssig;$('skills').innerHTML=Object.keys(SK).filter(k=>k==='blast'||unlocked(6)).map(k=>{const L=S.sk[k],c=skCost(L),T=SK[k];
     return '<div class="sk"><h3>'+T.n+'<span>'+(L?'Lv '+L+' · 冷卻 '+T.cd(L).toFixed(1)+' 秒':'尚未學會')+'</span></h3><p>'+(L?T.d(L):'學會後：'+T.d(1))+'</p>'+(L&&L<5?'<p>下一級：'+T.d(L+1)+'，冷卻 '+T.cd(L+1).toFixed(1)+' 秒</p>':'')+
     '<button data-sk="'+k+'"'+(c===undefined||S.gold<c?' disabled':'')+'>'+(c===undefined?'已滿級':(L?'升級 ':'學會 ')+c+' 金幣')+'</button></div>'}).join('')}
 }
