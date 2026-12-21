@@ -99,6 +99,14 @@ button{touch-action:manipulation}
 .wc button{font:inherit;font-weight:900;min-height:38px;background:#c8642a;color:#fff6e4;border:2px solid #24170d;border-radius:3px;cursor:pointer}.wc button:disabled{background:#a89878;color:#e8dcc4;cursor:default}
 #leg{z-index:9}
 .ilines .t{font-family:Cinzel,'Noto Serif TC',serif!important;letter-spacing:.06em!important;font-size:clamp(38px,7vw,88px)!important}
+.story{position:absolute;inset:0;z-index:10;cursor:pointer;background:radial-gradient(ellipse at 70% 60%,rgba(0,0,0,0),rgba(8,5,2,.55) 75%)}.story[hidden]{display:none}
+.sbar{position:absolute;left:0;right:0;height:11%;background:#0c0805;animation:sbar 1.2s ease both}.sbar.top{top:0}.sbar.bot{bottom:0}
+@keyframes sbar{from{height:0}}
+.stxt{position:absolute;left:8%;right:8%;bottom:16%;text-align:center}
+.stxt p{margin:0;font:600 clamp(18px,2.6vw,30px)/1.6 "Noto Serif TC",serif;color:#f4ead2;letter-spacing:.08em;text-shadow:0 2px 12px #000,0 0 30px rgba(0,0,0,.8);animation:sfade 3.8s ease both}
+@keyframes sfade{0%{opacity:0;transform:translateY(10px)}14%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0}}
+.sskip{position:absolute;right:3%;bottom:3%;z-index:1;font:inherit;font-size:14px;color:rgba(244,234,210,.85);background:rgba(0,0,0,.35);border:1px solid rgba(244,234,210,.4);border-radius:3px;padding:6px 14px;cursor:pointer}
+.tb.sm{font-size:15px;min-height:38px;letter-spacing:.3em;background:rgba(40,24,10,.55)}
 .tip{position:absolute;top:58px;left:50%;transform:translate(-50%,-14px);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:4;max-width:min(560px,86%);background:linear-gradient(#f1e5c4,#e2d1a4);color:#2a1d12;border:2px solid #24170d;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 14px rgba(120,80,30,.35);padding:10px 16px 10px 38px;font-size:15px;line-height:1.5;cursor:pointer}
 .tip.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.tip::before{content:'✦';position:absolute;left:13px;top:9px;color:#8a3d15;font-size:17px}
 .tbtns{display:grid;gap:10px;margin-top:22px;min-width:min(280px,70vw)}
@@ -146,11 +154,12 @@ button{touch-action:manipulation}
   <canvas id="cv"></canvas>
   <button id="menuBtn" class="menuBtn" aria-label="開啟選單"><i></i><i></i><i></i></button>
   <div id="over"><div class="ovc"><h2 id="overT">城門被攻破了</h2><p id="overTxt"></p><div class="ost" id="overStats"></div><p class="ogl" id="overGlory"></p><div class="opts" style="justify-content:center"><button id="cont" class="btn primary" hidden>繼續無盡守城</button><button id="again" class="btn primary">再守一次</button><button id="toTitle" class="btn">回到標題</button></div></div></div>
+  <div id="story" class="story" hidden><div class="sbar top"></div><div class="sbar bot"></div><div class="stxt" id="storyTxt"></div><button id="skipStory" class="sskip">跳過 ›</button></div>
   <div id="tip" class="tip"><span id="tipTxt"></span></div>
   <div id="leg" class="menu" hidden><div class="mp lgp"><div class="mt"><b class="lgt">傳承</b><span class="mg">榮耀 <b id="legGlory">0</b></span><button id="legClose" class="x">返回</button></div><div class="mb"><p class="sub">每一局結束都會得到榮耀（守住的波數 ×3、打倒首領 ×10、勝利 +50）。在這裡換成永久加成，下一局開始生效。</p><div id="legList"></div></div></div></div>
   <div id="cards" class="cards" hidden><div class="cbox"><h2 id="cardTitle"></h2><div id="cardList" class="clist"></div><button id="reroll" class="ib2" hidden>重抽一次（禮拜堂）</button></div></div>
   <div class="brk" id="brk" hidden><button id="prepBtn" style="display:none" class="btn">整備城堡</button><button id="nextBtn" class="btn primary"></button></div>
-  <div id="intro" class="intro" hidden><div class="ilines" id="ilines"></div><div class="tbtns"><button id="contBtn" class="tb main" hidden>繼續守城</button><button id="newBtn" class="tb">新的守城</button><button id="legBtn" class="tb" hidden>傳承</button></div><p class="tst" id="tStats"></p><button id="startBtn" hidden></button><p class="itap" id="itap" hidden></p></div>
+  <div id="intro" class="intro" hidden><div class="ilines" id="ilines"></div><div class="tbtns"><button id="contBtn" class="tb main" hidden>繼續守城</button><button id="newBtn" class="tb">新的守城</button><button id="legBtn" class="tb" hidden>傳承</button><button id="storyBtn" class="tb sm">序章</button></div><p class="tst" id="tStats"></p><button id="startBtn" hidden></button><p class="itap" id="itap" hidden></p></div>
   <div id="menu" class="menu" hidden>
     <div class="mp" role="dialog" aria-label="選單">
       <div class="mt">
@@ -1188,7 +1197,7 @@ function draw(){
   if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
   ctx.setTransform(pw/W,0,0,ph/H,0,0);
   if(shake>0)ctx.translate((Math.random()-.5)*shake*30,(Math.random()-.5)*shake*30);ctx.translate(kick.x,kick.y);
-  if(introZ>1.001){const px=TX-40,py=GROUND-70;ctx.translate(px,py);ctx.scale(introZ,introZ);ctx.translate(-px,-py)}
+  if(introZ>1.001){const px=TX+TW*.6,py=GROUND-40;ctx.translate(px,py);ctx.scale(introZ,introZ);ctx.translate(-px,-py)}
   ctx.drawImage(bgLayer,0,0,W,H);clouds();
   if(sprOk){drawDecals(false);for(const d of debris)drawDebris(d);for(const q of rags)drawRag(q);for(const s of shards)drawShard(s);for(const e of enemies)if(e.st!=='climb')drawEnemy(e)}
   drawMounds();drawRams();drawWargs();drawBoneFx();drawBats();drawFog();
@@ -1825,6 +1834,12 @@ function musicTick(){if(!AC||AC.state!=='running')return;if(!mG){mG=AC.createGai
     mStep++;mNext+=night?.36:.5}}
 function setMusic(on){musicOn=on;lsSet('shoucheng_music',on);if(mG)mG.gain.value=on?.5:0;const b=$('mus');if(b)b.textContent=on?'音樂：開':'音樂：關'}
 
+// ---------- opening story ----------
+const STORY2=['北方的山脈崩塌那一夜，濃霧裡走出了不會死去的東西。','一個月之內，河谷的七座村莊，全都熄了燈。','灰石鎮，是最後一座還亮著火光的城鎮。','鎮民躲進地窖，城外只剩下一座孤零零的哨塔。','而你，是塔上唯一的弓手。','守住三十波攻勢，撐到援軍抵達。'];
+let storyI=-1,storyT=null,storyDone=null,introZT=1;
+function playStory(done){storyDone=done;storyI=0;$('intro').hidden=true;$('story').hidden=false;showStory()}
+function showStory(){if(storyI>=STORY2.length){endStory();return}$('storyTxt').innerHTML='<p>'+STORY2[storyI]+'</p>';introZT=1+storyI*.14;clearTimeout(storyT);storyT=setTimeout(()=>{storyI++;showStory()},3800)}
+function endStory(){clearTimeout(storyT);storyI=-1;$('story').hidden=true;introZT=1;lsSet('shoucheng_story',1);const d=storyDone;storyDone=null;if(d)d();else{$('intro').hidden=false}}
 // ---------- HUD & shop ----------
 const $=id=>document.getElementById(id);
 $('menuBtn').addEventListener('click',()=>{initAudio();setMenu(true)});
@@ -1856,7 +1871,10 @@ function showLine(){$('ilines').innerHTML=STORY[introI][0].startsWith('<')?STORY
 function showIntro(){intro=true;introI=0;introZ=1;setMenu(false);$('menuBtn').hidden=true;$('intro').hidden=false;$('over').classList.remove('on');showLine();titleUi();$('startBtn').hidden=true;$('itap').hidden=true}
 function endIntro(){if(!intro)return;intro=false;$('intro').hidden=true;$('menuBtn').hidden=false;try{localStorage.setItem('shoucheng_intro','1')}catch(_){}}
 function nextLine(){if(introI<STORY.length-1){introI++;showLine()}}
-$('newBtn').addEventListener('click',()=>{initAudio();endIntro();newRun()});
+$('newBtn').addEventListener('click',()=>{initAudio();const go=()=>{endIntro();newRun()};if(!lsGet('shoucheng_story',0))playStory(go);else go()});
+$('storyBtn').addEventListener('click',()=>{initAudio();playStory(null)});
+$('story').addEventListener('click',ev=>{if(ev.target.id==='skipStory')return;storyI++;showStory()});
+$('skipStory').addEventListener('click',endStory);
 $('contBtn').addEventListener('click',()=>{initAudio();endIntro();continueRun()});
 $('legBtn').addEventListener('click',()=>{initAudio();legUi();$('leg').hidden=false});
 $('legClose').addEventListener('click',()=>{$('leg').hidden=true;titleUi()});
@@ -1926,7 +1944,7 @@ function loop(t){
     if(AC&&soundOn){if(Math.random()<raw*(1.5+S.floors*1.2))crackle();if(fireG)fireG.gain.value=.07+.035*S.floors}
   }else{clock+=raw;if(over&&victory)nightT=Math.max(0,nightT-raw*.3)}
   const kd=Math.exp(-raw*18);kick.x*=kd;kick.y*=kd;drawSound(aim.on&&!over&&!paused&&playerCd<=0,aim.on?power():0);
-  tipsTick(raw);musicTick();
+  tipsTick(raw);musicTick();introZ+=(introZT-introZ)*Math.min(1,raw*.6);
   draw();ui();requestAnimationFrame(loop);
 }
 function start(d){
