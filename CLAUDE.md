@@ -42,9 +42,17 @@
 - `const`／`let` 有宣告順序限制：`lsGet` 在檔案後段才定義，前面不能直接呼叫。
 
 ## 每次改完
-1. `python3 tools/check.py --quick`，開發中反覆用。
-2. 畫面有變就用 Playwright 截圖確認。新行為要在 `tools/sim.py` 加檢查。
-3. 完成後跑 `python3 tools/check.py`，全部 PASS 才能提交。
+1. 依改動大小決定測試，不必每次都跑：
+
+   | 改動 | 測試 |
+   |---|---|
+   | 只改文件或說明 | 不跑 |
+   | 小改文字、顏色、數值 | 提交前跑一次 `python3 tools/check.py --quick`（不含 30 波） |
+   | 改到射箭、命中、怪物、波次、存檔 | 提交前跑一次 `python3 tools/check.py` |
+   | 更新線上版之前 | 跑一次完整測試，剛跑過且沒再改就不重跑 |
+
+2. 有跑的測試要全部 PASS 才能提交。新行為要在 `tools/sim.py` 加檢查。
+3. 畫面有變才用 Playwright 截圖，看一次，只截必要的區域。
 4. 更新**一份**對應文件：玩家規則改 README，實作細節改 `docs/`，設計理由改 DESIGN。直接改舊段落，不要一直往上加新段落。
 5. commit（中文訊息，一行說明玩家感受到什麼），再執行 `tools/deploy.sh` 推到 `main` 並等待 GitHub Pages 成功。
 
