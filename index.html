@@ -1088,121 +1088,11 @@ function solid(key,lx,ly){const p=SJ[key];if(lx<0||ly<0||lx>=p.w||ly>=p.h)return
   if(!AD)return lx>p.w*.12&&lx<p.w*.88&&ly>p.h*.12&&ly<p.h*.88;
   const r=p.r,ax=r[0]+Math.min(r[2]-1,lx*r[2]/p.w|0),ay=r[1]+Math.min(r[3]-1,ly*r[3]/p.h|0);return AD[(ay*SPR.width+ax)*4+3]>110}
 const FC={};function fimg(f){let c=FC[f];if(!c){c=document.createElement('canvas');c.width=SPR.width;c.height=SPR.height;const x=c.getContext('2d');x.filter=f;x.drawImage(SPR,0,0);FC[f]=c}return c}
-// Open wounds on orcs and zombies, stored per part in SJ coordinates.
-// depth 1 shows flesh, 2 shows bone, 3+ eats into the silhouette.
-const FLESH={
-  orc:{ring:'#6d101c',meat:'#e2392f',light:'#ff8b6e',bone:'#fff0c9'},
-  zombie:{ring:'#3d1830',meat:'#93395a',light:'#d0708a',bone:'#e6e2b0'}
-};
-const fleshOf=key=>/_club$/.test(key)?null:FLESH[(/^(orc|zombie)o?_/.exec(key)||[])[1]];
-const partAxis=p=>[p.pv,p.end||p.neck||[p.w/2,p.h*.3]];
-const woundPad=p=>Math.max(p.w,p.h)*.16;
-function addWound(host,key,inst,k,lx,ly,a,rot){
-  if(!fleshOf(key))return null;
-  const p=SJ[key],limb=/_(uarm|farm|thigh|shin)$/.test(key),[A,B]=partAxis(p);
-  const depth=a.perfect||a.giant?3:a.full||a.kind==='blast'?2:1;
-  const r=(a.secondary?2.4:[0,3,4.2,5.4][depth])*Math.sqrt(k/.0466)/k;
-  if(limb){
-    // Centre the tear on the bone, away from the joints.
-    const dx=B[0]-A[0],dy=B[1]-A[1],t=Math.max(.2,Math.min(.8,((lx-A[0])*dx+(ly-A[1])*dy)/(dx*dx+dy*dy)));
-    lx=A[0]+dx*t;ly=A[1]+dy*t;
-  }else{
-    const t=Math.atan2(a.vy,a.vx)-rot;
-    lx=Math.max(p.w*.2,Math.min(p.w*.8,lx+Math.cos(t)*r*.8));ly=Math.max(p.h*.12,Math.min(p.h*.88,ly+Math.sin(t)*r*.8));
-  }
-  const list=(host.wounds??={})[inst]??=[];
-  let w=null,near=Infinity;
-  for(const q of list){const d=Math.hypot(q.x-lx,q.y-ly);if(!q.stump&&d<near){near=d;w=q}}
-  if(w&&(near<(w.r+r)*.75||list.length>=5)){
-    w.r=Math.min(8*Math.sqrt(k/.0466)/k,Math.hypot(w.r,r*.8));w.depth+=depth;
-  }else list.push(w={x:lx,y:ly,r,depth,seed:list.length*7+lx});
-  if(a.pierce>0&&!limb)w.through=true;
-  list.art=null;return w;
-}
-function addStump(host,key,inst,k,at){
-  if(!at||!fleshOf(key))return;
-  const list=(host.wounds??={})[inst]??=[];
-  list.push({x:at[0],y:at[1],r:(/_torso$/.test(key)?4.6:3.6)*Math.sqrt(k/.0466)/k,depth:2,seed:at[0],stump:true});list.art=null;
-}
-function blobPath(w,scale){
-  const path=new Path2D(),n=12;
-  for(let i=0;i<=n;i++){
-    const a=i%n/n*Math.PI*2,r=w.r*scale*(w.stump?.92+.13*Math.sin(w.seed+i%n*2.3):i%2?.74+.12*Math.sin(w.seed+i%n*2.3):1.08+.2*Math.sin(w.seed*1.7+i%n*4.1));
-    path[i?'lineTo':'moveTo'](w.x+Math.cos(a)*r,w.y+Math.sin(a)*r);
-  }
-  path.closePath();return path;
-}
-function woundArt(key,face,variant,list){
-  const id=face+'|'+variant;
-  if(list.art?.id===id)return list.art;
-  const base=inkPart(key,face,variant),p=SJ[key],s=base.w/p.w,pad=woundPad(p),col=fleshOf(key);
-  const limb=/_(uarm|farm|thigh|shin)$/.test(key),head=/_head$/.test(key),[A,B]=partAxis(p),turn=Math.atan2(B[1]-A[1],B[0]-A[0]);
-  const img=document.createElement('canvas');
-  img.width=Math.ceil((p.w+2*pad)*s);img.height=Math.ceil((p.h+2*pad)*s);
-  const c=img.getContext('2d');c.scale(s,s);c.translate(pad,pad);c.lineJoin=c.lineCap='round';
-  c.drawImage(base.img,0,0,p.w,p.h);
-  const along=(w,len,off,width,color)=>{
-    const ux=Math.cos(turn),uy=Math.sin(turn),x=w.x-uy*off,y=w.y+ux*off;
-    c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x-ux*len,y-uy*len);c.lineTo(x+ux*len,y+uy*len);c.stroke();
-  };
-  for(const w of list){
-    const r=w.r;
-    if(w.stump){
-      // A joint torn open: ragged meat with a snapped bone in the middle.
-      c.fillStyle='#2b2021';c.fill(blobPath(w,1.3));c.fillStyle=col.meat;c.fill(blobPath(w,1));
-      c.fillStyle=col.light;c.fill(blobPath(w,.68));
-      c.fillStyle='#2b2021';c.beginPath();c.arc(w.x,w.y,r*.5,0,7);c.fill();
-      c.fillStyle=col.bone;c.beginPath();c.arc(w.x,w.y,r*.33,0,7);c.fill();continue;
-    }
-    const torn=w.depth>=3;
-    c.globalCompositeOperation='source-atop';
-    c.fillStyle='#2b2021';c.fill(blobPath(w,1.28));
-    c.fillStyle=col.ring;c.fill(blobPath(w,1.08));
-    c.fillStyle=col.meat;c.fill(blobPath(w,.92));
-    c.save();c.clip(blobPath(w,.92));
-    for(const o of [-.5,0,.5])along(w,r,o*r,r*.13,col.light);
-    if(w.depth>=2){
-      if(head){c.fillStyle='#2b2021';c.fill(blobPath(w,.68));c.fillStyle=col.bone;c.fill(blobPath(w,.52));
-        c.strokeStyle='#2b2021';c.lineWidth=r*.1;c.beginPath();c.moveTo(w.x-r*.3,w.y-r*.3);c.lineTo(w.x,w.y);c.lineTo(w.x-r*.05,w.y+r*.35);c.stroke();
-      }else if(limb){along(w,r*1.4,0,r*.62,'#2b2021');along(w,r*1.4,0,r*.36,col.bone)}
-      else for(const o of [-.42,.32]){
-        const x=w.x+Math.cos(turn)*o*r,y=w.y+Math.sin(turn)*o*r,q={x,y};
-        for(const [width,color] of [[.42,'#2b2021'],[.22,col.bone]]){
-          c.strokeStyle=color;c.lineWidth=r*width;c.beginPath();
-          c.moveTo(q.x-Math.sin(turn)*r,q.y+Math.cos(turn)*r);c.lineTo(q.x+Math.sin(turn)*r,q.y-Math.cos(turn)*r);c.stroke();
-        }
-      }
-    }
-    c.restore();
-    if(torn&&limb){
-      // Bite both sides away so only bone and a strand of meat hold the limb.
-      c.globalCompositeOperation='destination-out';
-      const ux=Math.cos(turn),uy=Math.sin(turn);
-      for(const side of [-1,1]){
-        const bite={x:w.x-uy*side*r*1.05,y:w.y+ux*side*r*1.05,r:r*.6,seed:w.seed+side};c.fill(blobPath(bite,1));
-      }
-    }else if(torn&&w.through&&!head){
-      c.globalCompositeOperation='destination-out';c.fill(blobPath(w,.36));
-    }
-    c.globalCompositeOperation='source-over';
-  }
-  return list.art={id,img,pad,w:p.w+2*pad,h:p.h+2*pad};
-}
-// Lumps of meat thrown out along the arrow's path.
-function gibs(x,y,ang,key,n){
-  const col=fleshOf(key);if(!col)return;
-  if(parts.length>420)n=Math.min(n,2);
-  for(let i=0;i<n;i++){
-    const a=ang+(Math.random()-.5)*1.1,v=120+Math.random()*230;
-    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,life:.7+Math.random()*.6,c:[col.meat,col.meat,col.light,col.bone][Math.random()*4|0],s:3+Math.random()*3.2,gib:1});
-  }
-}
-function drawSpr(key,x,y,rot,k,ox,oy,f,face='',variant='',wounds=null){
+function drawSpr(key,x,y,rot,k,ox,oy,f,face='',variant=''){
   if(ink&&inkKeys.test(key)){
-    const p=SJ[key];
+    const p=SJ[key],img=inkPart(key,face,variant).img;
     ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(k,k);
-    if(wounds?.length&&fleshOf(key)){const q=woundArt(key,face,variant,wounds);ctx.drawImage(q.img,-ox-q.pad,-oy-q.pad,q.w,q.h)}
-    else ctx.drawImage(inkPart(key,face,variant).img,-ox,-oy,p.w,p.h);
+    ctx.drawImage(img,-ox,-oy,p.w,p.h);
     ctx.restore();return;
   }
   const p=SJ[key],r=p.r;ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(k,k);ctx.drawImage(f?fimg(f):SPR,r[0],r[1],r[2],r[3],-ox,-oy,p.w,p.h);ctx.restore()}
@@ -1280,8 +1170,7 @@ function makeRag(e,insts,v,hit){
   for(const n in parts){const pr=PAR[n];if(!pr||!parts[pr[0]])continue;const J=e.R.j[pr[1]],A=parts[pr[0]].b,B=parts[n].b;
     cons.push(M.Constraint.create({bodyA:A,bodyB:B,pointA:{x:J.x-A.position.x,y:J.y-A.position.y},pointB:{x:J.x-B.position.x,y:J.y-B.position.y},length:0,stiffness:.7,damping:.05}))}
   M.Composite.add(engine.world,[...Object.values(parts).map(p=>p.b),...cons]);
-  const r={parts,cons,look:e.look,pain:e.pain,headHit:e.headHit,stuck:e.stuck.filter(s=>parts[s.inst]),k,age:0,bleed:[],blood:e.T.blood,wounds:{}};
-  for(const n in parts)if(e.wounds?.[n]){r.wounds[n]=e.wounds[n];delete e.wounds[n]}
+  const r={parts,cons,look:e.look,pain:e.pain,headHit:e.headHit,stuck:e.stuck.filter(s=>parts[s.inst]),k,age:0,bleed:[],blood:e.T.blood};
   e.stuck=e.stuck.filter(s=>!parts[s.inst]);rags.push(r);
   let nb=rags.reduce((a,q)=>a+Object.keys(q.parts).length,0);
   while(nb>(TOUCH?80:150)&&rags.length>1){const o=rags.shift();nb-=Object.keys(o.parts).length;dropRag(o)}
@@ -1290,7 +1179,7 @@ function makeRag(e,insts,v,hit){
 function ragPt(p,k,lx,ly){const b=p.b,c=Math.cos(b.angle),s=Math.sin(b.angle),dx=(lx-p.w/2)*k,dy=(ly-p.h/2)*k;return {x:b.position.x+dx*c-dy*s,y:b.position.y+dx*s+dy*c}}
 function drawRag(r){
   ctx.globalAlpha=Math.max(0,Math.min(1,18-r.age));
-  for(const n of ORDER){const p=r.parts[n];if(!p)continue;drawSpr(p.key,p.b.position.x,p.b.position.y,p.b.angle,r.k,p.w/2,p.h/2,BACK.has(n)?'brightness(.7)':null,n==='head'?(r.age<.32&&r.pain?(r.headHit?'red':'ouch') :'dead'):'',r.look||'',r.wounds[n])}
+  for(const n of ORDER){const p=r.parts[n];if(!p)continue;drawSpr(p.key,p.b.position.x,p.b.position.y,p.b.angle,r.k,p.w/2,p.h/2,BACK.has(n)?'brightness(.7)':null,n==='head'?(r.age<.32&&r.pain?(r.headHit?'red':'ouch') :'dead'):'',r.look||'')}
   for(const s of r.stuck){const p=r.parts[s.inst];if(!p)continue;const w=ragPt(p,r.k,s.lx,s.ly);ctx.save();ctx.translate(w.x,w.y);lodged(s,p.b.angle+s.ang);ctx.restore()}
   ctx.globalAlpha=1;
 }
@@ -1733,8 +1622,6 @@ function hitEnemy(a,e,inst,lx,ly){
     impact(head?'head':a.full?'drive':'hit',ang);
   }else if(head)shake=Math.max(shake,.05);dmgText(a.x,a.y,d,head);if(PK('frost'))e.slowT=2;if(head&&PK('vamp'))S.hp=Math.min(S.maxHp,S.hp+3);
   if(a.kind==='fire'||a.kind==='blast'){e.burn=3.5;e.burnD=Math.max(e.burnD,a.dmg*.6*(theme==='rain'?.5:1));e.burnOwner=a.owner}
-  const part=e.R.i[inst],wound=addWound(e,part.key,inst,T.k,lx,ly,a,part.rot);
-  if(wound)gibs(a.x,a.y,ang,part.key,(a.perfect?7:a.full?5:2)+(a.pierce>0?3:0));
   const blast=a.owner==='p'&&a.kind==='blast'&&!a.blasted;
   detonateArrow(a,e);
   if(blast)launchBlast(e,a,-1,1);
@@ -1751,21 +1638,13 @@ function hitEnemy(a,e,inst,lx,ly){
   wearLeg(a,e,inst);
   if(limb){
     if(T.boss){e.lhp[inst]=(e.lhp[inst]||0)+d;if(e.lhp[inst]>=160)detach(e,inst,a)}
-    else if(Math.random()<.42+.3*PK('brittle')+(T.bone?.35:0)||d>=e.max*.45||(wound?.depth>=5&&e.kbRes===1))detach(e,inst,a);
+    else if(Math.random()<.42+.3*PK('brittle')+(T.bone?.35:0)||d>=e.max*.45)detach(e,inst,a);
   }
 }
 function detach(e,inst,a){
   const list=CHAIN[inst].filter(n=>e.R.i[n]);if(!list.length)return;
   if(e.shield&&(list.includes('uF')||list.includes('fF')))dropShield(e,a.vx);
   if(!e.disarmed&&(list.includes('fF')||list.includes('uF'))&&(e.spearUp||e.sidearm))loseWeapon(e,a.vx);
-  // Both sides of the break show meat and bone.
-  const key=e.R.i[inst].key,root=e.R.i[PAR[inst][0]];
-  addStump(e,key,inst,e.T.k,SJ[key].pv);
-  if(root&&inst!=='club'){
-    const q=SJ[root.key],spot={uF:q.sf,uB:q.sb,tF:q.pv,tB:q.pv}[inst]||q.end;
-    addStump(e,root.key,PAR[inst][0],e.T.k,spot);
-    const at=e.R.j[PAR[inst][1]];gibs(at.x,at.y,Math.atan2(a.vy,a.vx),key,8);
-  }
   makeRag(e,list,{x:a.vx/60*.35,y:-2.2},inst);
   for(const n of list)e.miss.add(n);
   if(inst!=='club')e.bleed.push({j:PAR[inst][1],t:1.6});
@@ -1838,7 +1717,6 @@ function bodyCheck(r){
 function hitRag(a){
   for(const r of rags)for(const n in r.parts){const p=r.parts[n],b=p.b,l=w2l(b.position.x,b.position.y,b.angle,r.k,p.w/2,p.h/2,a.x,a.y);
     if(solid(p.key,l[0],l[1])){r.stuck.push({...embed(a),inst:n,lx:l[0],ly:l[1],ang:Math.atan2(a.vy,a.vx)-b.angle});if(r.stuck.length>14)r.stuck.shift();
-      if(addWound(r,p.key,n,r.k,l[0],l[1],a,b.angle))gibs(a.x,a.y,Math.atan2(a.vy,a.vx),p.key,3);
       M.Body.setVelocity(b,{x:b.velocity.x+a.vx/60*.25,y:b.velocity.y+a.vy/60*.2-1});M.Body.setAngularVelocity(b,b.angularVelocity+(Math.random()-.5)*.25);
       if(a.owner==='p')detonateArrow(a);
       blood(a.x,a.y,a.vx,r.blood,6);spray(a.x,a.y,Math.atan2(a.vy,a.vx),20);a.st='gone';return true}}
@@ -2449,7 +2327,7 @@ function drawEnemy(e){
   const R=e.R;if(!R)return;const k=e.T.k,fl=e.flash>0,tf=e.T.filter||'';
   if(!e.cy||e.air)footShadow(e.x,e.T.w*1.65/(1+e.cy/100));
   eliteAura(e);
-  for(const n of enemyOrder(e)){const it=R.i[n];if(!it)continue;const p=SJ[it.key];drawSpr(it.key,it.x,it.y,it.rot,k,p.pv[0],p.pv[1],fl?'brightness(1.9)':((BACK.has(n)?'brightness(.7) ':'')+tf)||null,n==='head'?inkFace(e):'',e.T.boss?'boss':e.look||'',e.wounds?.[n]);
+  for(const n of enemyOrder(e)){const it=R.i[n];if(!it)continue;const p=SJ[it.key];drawSpr(it.key,it.x,it.y,it.rot,k,p.pv[0],p.pv[1],fl?'brightness(1.9)':((BACK.has(n)?'brightness(.7) ':'')+tf)||null,n==='head'?inkFace(e):'',e.T.boss?'boss':e.look||'');
     const plate=e.gear?.[n];
     if(plate){
       ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot);ctx.translate(-p.pv[0]*k,-p.pv[1]*k);
@@ -2906,7 +2784,7 @@ function draw(){
     const f=cr.lv>=MAXLV?1:cr.xp/xpNeed(cr.lv);ctx.fillStyle='#2a1d12';ctx.fillRect(TX+50,top+31,42,4);ctx.fillStyle='#7ec8e3';ctx.fillRect(TX+50,top+31,42*f,4);
     if(canPromote(cr)){ctx.globalAlpha=.6+.4*Math.sin(clock*5);ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(TX+98,top+21,6,0,7);ctx.fill();ctx.fillStyle=OL;ctx.fillText('!',TX+96,top+26);ctx.globalAlpha=1}ctx.restore()}
   drawBossEffects();arrowsDraw();drawBlastWaves();
-  for(const q of parts){if(q.smoke){ctx.globalAlpha=Math.min(1,q.life/3.5)*.3;ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,q.s,0,7);ctx.fill();continue}ctx.globalAlpha=Math.min(1,q.life*(q.glint?14:2))*(q.dust?.7:1);if(q.gib){ctx.fillStyle='#2b2021';ctx.fillRect(q.x-1,q.y-1,q.s+2,q.s+2)}ctx.fillStyle=q.c;ctx.fillRect(q.x,q.y,q.s,q.s)}ctx.globalAlpha=1;
+  for(const q of parts){if(q.smoke){ctx.globalAlpha=Math.min(1,q.life/3.5)*.3;ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,q.s,0,7);ctx.fill();continue}ctx.fillStyle=q.c;ctx.globalAlpha=Math.min(1,q.life*(q.glint?14:2))*(q.dust?.7:1);ctx.fillRect(q.x,q.y,q.s,q.s)}ctx.globalAlpha=1;
   if(sprOk)drawSprays();
   drawRain(Math.min(.033,1/60));
   coolOutside();drawNight();

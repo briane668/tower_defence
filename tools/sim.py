@@ -244,28 +244,6 @@ window.simReactions=()=>{
     check(!e.kneel,'recovery window '+kind);
     enemies=[];boulders=[];boss=null;
   }
-  // Orc and zombie wounds open up, deepen, travel with the corpse and leave a stump.
-  Math.random=()=>.99;
-  for(const kind of ['zombie','runner','skel']){
-    enemies=[];rags=[];spawn(kind);const e=enemies[0];e.x=700;e.hp=e.max=9999;e.gear=null;e.shield=null;update(1/60);
-    const it=()=>e.R.i.uB,hit=(inst,extra={})=>{const p=SJ[e.R.i[inst].key];hitEnemy({...arrow,owner:'p',x:e.x,y:GROUND-40,vx:900,vy:0,pierce:0,...extra},e,inst,p.w/2,p.h/2)};
-    hit('torso');
-    if(kind==='skel'){check(!e.wounds,'bone has no flesh');continue}
-    check(e.wounds.torso.length===1&&e.wounds.torso[0].depth===1,'flesh wound '+kind);
-    const pixels=()=>{const q=woundArt(e.keys.torso,'',e.look||'',e.wounds.torso).img;return q.getContext('2d').getImageData(0,0,q.width,q.height).data};
-    const total=d=>{let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>110;return n};
-    const before=total(pixels());
-    hit('torso',{full:true,perfect:true,pierce:2});
-    check(e.wounds.torso.length===1&&e.wounds.torso[0].depth===4,'same spot deepens '+kind);
-    check(total(pixels())<before,'pierced hole '+kind);
-    hit('uB');check(it(),'light arm hit holds '+kind);
-    hit('uB',{full:true});hit('uB',{full:true});
-    check(!e.R.i.uB||e.miss.has('uB'),'worn limb tears off '+kind);
-    check(e.wounds.torso.some(w=>w.stump)&&rags.at(-1).wounds.uB.some(w=>w.stump),'stumps '+kind);
-    draw();const kept=e.wounds.torso;kill(e,{...arrow,vx:900,vy:0},'torso');
-    check(rags.at(-1).wounds.torso===kept,'corpse keeps wounds '+kind);draw();
-  }
-  enemies=[];rags=[];Math.random=random;
   // Warg reactions: lodged shaft, slowdown, roll, thrown rider, sliding death.
   const wolf=()=>{wargs=[];enemies=[];spawnWarg();const g=wargs[0];g.x=600;g.hp=g.max=9999;return g};
   // Nothing drawn for these enemies may sample the retired painted art.
