@@ -74,6 +74,36 @@ window.simReactions=()=>{
   shieldHit({kind:'pierce',pierce:3});
   check(!guard.shield,'shield breaks');
   update(.02);draw();
+  check(guard.stagger>0&&guard.balance>0,'broken shield recoil');
+  check(debris.some(d=>d.item==='arrow'),'deflected shaft');
+  check(debris.some(d=>d.slot==='head'&&d.dent),'helmet dent');
+  const armed=(kind,x)=>{
+    spawn(kind);
+    const e=enemies.at(-1);
+    e.x=x;e.stopAt=x;e.at=2.4;
+    if(kind==='spear')e.st='throw';
+    e.R=rig(e.keys,e.x,GROUND,enemyPose(e),e.T.k,1,e.miss);
+    return e;
+  };
+  const strike=(e,dist)=>{
+    const w=heldWeapon(e);
+    hitTest({...arrow,x:w.x+Math.cos(w.rot)*dist*w.sc,y:w.y+Math.sin(w.rot)*dist*w.sc});
+    check(e.disarmed&&!heldWeapon(e),'disarm '+e.k);
+  };
+  const lancer=armed('spear',650),count=spears.length;
+  strike(lancer,27);throwSpear(lancer);
+  check(spears.length===count&&debris.filter(d=>d.item==='spear').length===1,'cancel windup');
+  const released=armed('spear',510);
+  throwSpear(released);
+  check(!heldWeapon(released)&&spears.length===count+1,'released spear');
+  detach(released,'fF',arrow);
+  check(spears.length===count+1&&debris.filter(d=>d.item==='spear').length===1,'no duplicate after release');
+  const fighter=armed('grunt',370);
+  strike(fighter,12);
+  fighter.x=WX-4-fighter.T.w/2;fighter.stagger=fighter.kb=0;fighter.at=1.099;
+  const hpBefore=S.hp;
+  update(.015);draw();
+  check(S.hp<hpBefore&&fighter.st==='atk','unarmed strike');
   return 'reactions passed';
 };
 window.simStart=()=>{intro=false;expertMode=true;newRun()};
