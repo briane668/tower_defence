@@ -850,9 +850,87 @@ function l2w(it,k,lx,ly){const p=SJ[it.key],c=Math.cos(it.rot),s=Math.sin(it.rot
 function w2l(x,y,rot,k,ox,oy,px,py){const c=Math.cos(-rot),s=Math.sin(-rot),dx=px-x,dy=py-y;return [(dx*c-dy*s)/k+ox,(dx*s+dy*c)/k+oy]}
 // Draw each articulated part once per pose variant. The same alpha mask drives hits.
 const inkCache=new Map();
+// Warg parts and the orc axe, drawn in the joint coordinates of their SJ entries.
+function inkBeast(key,face,variant){
+  const p=SJ[key],w=Math.round(p.w*.4),h=Math.round(p.h*.4),far=variant==='far';
+  const dark='#2b2021',fur=far?'#4b4a55':'#74727d',mane=far?'#393742':'#474350',pale=far?'#66616a':'#a59c99',leather='#533b32',brass='#edb45e';
+  const img=layer(w,h,c=>{
+    c.scale(w/p.w,h/p.h);c.lineJoin=c.lineCap='round';
+    function path(d,col,stroke=dark,width=15){
+      const a=new Path2D(d);
+      if(col){c.fillStyle=col;c.fill(a)}
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(a)}
+    }
+    const paw=(x,y)=>{
+      path('M'+(x-42)+' '+(y-22)+'Q'+(x+30)+' '+(y-48)+' '+(x+112)+' '+(y+8)+'Q'+(x+142)+' '+(y+30)+' '+(x+126)+' '+(y+46)+'H'+(x-36)+'Z',fur);
+      for(const q of [48,88])path('M'+(x+q)+' '+(y+46)+'l5 -25',null,dark,10);
+      path('M'+(x+118)+' '+(y+24)+'l34 20 -30 3Z','#fff2c6',dark,8);
+    };
+    switch(key){
+      case 'warg_body':
+        path('M45 172Q120 74 255 88Q420 118 560 88L588 46 625 68 655 22 700 52 745 16 785 56 840 42 860 92 936 150Q940 250 900 300L905 346 860 336 850 396 800 370 770 426 725 376Q640 350 560 336L520 366 490 330 440 346 410 318Q380 350 332 386L300 360 265 406 230 376Q110 370 70 272Z',fur);
+        path('M112 292Q240 318 402 292Q560 300 700 338Q800 352 872 304L850 380 800 358 770 410 728 364 560 326 520 354 490 318 440 334 410 306 332 372 300 348 265 392 232 364Q142 352 112 292Z',pale,null);
+        path('M575 92L590 60 626 80 657 38 702 66 746 32 784 70 836 56 852 98 920 158Q915 205 880 222L858 196 836 252 800 208 768 262 734 206 700 236 676 176 640 192Z',mane,null);
+        path('M120 172Q210 118 330 130M150 232l54 -20M236 242l54 -18',null,'#ffffff35',16);
+        path('M352 122L548 118 566 268 Q460 292 338 262Z','#803d29');
+        path('M348 236Q460 266 562 240',null,brass,13);
+        path('M330 98Q318 40 366 44Q392 86 450 88Q508 86 530 34Q580 34 562 104Q450 142 330 98Z',leather);
+        path('M424 128L436 344',null,dark,42);path('M424 128L436 344',null,leather,22);
+        path('M404 232H456V280H408Z',brass,dark,11);
+        break;
+      case 'warg_head': {
+        const dead=face==='dead',hurt=face==='ouch',open=!dead;
+        if(open)path('M250 300L462 268 452 330Q420 384 330 382L236 352Z','#6d2024');
+        path(open?'M196 306Q286 350 440 340L432 372Q380 420 296 408L196 372Z':'M196 296L466 282 440 336Q380 376 296 372L196 350Z',fur);
+        if(open)for(const x of [300,354,404])path('M'+x+' 348l12 -38 18 36Z','#fff2c6',dark,8);
+        path(hurt?'M210 134L88 96 60 60 182 62 262 116Z':'M176 134L166 22 212 40 262 112Z',mane);
+        path('M150 178Q196 96 300 110Q358 124 384 172L478 196Q506 212 494 250L470 276 286 304 214 344 192 414 158 368 112 404 108 344 52 362 72 300 20 288 62 242 30 194 90 196 84 142Z',hurt?'#c9604f':fur);
+        path('M146 190L96 206 118 236 70 262 116 284 92 326 142 318 146 366 178 336 192 374 206 326Q170 260 190 176Z',mane,null);
+        path('M330 224L470 214 484 246 462 264 300 288Q270 254 330 224Z',pale,null);
+        path('M452 192Q504 186 500 222Q476 238 452 216Z',dark,dark,8);
+        if(open)for(const x of [330,386,440])path('M'+x+' 288l14 36 16 -40Z','#fff2c6',dark,8);
+        path('M290 298L468 274',null,dark,13);
+        if(dead)path('M288 170l56 44M290 212l50 -42',null,dark,15);
+        else if(hurt)path('M282 168L346 194 284 214',null,dark,18);
+        else{
+          path('M280 206Q300 164 356 200Q320 224 280 206Z','#ffc04a',dark,10);
+          path('M322 188V212',null,dark,13);path('M264 158L364 192',null,dark,20);
+        }
+        break;
+      }
+      case 'warg_tail':
+        path('M328 22Q190 14 112 132L70 142 84 196 34 232 62 286 18 340 52 370 30 470Q128 456 166 396L198 392 200 338 244 306 232 254Q266 164 334 84Z',fur);
+        path('M66 372L42 458Q124 444 158 388L188 380 190 330 150 362 128 322 98 382Z',pale,null);
+        path('M280 58Q176 92 136 206',null,'#ffffff30',16);
+        break;
+      case 'warg_bu':
+        path('M96 60Q190 -10 282 62Q318 176 262 268L226 282 214 356 190 434Q148 446 118 426L112 336 62 304 78 250 32 214 66 168Z',fur);
+        path('M96 82L52 210 98 250 84 294 128 318 132 410 166 418Q142 300 122 190Z',mane,null);
+        path('M196 64Q262 116 238 204',null,'#ffffff35',16);break;
+      case 'warg_fu':
+        path('M88 56Q170 -12 254 58Q276 170 234 262L218 372Q170 400 126 372L122 292 78 268 92 214 62 180Z',fur);
+        path('M96 82L80 178 112 212 100 256 138 280 142 358 164 362Q136 210 134 90Z',mane,null);
+        path('M186 58Q234 118 206 204',null,'#ffffff35',16);break;
+      case 'warg_bl':
+        path('M64 22Q110 -2 160 26L150 130 158 306H70L82 214 44 176 74 122Z',fur);paw(110,300);break;
+      case 'warg_fl':
+        path('M34 22Q80 -2 130 26L118 160 126 306H38L48 214 18 180 44 130Z',fur);paw(80,300);break;
+      case 'orc_club':
+        path('M26 110H470',null,dark,54);path('M26 110H470',null,'#765234',28);path('M40 102H380',null,'#ffffff30',9);
+        for(const x of [54,92,130])path('M'+x+' 92l16 38',null,leather,14);
+        path('M392 62L470 58 486 88V132L500 220Q430 268 352 236Q396 178 392 130Z','#91a0ae');
+        path('M362 230Q430 254 492 214L486 186Q430 220 384 204Z','#dce4e6',null);
+        path('M404 84H474V136H404Z',leather);break;
+    }
+  },1);
+  return {img,w,h,alpha:img.getContext('2d').getImageData(0,0,w,h).data};
+}
 function inkPart(key,face='',variant=''){
   const id=key+'|'+face+'|'+variant;
   if(inkCache.has(id))return inkCache.get(id);
+  if(key==='orc_club'||key.startsWith('warg_')){
+    const made=inkBeast(key,face,variant);inkCache.set(id,made);return made;
+  }
   const p=SJ[key],w=Math.round(p.w*.28),h=Math.round(p.h*.28);
   const [race,part,slot]=key.split('_'),friend=race==='archer',main=slot==='p'||variant==='hero';
   const bone=race==='skel'||race==='necro',orc=race.startsWith('orc'),big=race==='ogre';
@@ -928,7 +1006,7 @@ function inkPart(key,face='',variant=''){
   const result={img,w,h,alpha:img.getContext('2d').getImageData(0,0,w,h).data};
   inkCache.set(id,result);return result;
 }
-const inkKeys=/^(archer|zombieo?|orco?|skel|necro|ogre)_(head|torso|uarm|farm|thigh|shin)/;
+const inkKeys=/^(archer|zombieo?|orco?|skel|necro|ogre)_(head|torso|uarm|farm|thigh|shin)|^warg_|^orc_club$/;
 // Pain is optional. Momentum, joint damage and loss of balance apply to every rig.
 const feelsPain=T=>T.feelsPain??(T.ch!=='zombie'&&!T.bone);
 function hurtFace(e,seconds){
@@ -3397,7 +3475,7 @@ function wargsUpdate(dt){for(const g of wargs){g.flash=Math.max(0,g.flash-dt);g.
   else if(g.st==='bite'){g.ph+=dt*3;g.at+=dt*(g.slowT>0?.5:1);if(g.at>1){g.at=0;const d=Math.round(6*(1+.3*CU('blood')));S.hp-=d;wallJ=.2;sfx('thud');texts.push({x:WX+16,y:GROUND-wallH()-12,t:'-'+d,life:.8,c:'#d9483b',s:20})}}
   else{g.life-=dt;g.vy+=G*dt;g.y=Math.min(0,g.y+g.vy*dt);if(g.y>=0)g.vy=0;g.rot=Math.min(.45,g.rot+dt*2.5);g.vx*=Math.exp(-2.8*dt);g.x=Math.min(WX-68,g.x+g.vx*dt)}}
   wargs=wargs.filter(g=>g.st!=='dead'||g.life>0)}
-function limb(key,x,y,a,k,f){const p=SJ[key];drawSpr(key,x,y,a-Math.atan2(p.end[1]-p.pv[1],p.end[0]-p.pv[0]),k,p.pv[0],p.pv[1],f);return {x:x+Math.cos(a)*blen(p)*k,y:y+Math.sin(a)*blen(p)*k}}
+function limb(key,x,y,a,k,f,variant=''){const p=SJ[key];drawSpr(key,x,y,a-Math.atan2(p.end[1]-p.pv[1],p.end[0]-p.pv[0]),k,p.pv[0],p.pv[1],f,'',variant);return {x:x+Math.cos(a)*blen(p)*k,y:y+Math.sin(a)*blen(p)*k}}
 function drawWargs(){for(const g of wargs){const k=WK,B=SJ.warg_body,run=g.st==='run',s=Math.sin(g.ph),c=Math.cos(g.ph),dead=g.st==='dead',fl=g.flash>0?'brightness(1.9)':null,dk=g.flash>0?'brightness(1.9)':'brightness(.7)';
   const {x:bx,y:by,a:ba}=wargBody(g),roll=g.st==='tumble',tuck=roll?Math.min(1,g.t*7,(1.3-g.t)*3):0;
   ctx.save();if(dead){ctx.globalAlpha=Math.max(0,Math.min(1,g.life));ctx.translate(bx,GROUND);ctx.rotate(g.rot);ctx.translate(-bx,-GROUND+g.rot*30)}
@@ -3406,13 +3484,13 @@ function drawWargs(){for(const g of wargs){const k=WK,B=SJ.warg_body,run=g.st===
   if(roll){const u=Math.min(1,g.t/.7);ctx.translate(bx,GROUND-34-Math.sin(u*Math.PI)*24);ctx.rotate(2*Math.PI*u*(2-u));ctx.translate(-bx,34-GROUND)}
   const W=(px,py)=>{const dx=(px-B.pv[0])*k,dy=(py-B.pv[1])*k;return {x:bx+dx*Math.cos(ba)-dy*Math.sin(ba),y:by+dx*Math.sin(ba)+dy*Math.cos(ba)}};
   const hip=W(...B.hip),sh=W(...B.sh),nk=W(...B.neck),tp=W(...B.tailp),seat=W(...B.seat),sw=run?.65:.1;
-  {const k2=limb('warg_bu',hip.x+4,hip.y,Math.PI/2+sw*c+.15-tuck*1.1,k,dk);limb('warg_bl',k2.x,k2.y,Math.PI/2-.25+sw*.6*Math.max(0,s)+tuck*1.5,k,dk)}
-  {const k2=limb('warg_fu',sh.x+4,sh.y,Math.PI/2-sw*s+tuck,k,dk);limb('warg_fl',k2.x,k2.y,Math.PI/2+.1-sw*.5*Math.max(0,-c)-tuck*1.2,k,dk)}
+  {const k2=limb('warg_bu',hip.x+4,hip.y,Math.PI/2+sw*c+.15-tuck*1.1,k,dk,'far');limb('warg_bl',k2.x,k2.y,Math.PI/2-.25+sw*.6*Math.max(0,s)+tuck*1.5,k,dk,'far')}
+  {const k2=limb('warg_fu',sh.x+4,sh.y,Math.PI/2-sw*s+tuck,k,dk,'far');limb('warg_fl',k2.x,k2.y,Math.PI/2+.1-sw*.5*Math.max(0,-c)-tuck*1.2,k,dk,'far')}
   drawSpr('warg_tail',tp.x,tp.y,ba+.2+s*.25,k,SJ.warg_tail.pv[0],SJ.warg_tail.pv[1],fl);
   drawSpr('warg_body',bx,by,ba,k,B.pv[0],B.pv[1],fl);
   {const k2=limb('warg_bu',hip.x-6,hip.y,Math.PI/2-sw*c+.15-tuck*1.3,k,fl);limb('warg_bl',k2.x,k2.y,Math.PI/2-.25+sw*.6*Math.max(0,-s)+tuck*1.4,k,fl)}
   {const k2=limb('warg_fu',sh.x-4,sh.y,Math.PI/2+sw*s+tuck*1.2,k,fl);limb('warg_fl',k2.x,k2.y,Math.PI/2+.1-sw*.5*Math.max(0,c)-tuck*1.1,k,fl)}
-  const bite=g.st==='bite'?Math.max(0,Math.sin(g.at*Math.PI))*.35:0;drawSpr('warg_head',nk.x,nk.y,ba-.1+bite+(run?c*.06:0)+(g.flinch>0?.45*Math.sin(Math.PI*g.flinch/.3):0)+tuck*.5,k,SJ.warg_head.pv[0],SJ.warg_head.pv[1],fl);
+  const bite=g.st==='bite'?Math.max(0,Math.sin(g.at*Math.PI))*.35:0;drawSpr('warg_head',nk.x,nk.y,ba-.1+bite+(run?c*.06:0)+(g.flinch>0?.45*Math.sin(Math.PI*g.flinch/.3):0)+tuck*.5,k,SJ.warg_head.pv[0],SJ.warg_head.pv[1],fl,dead?'dead':g.flinch>0||roll?'ouch':'');
   for(const t of g.stuck){ctx.save();ctx.translate(bx,by);ctx.rotate(ba);ctx.translate(t.lx,t.ly);lodged(t,t.ang);ctx.restore()}
   ctx.restore();
   if(g.rider&&!dead){const P={torso:-Math.PI/2+.05,head:0,tF:.25,sF:Math.PI/2+.2,tB:.15,sB:Math.PI/2+.3,uF:-.6+(run?s*.3:-.4),fF:-1.4,uB:Math.PI/2-.3,fB:.2,club:-1.9+(run?s*.3:0)},rk=.0355,

@@ -246,6 +246,14 @@ window.simReactions=()=>{
   }
   // Warg reactions: lodged shaft, slowdown, roll, thrown rider, sliding death.
   const wolf=()=>{wargs=[];enemies=[];spawnWarg();const g=wargs[0];g.x=600;g.hp=g.max=9999;return g};
+  // The stylized mode must not sample the painted atlas for a warg or its rider.
+  for(const mode of [true,false]){
+    wolf();const real=ctx.drawImage;let painted=0;ink=mode;
+    ctx.drawImage=function(im,...args){if(im===SPR||Object.values(FC).includes(im))painted++;return real.call(this,im,...args)};
+    drawWargs();delete ctx.drawImage;
+    check(mode?!painted:painted>10,'warg art '+(mode?'ink':'classic'));
+  }
+  ink=true;
   let g=wolf();
   hitWargs({...arrow,x:g.x,y:GROUND-55});
   check(g.stuck.length===1&&g.slowT>0&&g.st==='run'&&g.rider,'light warg hit');
