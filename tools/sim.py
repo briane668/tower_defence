@@ -88,6 +88,7 @@ window.simProgress=()=>{
   return counts;
 };
 window.simReactions=()=>{
+  metrics={shots:0,arrows:0,power:0,blast:0,splash:0};
   startWave();
   const check=(ok,label)=>{if(!ok)throw Error(label)};
   const arrow={owner:'p',vx:-1100,vy:90,dmg:5,kind:'normal',st:'fly'};
@@ -216,6 +217,56 @@ window.simReactions=()=>{
   for(let i=0;i<30;i++)update(1/60);
   check(orc.x>recovery&&!orc.retreat,'resumes advance');
   draw();
+  // Heavy enemies kneel after repeated leg hits, then get up and walk on.
+  enemies=[];arrows=[];wargs=[];toSpawn=0;
+  const random=Math.random;Math.random=()=>.99;
+  const run=seconds=>{for(let i=0;i<seconds*60;i++)update(1/60)};
+  for(const kind of ['brute','ogre','ogreking','boss']){
+    spawn(kind);
+    const e=enemies.at(-1);e.x=700;e.hp=e.max=9999;e.throwIn=.5;
+    update(1/60);
+    const top=e.R.i.head.y,leg=extra=>hitEnemy({...arrow,x:e.x,y:GROUND-20,pierce:1,...extra},e,'sF',100,100);
+    leg({owner:0});leg({secondary:'rain'});
+    check(!e.legWear,'only aimed shots wear legs '+kind);
+    leg({full:true});check(!(e.kneel>0),'one shot is not enough '+kind);
+    leg({perfect:true,full:true});check(e.kneel>0,'kneel '+kind);
+    e.kb=0;const x=e.x;
+    run(.5);draw();
+    check(e.x===x&&e.R.i.head.y>top+e.T.k*AH*.1,'head comes low '+kind);
+    check(!boulders.length,'kneel interrupts throw');
+    let hp=e.hp;hitEnemy({...arrow,dmg:100,x:e.x,y:e.R.i.head.y},e,'head',100,100);
+    check(hp-e.hp>=100*(e.T.boss?2.2:2.7)*.92,'exposed head '+kind);
+    e.kb=0;leg({perfect:true,full:true});e.kb=0;
+    check(!e.legWear,'no wear while kneeling');
+    run(2.1);const up=e.x;run(.5);
+    check(!e.kneel&&e.x>up,'stands and advances '+kind);
+    leg({perfect:true,full:true});leg({perfect:true,full:true});
+    check(!e.kneel,'recovery window '+kind);
+    enemies=[];boulders=[];boss=null;
+  }
+  // Warg reactions: lodged shaft, slowdown, roll, thrown rider, sliding death.
+  const wolf=()=>{wargs=[];enemies=[];spawnWarg();const g=wargs[0];g.x=600;g.hp=g.max=9999;return g};
+  let g=wolf();
+  hitWargs({...arrow,x:g.x,y:GROUND-55});
+  check(g.stuck.length===1&&g.slowT>0&&g.st==='run'&&g.rider,'light warg hit');
+  draw();
+  hitWargs({...arrow,x:g.x,y:GROUND-20,full:true});
+  check(g.st==='tumble'&&!g.rider&&enemies[0]?.air,'warg trips and throws rider');
+  const tripX=g.x;run(.35);draw();
+  check(g.x>tripX+30,'roll keeps momentum');
+  run(1.1);check(g.st==='run','warg recovers');
+  hitWargs({...arrow,x:g.x,y:GROUND-20,full:true});
+  check(g.st==='run','no chained trips');
+  check(!enemies[0].air&&!enemies[0].cy,'rider lands');
+  g=wolf();hitWargs({...arrow,x:g.x+4,y:GROUND-100});
+  check(!g.rider&&!enemies.length||enemies.every(e=>e.gone),'rider shot down');
+  g=wolf();g.hp=1;const deathX=g.x;hitWargs({...arrow,x:g.x,y:GROUND-55});
+  run(.3);draw();check(g.st==='dead'&&g.x>deathX+15,'death slide');
+  g=wolf();detonateArrow({...arrow,kind:'blast',x:g.x+30,y:GROUND,br:90,bf:.7});
+  check(g.st==='tumble','blast trips warg');
+  g=wolf();g.x=WX-80;hitWargs({...arrow,x:g.x,y:GROUND-20,full:true});run(1.5);
+  check(g.x<=WX-68&&g.st!=='tumble','stops at wall');
+  wargs=[];enemies=[];Math.random=random;
   return 'reactions passed';
 };
 window.simStart=()=>{intro=false;$('intro').hidden=true;expertMode=true;newRun()};
