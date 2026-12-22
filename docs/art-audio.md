@@ -2,9 +2,9 @@
 
 ## 風格化戰場
 
-預設以 Canvas 2D 前後分層、斜投影側牆和遮擋呈現景深。更換美術時由 shoucheng_art 保存偏好。人形角色沿用骨架，inkPart 快取各部位與透明度遮罩，inkFace 依 pain 與 headHit 切換表情。經典模式仍使用原圖。座狼與獸人斧頭由 `inkBeast` 繪製，座標直接使用 `SJ` 的零件尺寸與關節，經 `inkPart` 快取。遠側的腿用 `far` 配色，頭部有平時、`ouch`、`dead` 三種表情。其他非人形單位及室內沿用原素材。
+預設以 Canvas 2D 前後分層、斜投影側牆和遮擋呈現景深。更換美術時由 shoucheng_art 保存偏好。人形角色沿用骨架，inkPart 快取各部位與透明度遮罩，inkFace 依 pain 與 headHit 切換表情。經典模式仍使用原圖。座狼與手持武器（獸人斧頭、食人魔木棒、骷髏劍、巫師法杖與書）由 `inkBeast` 繪製，座標直接使用 `SJ` 的零件尺寸與關節，經 `inkPart` 快取。遠側的腿用 `far` 配色，頭部有平時、`ouch`、`dead` 三種表情。首領的木棒和法杖用 `boss` 配色。骷髏圓盾由 `shieldArt` 繪製，比例與原圖相同，圓形命中判定不變。其他非人形單位及室內沿用原素材。
 
-風格化模式仍使用 AI 圖片的項目有食人魔木棒、骷髏劍、巫師法杖與書、骷髏圓盾、壁爐室內及背景。`--reactions` 會檢查座狼在風格化模式不取用 `SPR`，經典模式則照舊。
+風格化模式仍使用 AI 圖片的項目有爆頭碎片（`drawShard`）、骨片與血漬、壁爐室內及背景。`--reactions` 會檢查座狼、手持武器與圓盾在風格化模式不取用舊圖，經典模式則照舊。
 
 keepLayer 依等級、樓層與附屬建築生成前後景，調整最高屋頂時同步檢查 lvHeadroom。測試時比對 1、5、10、15、20 級，並檢查拉弦、爆頭及切回經典模式。開局草地也使用 bg_ground.png。
 
@@ -86,4 +86,4 @@ seamless tileable texture, old castle stone bricks, hand-painted, muted grey-bei
 ## 戰場圖集
 
 - `castle/siege.svg` 是分件向量圖集，載入後預繪到 Canvas，再分別驅動弩炮、投石車、攻城槌與蝙蝠的動畫。載入失敗時保留原有繪製方式。
-- 骷髏圓盾使用 `castle/roundshield.png`，來源為 `tools/parts/skel_shield.png`，使用圓形命中判定。陽台、弓與弩仍由程式繪製。
+- 經典模式的骷髏圓盾使用 `castle/roundshield.png`，來源為 `tools/parts/skel_shield.png`，兩種模式都用圓形命中判定。陽台、弓與弩仍由程式繪製。

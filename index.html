@@ -854,7 +854,7 @@ function l2w(it,k,lx,ly){const p=SJ[it.key],c=Math.cos(it.rot),s=Math.sin(it.rot
 function w2l(x,y,rot,k,ox,oy,px,py){const c=Math.cos(-rot),s=Math.sin(-rot),dx=px-x,dy=py-y;return [(dx*c-dy*s)/k+ox,(dx*s+dy*c)/k+oy]}
 // Draw each articulated part once per pose variant. The same alpha mask drives hits.
 const inkCache=new Map();
-// Warg parts and the orc axe, drawn in the joint coordinates of their SJ entries.
+// Warg parts and held weapons, drawn in the joint coordinates of their SJ entries.
 function inkBeast(key,face,variant){
   const p=SJ[key],w=Math.round(p.w*.4),h=Math.round(p.h*.4),far=variant==='far';
   const dark='#2b2021',fur=far?'#4b4a55':'#74727d',mane=far?'#393742':'#474350',pale=far?'#66616a':'#a59c99',leather='#533b32',brass='#edb45e';
@@ -925,6 +925,52 @@ function inkBeast(key,face,variant){
         path('M392 62L470 58 486 88V132L500 220Q430 268 352 236Q396 178 392 130Z','#91a0ae');
         path('M362 230Q430 254 492 214L486 186Q430 220 384 204Z','#dce4e6',null);
         path('M404 84H474V136H404Z',leather);break;
+      case 'ogre_club': {
+        const iron=variant==='boss'?brass:'#91a0ae';
+        for(const d of ['M640 92L668 14 716 72Z','M800 58L846 6 868 72Z','M640 252L664 330 716 272Z','M800 284L838 334 868 270Z','M916 118L996 164 916 208Z'])path(d,'#dce4e6',dark,22);
+        path('M44 150Q250 152 400 122Q560 58 760 48Q936 44 940 164Q936 292 760 296Q560 284 400 224Q250 222 44 226Q16 188 44 150Z','#765234',dark,28);
+        path('M420 136Q580 82 760 74Q850 74 890 108',null,'#ffffff35',20);
+        path('M440 196Q540 220 610 224M770 172L880 180M766 236L856 232',null,'#4c3324',14);
+        path('M618 70L700 54Q726 170 700 290L618 280Q642 170 618 70Z',iron,dark,20);
+        for(const y of [110,172,234]){c.fillStyle=dark;c.beginPath();c.arc(674,y,13,0,7);c.fill()}
+        path('M74 146L250 140V226L74 230Z',leather,dark,20);
+        path('M112 146l30 80M164 144l30 80',null,brass,12);
+        break;
+      }
+      case 'skel_sword':
+        path('M206 72H470L590 106 470 144H404L388 122 366 144H206Z','#91a0ae',dark,20);
+        path('M214 84H464L548 104H214Z','#dce4e6',null);
+        path('M224 108H470',null,'#5d6a78',10);
+        path('M296 128l34 -8M430 90l28 6',null,'#a75a35',13);
+        path('M52 84H190V138H52Z',leather,dark,20);
+        path('M88 86l18 50M130 86l18 50',null,'#a59c99',10);
+        path('M182 28Q206 12 224 32V188Q206 210 182 190Z',brass,dark,18);
+        path('M20 110Q22 70 54 72Q76 110 54 150Q22 150 20 110Z',brass,dark,18);
+        break;
+      case 'necro_staff': {
+        const fire=variant==='boss'?'#9fe8ff':'#8fe07a';
+        path('M92 78Q84 38 126 34Q118 16 146 6Q144 30 168 34Q182 58 150 84Z',fire,dark,9);
+        path('M112 70Q112 52 130 48Q148 56 134 76Z','#f4ffd8',null);
+        path('M90 156Q100 340 86 570',null,dark,44);path('M90 156Q100 340 86 570',null,'#66503f',24);
+        path('M86 190Q92 330 80 520',null,'#ffffff30',6);
+        path('M90 176Q20 156 18 92M94 176Q168 160 166 112',null,dark,30);
+        path('M90 176Q20 156 18 92M94 176Q168 160 166 112',null,'#66503f',14);
+        path('M48 102Q50 62 94 62Q138 66 136 108L126 128 122 152H78L74 134Q50 128 48 102Z','#eee0be',dark,11);
+        for(const [x,y] of [[84,104],[118,106]]){c.fillStyle=dark;c.beginPath();c.ellipse(x,y,11,13,0,0,7);c.fill()}
+        path('M90 138V152M106 138V152',null,dark,6);
+        path('M74 300Q40 322 46 368L22 392 36 408 26 452Q66 432 88 344Z','#67487b',dark,10);
+        path('M70 290H116V346H70Z',leather,dark,10);
+        break;
+      }
+      case 'necro_book':
+        path('M20 78L178 96H212L370 78 380 280 212 300H178L10 280Z','#67487b',dark,18);
+        path('M36 58Q124 22 195 76L195 274Q124 226 28 256Z','#f6e3b0',dark,14);
+        path('M354 58Q266 22 195 76L195 274Q266 226 362 256Z','#e6cd93',dark,14);
+        for(const y of [100,136,172])path('M70 '+y+'Q118 '+(y-18)+' 160 '+(y+12),null,'#8a6b4c',10);
+        c.strokeStyle='#4f9a4c';c.lineWidth=12;c.beginPath();c.arc(280,138,36,0,7);c.stroke();
+        path('M280 112L302 152H258Z',null,'#4f9a4c',9);
+        path('M195 244V312l-14 -10 -10 14V250Z','#c7422d',dark,8);
+        break;
     }
   },1);
   return {img,w,h,alpha:img.getContext('2d').getImageData(0,0,w,h).data};
@@ -932,7 +978,7 @@ function inkBeast(key,face,variant){
 function inkPart(key,face='',variant=''){
   const id=key+'|'+face+'|'+variant;
   if(inkCache.has(id))return inkCache.get(id);
-  if(key==='orc_club'||key.startsWith('warg_')){
+  if(/^warg_|_(club|sword|staff|book)$/.test(key)){
     const made=inkBeast(key,face,variant);inkCache.set(id,made);return made;
   }
   const p=SJ[key],w=Math.round(p.w*.28),h=Math.round(p.h*.28);
@@ -1010,7 +1056,7 @@ function inkPart(key,face='',variant=''){
   const result={img,w,h,alpha:img.getContext('2d').getImageData(0,0,w,h).data};
   inkCache.set(id,result);return result;
 }
-const inkKeys=/^(archer|zombieo?|orco?|skel|necro|ogre)_(head|torso|uarm|farm|thigh|shin)|^warg_|^orc_club$/;
+const inkKeys=/^(archer|zombieo?|orco?|skel|necro|ogre)_(head|torso|uarm|farm|thigh|shin)|^warg_|^(orc|ogre)_club$|^skel_sword$|^necro_(staff|book)$/;
 // Pain is optional. Momentum, joint damage and loss of balance apply to every rig.
 const feelsPain=T=>T.feelsPain??(T.ch!=='zombie'&&!T.bone);
 function hurtFace(e,seconds){
@@ -1406,6 +1452,28 @@ function strikePlate(a,e,slot,point){
   a.st='gone';detonateArrow(a);return true;
 }
 function shieldGeo(e){const h=e.R&&(e.R.j.wF||e.R.j.eF);if(!h||!e.R.i.uF)return null;const sc=e.T.k/.0466;return {x:h.x+4*sc,y:h.y-4*sc,w:(e.k==='skshield'?36:24)*sc,h:(e.k==='skshield'?37:44)*sc,rot:.06,round:e.k==='skshield'}}
+// Same proportions as roundshield.png, so the circular hit test is unchanged.
+let inkRound=null;
+function shieldArt(round){
+  if(!round)return shieldImg().c;
+  if(!ink)return roundShield.naturalWidth?roundShield:shieldImg().c;
+  return inkRound||(inkRound=layer(180,185,c=>{
+    const dark='#2b2021',disc=(rad,col,width)=>{
+      c.beginPath();c.ellipse(90,92.5,rad,rad*1.028,0,0,7);c.fillStyle=col;c.fill();
+      if(width){c.strokeStyle=dark;c.lineWidth=width;c.stroke()}
+    };
+    disc(86,'#91a0ae',8);disc(68,'#86604b',6);
+    c.save();c.beginPath();c.ellipse(90,92.5,65,67,0,0,7);c.clip();
+    c.fillStyle='#a07a58';c.fillRect(20,20,44,150);c.fillRect(112,20,22,150);
+    c.strokeStyle=dark;c.lineWidth=5;c.beginPath();
+    for(const x of [42,64,112,134]){c.moveTo(x,20);c.lineTo(x,170)}c.stroke();c.restore();
+    c.strokeStyle='#ffffff60';c.lineWidth=6;c.lineCap='round';c.beginPath();c.arc(90,92.5,77,3.5,4.9);c.stroke();
+    c.fillStyle=dark;for(let i=0;i<8;i++){
+      const a=i*Math.PI/4+.39;c.beginPath();c.arc(90+77*Math.cos(a),92.5+79*Math.sin(a),4.5,0,7);c.fill();
+    }
+    disc(26,'#91a0ae',7);disc(10,'#edb45e',4);
+  },2));
+}
 function dropShield(e,vx){
   const g=e.sh;e.shield&&(e.shield.gone=true);
   if(g&&engine){const b=M.Bodies.rectangle(g.x,g.y,g.w,g.h,{angle:g.rot,friction:.9,frictionAir:.02,density:.002});M.Body.setVelocity(b,{x:(vx||-300)/60*.25,y:-2});M.Body.setAngularVelocity(b,-.12);
@@ -2272,7 +2340,7 @@ function drawEnemy(e){
   for(const s of e.stuck){const it=R.i[s.inst];if(!it)continue;const w=l2w(it,k,s.lx,s.ly);ctx.save();ctx.translate(w.x,w.y);lodged(s,it.rot+s.ang);ctx.restore()}
   const weapon=heldWeapon(e);
   if(weapon){ctx.save();ctx.translate(weapon.x,weapon.y);ctx.rotate(weapon.rot);paintWeapon(weapon.kind,weapon.sc);ctx.restore()}
-  if(e.shield&&e.sh){const g=e.sh,im=g.round&&roundShield.naturalWidth?roundShield:shieldImg().c;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.rot);ctx.drawImage(im,-g.w/2,-g.h/2,g.w,g.h);
+  if(e.shield&&e.sh){const g=e.sh,im=shieldArt(g.round);ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.rot);ctx.drawImage(im,-g.w/2,-g.h/2,g.w,g.h);
     cracks(g.w,g.h,1-e.shield.hp/e.T.shield);
     for(const s of e.shield.stuck){ctx.save();ctx.translate(s.lx,s.ly);lodged(s,s.ang);ctx.restore()}ctx.restore()}
   if(e.burn>0){const t=R.i.torso;if(t)flameAt(t.x,t.y-k*AH*.32,5*k/.0466)}
@@ -2283,7 +2351,7 @@ function drawEnemy(e){
 function spearShape(sc){ctx.lineCap='round';ctx.strokeStyle=OL;ctx.lineWidth=3.6*sc;ctx.beginPath();ctx.moveTo(-22*sc,0);ctx.lineTo(30*sc,0);ctx.stroke();
   ctx.strokeStyle='#7a5636';ctx.lineWidth=2*sc;ctx.beginPath();ctx.moveTo(-22*sc,0);ctx.lineTo(30*sc,0);ctx.stroke();
   ctx.beginPath();ctx.moveTo(38*sc,0);ctx.lineTo(29*sc,-3.5*sc);ctx.lineTo(29*sc,3.5*sc);ctx.closePath();shape('#9a9ea3')}
-function drawDebris(d){const b=d.b,im=d.round&&roundShield.naturalWidth?roundShield:shieldImg().c;ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,16-d.age));ctx.translate(b.position.x,b.position.y);ctx.rotate(b.angle);
+function drawDebris(d){const b=d.b,im=shieldArt(d.round);ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,16-d.age));ctx.translate(b.position.x,b.position.y);ctx.rotate(b.angle);
   if(d.item){
     ctx.translate(-d.offset,0);
     if(d.item==='arrow'){ctx.translate(13,0);shaft(26,true)}
@@ -3420,7 +3488,7 @@ function eliteTag(e){if(!e.aff)return;const hy=GROUND-e.cy-e.T.k*AH-16;ctx.font=
 // ---------- shaman ----------
 function shamanHeal(e){for(const o of enemies){if(o.gone||o===e)continue;if(Math.abs(o.x-e.x)<240){const h=o.max*.15;o.hp=Math.min(o.max,o.hp+h);texts.push({x:o.x,y:GROUND-o.T.k*AH-20,t:'+'+Math.round(h),life:.8,c:'#8be07a',s:15})}}
   for(let i=0;i<30;i++){const a=i/30*Math.PI*2;parts.push({x:e.x+Math.cos(a)*30,y:GROUND-40+Math.sin(a)*12,vx:Math.cos(a)*120,vy:-20+Math.sin(a)*20,life:.8,c:'#8be07a',s:2.2,up:1})}flashL.push({x:e.x,y:GROUND-60,r:140,life:.7,max:.7})}
-function drawStaff(e){if(e.T.ch==='necro'&&e.R&&e.R.j.wF){const h=e.R.j.wF,k=e.T.k;drawSpr('necro_book',h.x+30*k/.064,h.y-26*k/.064+Math.sin(clock*2.4+e.ph)*4,Math.sin(clock*1.3)*.12,k*.55,SJ.necro_book.pv[0],SJ.necro_book.pv[1],null)}
+function drawStaff(e){if(e.T.ch==='necro'&&e.R&&e.R.j.wF){const h=e.R.j.wF,k=e.T.k;drawSpr('necro_book',h.x+30*k/.064,h.y-26*k/.064+Math.sin(clock*2.4+e.ph)*4,Math.sin(clock*1.3)*.12,k*.55,SJ.necro_book.pv[0],SJ.necro_book.pv[1],null,'',e.T.boss?'boss':'')}
   if(e.T.caster!==1||!e.R||!e.R.j.wF)return;const h=e.R.j.wF;ctx.strokeStyle=OL;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(h.x-2,h.y+22);ctx.lineTo(h.x+3,h.y-30);ctx.stroke();ctx.strokeStyle='#7a5636';ctx.lineWidth=2.2;ctx.stroke();
   const g=ctx.createRadialGradient(h.x+3,h.y-33,1,h.x+3,h.y-33,14);g.addColorStop(0,'rgba(160,240,140,.9)');g.addColorStop(1,'rgba(120,220,110,0)');ctx.fillStyle=g;ctx.fillRect(h.x-12,h.y-48,30,30);ctx.fillStyle='#c8f5b0';ctx.beginPath();ctx.arc(h.x+3,h.y-33,3.5,0,7);ctx.fill()}
 // ---------- siege ram ----------
