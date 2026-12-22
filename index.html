@@ -1188,6 +1188,32 @@ function dropShield(e,vx){
 }
 // One blast per projectile, even if it pierces or hits a shield first.
 const blastWaves=[];
+function passThrough(a,target){
+  a.pierce--;
+  (a.hit??=new Set()).add(target);
+  if(a.owner!=='p')return;
+  const retain=a.perfect?.91:.84;
+  a.vx*=retain;a.vy*=retain;
+}
+function launchBlast(e,a,dx,strength){
+  if(e.kbRes<1||e.st==='climb'||(e.cy&&!e.air)){
+    e.kb+=24*e.kbRes;return;
+  }
+  e.pin=null;e.kb=e.down=e.stagger=0;
+  const force=(a.perfect?1.2:1)*(.55+.45*strength);
+  e.air={vx:Math.sign(dx||-1)*220*force,vy:440*force};
+}
+function stepBlast(e,dt,stopX){
+  const v=e.air;
+  e.x=Math.min(stopX,e.x+v.vx*dt);
+  v.vy-=1400*dt;
+  e.cy=Math.max(0,e.cy+v.vy*dt);
+  if(!e.cy){
+    e.air=null;e.down=.67;
+    combatSound('ground','p',.65);
+    for(let i=-3;i<=3;i++)parts.push({x:e.x,y:GROUND-2,vx:i*34,vy:-90,life:.28,c:'#c19e71',s:3,dust:1});
+  }
+}
 function detonateArrow(a,direct){
   if(a.kind!=='blast'||a.blasted)return;
   a.blasted=1;
@@ -1207,7 +1233,7 @@ function detonateArrow(a,direct){
     if(!o.pain){o.headHit=false;o.pain=.46}
     o.hp-=dd;o.flash=.08;o.burn=Math.max(o.burn,3);
     o.burnD=Math.max(o.burnD,a.dmg*.4);o.burnOwner=a.owner;
-    if(player)o.kb+=24*o.kbRes;
+    if(player)launchBlast(o,a,dx,1-Math.hypot(dx,dy)/radius);
     dmgText(o.x,GROUND-o.cy-o.T.k*AH*.6,dd,false);
     if(o.hp<=0)kill(o,{vx:dx*4,vy:-200,owner:a.owner,x:o.x,y:a.y},'torso');
   }
@@ -1266,8 +1292,17 @@ function hitEnemy(a,e,inst,lx,ly){
     impact(head?'head':a.full?'drive':'hit',ang);
   }else if(head)shake=Math.max(shake,.05);dmgText(a.x,a.y,d,head);if(PK('frost'))e.slowT=2;if(head&&PK('vamp'))S.hp=Math.min(S.maxHp,S.hp+3);
   if(a.kind==='fire'||a.kind==='blast'){e.burn=3.5;e.burnD=Math.max(e.burnD,a.dmg*.6*(theme==='rain'?.5:1));e.burnOwner=a.owner}
+  const blast=a.owner==='p'&&a.kind==='blast'&&!a.blasted;
   detonateArrow(a,e);
-  if(a.pierce>0){a.pierce--;(a.hit=a.hit||new Set()).add(e)}
+  if(blast)launchBlast(e,a,-1,1);
+  // A downward leg shot spends its remaining penetration to anchor the shaft.
+  if(a.owner==='p'&&a.full&&a.kind!=='blast'&&a.vy>0&&/^[ts][FB]$/.test(inst)&&
+     e.hp>0&&e.kbRes===1&&!e.cy&&!e.air&&!e.down&&e.st!=='climb'){
+    e.pin={time:a.perfect?1.55:1,side:inst[1]};
+    e.kb=e.stagger=e.at=0;a.st='gone';
+    combatSound('wood','p');return;
+  }
+  if(a.pierce>0){passThrough(a,e)}
   else{e.stuck.push({inst,lx,ly,ang:ang-e.R.i[inst].rot});if(e.stuck.length>8)e.stuck.shift();a.st='gone'}
   if(e.hp<=0){kill(e,a,inst);return}
   if(limb){
@@ -1309,6 +1344,9 @@ function kill(e,a,inst){
     blood(c.x,c.y,a.vx,e.T.blood,34);decal(c.x-10,GROUND+6,46,(Math.random()-.5)*.3,.22,24);
     texts.push({x:c.x,y:c.y-30,t:'爆頭！',life:1,c:'#ffd166',s:26});e.miss.add('head')}
   const k=a.perfect?.57:a.full?.42:a.owner==='p'?.28:.2,v={x:a.vx/60*k*(e.k==='brute'||e.T.boss?.4:1),y:-1.6-Math.random()*2-(a.perfect?2.6:a.full?1.2:0)};
+  if(e.air){
+    v.x=e.air.vx/36;v.y=-e.air.vy/43;
+  }
   const r=makeRag(e,ORDER.filter(n=>e.R.i[n]&&!(pop&&n==='head')),v,inst);
   if(r?.parts.torso&&a.full&&a.owner==='p'&&a.vx<0){
     r.launch={x:r.parts.torso.b.position.x,perfect:a.perfect};
@@ -1325,14 +1363,14 @@ function bodyCheck(r){
   shot.x=x;
   let target=null;
   for(const e of enemies){
-    if(e.gone||e.cy||e.down>0||e.souls?.length||e.st==='climb')continue;
+    if(e.gone||e.cy||e.air||e.down>0||e.souls?.length||e.st==='climb')continue;
     const h=e.T.k*AH,radius=(e.T.k+r.k)*AH*.14;
     if(e.x<x-radius||e.x>prev||y<GROUND-h-radius||y>GROUND+radius)continue;
     if(!target||e.x>target.x)target=e;
   }
   if(!target)return;
   r.launch=null;
-  target.kb+=(shot.perfect?54:32)*target.kbRes;
+  target.pin=null;target.kb+=(shot.perfect?54:32)*target.kbRes;
   if(target.kbRes===1){
     target.down=.82;target.at=0;target.headHit=false;target.pain=.55;
   }
@@ -1461,6 +1499,7 @@ function update(dt){
     e.flash=Math.max(0,e.flash-dt);
     if(e.pain>0)e.pain=Math.max(0,e.pain-dt);
     if(e.flinch&&(e.flinch.age+=dt)>=e.flinch.duration)e.flinch=null;
+    if(e.pin)e.kb=0;
     if(e.kb>0&&e.st!=='climb'){const q=e.kb*Math.min(1,dt*12);e.x-=q;e.kb-=q;if(e.kb<.5||e.x<fieldView().x-40)e.kb=0}else if(e.st==='climb')e.kb=0;
     const lame=e.miss.has('tF')||e.miss.has('tB')||e.miss.has('sF')||e.miss.has('sB'),stopX=WX-4-e.T.w/2,inSp=S.spikeLv&&e.x>WX-95&&!e.cy,sp=e.spd*(e.rallied?1.28:1)*(lame?.45:1)*(inSp?.55:1)*((e.rage=Math.max(0,(e.rage||0)-dt))>0?1.5:1)*((e.slowT=Math.max(0,(e.slowT||0)-dt))>0?.65:1);
     if(e.T.bomb&&e.x>=stopX-2){e.gone=true;S.hp-=e.T.dmg;wallJ=.5;texts.push({x:WX+16,y:GROUND-wallH()-20,t:'-'+e.T.dmg,life:1,c:'#d9483b',s:26});boomAt(e.x,GROUND-30,70,80,'p','#6b5a40');continue}
@@ -1468,7 +1507,12 @@ function update(dt){
     const thrower=e.T.ranged&&e.spearUp&&e.R&&e.R.i.fF;
     if(e.T.ogre&&e.st==='walk'&&(e.roar=(e.roar===undefined?4:e.roar)-dt)<=0){e.roar=9;ogreRoar(e)}
     if(e.aff==='regen'&&!(e.burn>0))e.hp=Math.min(e.max,e.hp+e.max*.03*dt);if(e.aff==='fp')e.burn=0;
-    if(e.down>0)e.down=Math.max(0,e.down-dt);
+    if(e.air)stepBlast(e,dt,stopX);
+    else if(e.pin){
+      e.pin.time-=dt;
+      if(e.pin.time<=0||e.miss.has('s'+e.pin.side))e.pin=null;
+    }
+    else if(e.down>0)e.down=Math.max(0,e.down-dt);
     else if(e.stagger>0)e.stagger=Math.max(0,e.stagger-dt);
     else if(e.T.caster&&e.x>=e.stopAt){e.st='atk';e.at=(e.at+dt)%1.1;e.heal=(e.heal===undefined?2:e.heal)-dt;if(e.heal<=0){if(e.T.caster===2){e.heal=6.5;necroCast(e)}else{e.heal=4.5;shamanHeal(e)}}}
     else if(thrower&&e.x>=e.stopAt){e.st='throw';e.at+=dt;if(e.at>=3.2){e.at=0;throwSpear(e)}}
@@ -1572,6 +1616,16 @@ function enemyPose(e){
       P.uB-=bend*.45;
       if(P.club!==undefined)P.club-=bend*.85;
     }
+  }
+  if(e.pin){
+    const front=e.pin.side==='F';
+    P.tF=front?.18:.85;P.tB=front?.85:.18;
+    P.sF=front?2.84:2.2;P.sB=front?2.2:2.84;
+    P.torso=-1+.09*Math.sin(clock*18);P.head=.35;
+  }
+  if(e.air){
+    P.torso=-2.18;P.head=-.5;P.uF=-1.1;P.uB=-2.7;
+    P.tF=.42;P.tB=1.2;P.sF=1.5;P.sB=2.35;
   }
   if(e.down>0){
     const q=Math.min(1,(.82-e.down)/.16,e.down/.34);
@@ -1730,9 +1784,16 @@ function footShadow(x,width){
 }
 function drawEnemy(e){
   const R=e.R;if(!R)return;const k=e.T.k,fl=e.flash>0,tf=e.T.filter||'';
-  if(!e.cy)footShadow(e.x,e.T.w*1.65);
+  if(!e.cy||e.air)footShadow(e.x,e.T.w*1.65/(1+e.cy/100));
   eliteAura(e);
   for(const n of ORDER){const it=R.i[n];if(!it)continue;const p=SJ[it.key];drawSpr(it.key,it.x,it.y,it.rot,k,p.pv[0],p.pv[1],fl?'brightness(1.9)':((BACK.has(n)?'brightness(.7) ':'')+tf)||null,n==='head'?inkFace(e):'',e.T.boss?'boss':'')}
+  if(e.pin){
+    const knee=R.j['k'+e.pin.side];
+    if(knee){
+      ctx.save();ctx.translate(knee.x-9,GROUND);ctx.rotate(Math.atan2(GROUND-knee.y,-9));
+      shaft(39,true);ctx.fillStyle='#ffd364';ctx.fillRect(-33,-2,8,4);ctx.restore();
+    }
+  }
   for(const s of e.stuck){const it=R.i[s.inst];if(!it)continue;const w=l2w(it,k,s.lx,s.ly);ctx.save();ctx.translate(w.x,w.y);ctx.rotate(it.rot+s.ang);shaft(22,false);ctx.restore()}
   if(e.T.ranged&&e.spearUp&&R.j.wF){const h=R.j.wF,sc=k/.045,a=e.st==='throw'&&e.at/3.2>.85?.2:-.45;ctx.save();ctx.translate(h.x,h.y);ctx.rotate(a);spearShape(sc);ctx.restore()}
   if(e.shield&&e.sh){const g=e.sh,im=g.round&&roundShield.naturalWidth?roundShield:shieldImg().c;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.rot);ctx.drawImage(im,-g.w/2,-g.h/2,g.w,g.h);
@@ -2294,7 +2355,7 @@ function hurtBat(b,d,owner,vx){d=Math.round(d);b.hp-=d;b.flash=.08;dmgText(b.x,b
   if(PK('frost'))b.slow=2;
   if(b.hp<=0&&b.st!=='dead'){b.st='dead';b.vx=vx*.2;b.vy=-80;S.kills++;dropCoins(b.x,b.y,6*(1+.05*(S.wave-1)));if(typeof owner==='number'&&S.crew[owner])giveXp(owner,8);else if(owner==='p')heroXp(8);sfx('hit')}}
 function hitBats(a){for(const b of bats){if(b.st==='dead'||(a.hit&&a.hit.has(b)))continue;if(Math.hypot(a.x-b.x,a.y-b.y)<15){arrowContact(a,'flesh');hurtBat(b,a.dmg,a.owner,a.vx);if(a.owner==='p')detonateArrow(a,b);spray(a.x,a.y,Math.atan2(a.vy,a.vx),18);
-  if(a.pierce>0){a.pierce--;(a.hit=a.hit||new Set()).add(b)}else a.st='gone';return true}}return false}
+  if(a.pierce>0){passThrough(a,b)}else a.st='gone';return true}}return false}
 function batsUpdate(dt){
   for(const b of bats){b.ph+=dt*16;b.flash=Math.max(0,b.flash-dt);b.slow=Math.max(0,b.slow-dt);
     if(b.st==='fly'){b.x+=72*(PK('greed')?1.15:1)*(b.slow>0?.65:1)*dt;b.y+=Math.sin(b.ph*.18)*24*dt;if(b.x>WX-40)b.st='bite'}
@@ -2678,7 +2739,7 @@ function hitWargs(a){for(const g of wargs){if(g.st==='dead'||(a.hit&&a.hit.has(g
     if(a.owner==='p')detonateArrow(a,g);
     if(riderHit){g.rider=false;spawn('runner');const e=enemies[enemies.length-1];if(e&&e.k==='runner'){e.x=g.x+4;e.R=rig(e.keys,e.x,GROUND,enemyPose(e),e.T.k,1,e.miss);kill(e,a,head?'head':'torso')}texts.push({x:a.x,y:a.y-20,t:'射落騎手！',life:1,c:'#ffd166',s:20})}
     else hurtWarg(g,a.dmg*(head?2:1),a.owner,a.vx);
-    spray(a.x,a.y,Math.atan2(a.vy,a.vx),18);if(a.pierce>0){a.pierce--;(a.hit=a.hit||new Set()).add(g)}else a.st='gone';return true}}return false}
+    spray(a.x,a.y,Math.atan2(a.vy,a.vx),18);if(a.pierce>0){passThrough(a,g)}else a.st='gone';return true}}return false}
 function wargsUpdate(dt){for(const g of wargs){g.flash=Math.max(0,g.flash-dt);
   if(g.st==='run'){g.x+=g.spd*dt;g.ph+=dt*g.spd/9;if(g.x+62>=WX-6){g.x=WX-68;g.st='bite'}}
   else if(g.st==='bite'){g.ph+=dt*3;g.at+=dt;if(g.at>1){g.at=0;const d=Math.round(6*(1+.3*CU('blood')));S.hp-=d;wallJ=.2;sfx('thud');texts.push({x:WX+16,y:GROUND-wallH()-12,t:'-'+d,life:.8,c:'#d9483b',s:20})}}
