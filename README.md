@@ -119,4 +119,6 @@ python3 -m http.server 8000
 - `wood.jpg`、`stone.jpg`：木紋與石磚貼圖
 - `castle/`：城堡、房間與背景圖層
 - `tools/`：角色零件、圖集產生器與自動對戰工具
-- [開發筆記](DEVNOTES.md)記錄設計、測試流程與改善計畫。
+- `tools/peek.py`、`tools/check.py`、`tools/deploy.sh`：查程式、跑全部測試、部署
+- [CLAUDE.md](CLAUDE.md)：開發規則與文件索引，AI 開發工具會自動讀取
+- [開發筆記](DEVNOTES.md)與 [docs/](docs/)：架構、測試、戰鬥、內容與美術細節
