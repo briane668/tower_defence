@@ -19,6 +19,29 @@ def test_page():
     hooks = {
         "function release(){": (TOOLS / "bot.js").read_text() + """
 window.simReady=()=>!!(sprOk && AD && M && engine && BGn===3 && CIok());
+window.simProgress=()=>{
+  const check=(ok,label)=>{if(!ok)throw Error(label)};
+  S=fresh();inBreak=true;paused=false;S.gold=1000;ui();
+  check($('dmgHint').textContent.includes('36 → 41'),'short bow preview');
+  $('bDmg').click();ui();
+  check(S.dmgLvl===1&&S.gold===960&&$('dmgHint').textContent.includes('41 → 47'),'upgrade');
+  S.sk.multi=1;
+  check(offerEffect('multi').includes('冷卻'),'even multi rank');
+  S.sk.multi=2;
+  check(offerEffect('multi').includes('3 → 4'),'odd multi rank');
+  S.sk.blast=1;
+  check(offerEffect('blast').includes('90 → 105'),'blast rank');
+  S.wep.eq='xlight';ui();
+  check($('dmgHint').textContent.includes('弩箭 52 → 59'),'crossbow preview');
+  const counts=[];
+  for(const [wave,extra] of [[10,0],[11,20],[16,35],[21,50],[26,65],[31,65]]){
+    S.wave=wave;enemies=[];toSpawn=100;spawnQ=Array(100).fill('zombie');
+    while(toSpawn)spawnGroup(Math.min(toSpawn,toSpawn%3===0?1:2));
+    check(!spawnQ.length&&enemies.length===100+extra,'reinforcements '+wave);
+    counts.push(enemies.length);
+  }
+  return counts;
+};
 window.simReactions=()=>{
   startWave();
   const check=(ok,label)=>{if(!ok)throw Error(label)};
@@ -178,6 +201,7 @@ function release(){""",
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("error", type=float, default=.04, nargs="?")
+    parser.add_argument("--progression", action="store_true", help="Check upgrade previews and reinforcement counts")
     parser.add_argument("--reactions", action="store_true", help="Check humanoid reactions instead of campaign waves")
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--waves", type=int, choices=range(1, 31), default=30)
@@ -211,9 +235,9 @@ def main():
         page.wait_for_function("window.simReady && simReady()", timeout=90000)
         page.evaluate("simStart()")
         page.wait_for_function("simHasCards()")
-        if args.reactions:
+        if args.reactions or args.progression:
             page.evaluate("simPrepare()")
-            print(page.evaluate("simReactions()"))
+            print(page.evaluate("simProgress()" if args.progression else "simReactions()"))
             if errors:
                 raise RuntimeError(errors)
             browser.close()
