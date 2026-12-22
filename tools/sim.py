@@ -27,9 +27,10 @@ window.simBuilds=()=>{
   pickCard(cardChoices[0]);botCards();check(kit().owned.length===1,'first drop');
   S.wave=12;Object.assign(hero().st,{armor:1,chain:1,heart:1});
   for(const id in LEGENDS)equipLegend(id);
-  setMenu(true);ui();document.querySelector('[data-tab=hero]').click();
+  setMenu(true);ui();$('talentTab').click();
   $('talents').open=true;$('gearBox').open=true;
   $('paths').querySelector('[data-path=chain]').click();
+  document.querySelector('[data-tab=hero]').click();
   $('loadout').querySelector('[data-item=giant]').click();
   check(activePath('chain')&&wearing('giant'),'switch');
   saveGame();continueRun();check(activePath('chain')&&wearing('giant'),'restore');
@@ -56,7 +57,16 @@ window.simBuilds=()=>{
 };
 window.simProgress=()=>{
   const check=(ok,label)=>{if(!ok)throw Error(label)};
-  S=fresh();inBreak=true;paused=false;S.gold=1000;ui();
+  expertMode=false;S=fresh();S.wave=1;inBreak=true;paused=false;S.gold=1000;hero().pts=1;ui();
+  check(!$('brk').hidden&&!$('offers'),'single prep entry');
+  $('prepBtn').click();ui();$('talentTab').click();
+  check($('heroPanel').getClientRects().length&&$('talentTab').textContent.includes('1'),'early talents');
+  $('learn').click();ui();check(HS('base')===1&&hero().pts===0,'learn');
+  document.querySelector('[data-tab=castle]').click();
+  const hp=wallMax(2);
+  check($('clNext').textContent.includes('→ '+hp),'castle preview');
+  $('bCastle').click();ui();check(S.cLv===2&&S.maxHp===hp,'castle purchase');
+  setMenu(false);expertMode=true;S=fresh();S.gold=1000;ui();
   check($('dmgHint').textContent.includes('36 → 41'),'short bow preview');
   $('bDmg').click();ui();
   check(S.dmgLvl===1&&S.gold===960&&$('dmgHint').textContent.includes('41 → 47'),'upgrade');

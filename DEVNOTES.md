@@ -494,3 +494,7 @@ seamless tileable texture, old castle stone bricks, hand-painted, muted grey-bei
 - 存檔沿用原結構。舊檔缺少專精時依破甲、連射、穿心順序取第一個已學分支。S.kit 保存收藏與四個部位，S.shots 記錄放箭次數，額外箭不推進計數。分裂箭與靈魂箭不能遞迴產生新箭。
 - 第 30 波先走 loot，再走 finish。選擇繼續後存下的第 30 波整備檔會直接恢復無盡模式。
 - 執行 `python3 tools/sim.py --builds` 檢查裝備、專精、特殊箭、結算和續玩。以 `--progression` 檢查升級及增援，以 `--reactions` 檢查受擊。用 `--waves 35` 跨過戰役結算，觀察無盡首領波。固定種子自動射擊只驗證流程，射擊節奏和戰場可讀性仍需真人試玩。
+
+### 接續開發
+
+以手動射箭、命中反應與物理回饋為核心，城堡和夥伴提供輔助。保留強力組合，避免讓額外選單干擾放箭節奏。最新整備流程見 README。一般模式首波後即可在天賦分頁配點。執行 `python3 tools/sim.py --progression` 驗證整備入口、配點、城堡預覽與購買。測試頁停用動畫迴圈，操作後需呼叫 ui() 更新畫面。
