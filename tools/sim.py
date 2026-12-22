@@ -19,6 +19,32 @@ def test_page():
     hooks = {
         "function release(){": (TOOLS / "bot.js").read_text() + """
 window.simReady=()=>!!(sprOk && AD && M && engine && BGn===3 && CIok());
+window.simReactions=()=>{
+  startWave();
+  const check=(ok,label)=>{if(!ok)throw Error(label)};
+  const arrow={owner:'p',vx:-1100,vy:90,dmg:5,kind:'normal',st:'fly'};
+  const group=['grunt','zombie','skel','shield'].map((kind,i)=>{
+    spawn(kind);
+    const e=enemies.at(-1);e.x=780+i*90;return e;
+  });
+  update(.01);
+  for(const e of group){
+    hitEnemy({...arrow,x:e.x,y:GROUND-25},e,'torso',110,160);
+    check(e.kb>0&&e.stuck.length===1,'physical impact '+e.k);
+    check((inkFace(e)==='ouch')===(e.k==='grunt'),'expression '+e.k);
+    check(e.flinch.gut===(e.k==='grunt'),'guard '+e.k);
+  }
+  update(.09);draw();
+  const zombie=group[1];
+  recoil(zombie,arrow,'sF');
+  check(zombie.limp?.side==='F','limp');
+  const fast=embed(arrow),slow=embed({...arrow,vx:-470});
+  check(fast.length<slow.length&&fast.length<embed(arrow,1.55).length,'depth');
+  for(let i=0;i<85;i++)update(1/30);
+  draw();
+  check(!zombie.limp,'limp recovery');
+  return 'reactions passed';
+};
 window.simStart=()=>{intro=false;expertMode=true;newRun()};
 window.simHasCards=()=>cardOpen;
 window.simPrepare=()=>{botCards();if(!S.wave)update(.01);else botShop();setMenu(false)};
@@ -47,6 +73,7 @@ function release(){""",
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("error", type=float, default=.04, nargs="?")
+    parser.add_argument("--reactions", action="store_true", help="Check humanoid reactions instead of campaign waves")
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--waves", type=int, choices=range(1, 31), default=30)
     parser.add_argument("--matter", type=Path, default=next(
@@ -79,6 +106,13 @@ def main():
         page.wait_for_function("window.simReady && simReady()", timeout=90000)
         page.evaluate("simStart()")
         page.wait_for_function("simHasCards()")
+        if args.reactions:
+            page.evaluate("simPrepare()")
+            print(page.evaluate("simReactions()"))
+            if errors:
+                raise RuntimeError(errors)
+            browser.close()
+            return
         for wave in range(1, args.waves + 1):
             page.evaluate("simPrepare()")
             result = page.evaluate("acc=>simWave(acc)", args.error)
