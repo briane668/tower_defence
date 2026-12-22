@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>守城 · 灰石鎮的最後燈火</title>
+<title>守城 · 最後的烽火</title>
 <meta name="claude:search" content="一個中世紀守城塔防小遊戲原型：殭屍與獸人從左邊源源不斷攻來，玩家站在右邊石木塔頂按住瞄準、放開射箭。箭有看得見的拋物線軌跡，怪物被射倒會被物理引擎打飛、堆疊。用金幣加蓋樓層，每層多一位會自己射擊的弓手夥伴。舊紙色調、霧感遠景、木框介面，風格類似經典 Flash 守城遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
@@ -1182,7 +1182,7 @@ const SK={
 const skCost=L=>L>=5?undefined:[80,140,220,320,450][L];
 let skCd={blast:0,pierce:0,multi:0},paused=false,hpLag=100,intro=false,introI=0,introT=0,introZ=1;
 const canPrep=()=>inBreak&&!over&&!cardOpen;
-const STORY=[['<p class="t">Tower Defence</p><p class="s">灰石鎮的最後燈火</p>']];
+const STORY=[['<p class="t">The Last Beacon</p><p class="s">最後的烽火</p>']];
 const skReady=()=>Object.keys(SK).filter(k=>S.sk[k]>0&&skCd[k]<=0);
 const KEYS2={zombie:KEYS.zombie,runner:KEYS.runner,brute:KEYS.brute,shield:KEYS.zombie,spear:KEYS.runner,climber:KEYS.zombie,bomber:KEYS.zombie,shaman:KEYS.runner,digger:KEYS.zombie,skel:KEYS.skel,skshield:KEYS.skel,necro:KEYS.necro,ogre:KEYS.ogre,rotter:KEYS.rotter,grunt:KEYS.grunt,ogreking:KEYS.ogre,lich:KEYS.necro,boss:KEYS.brute};
 const SLOW_CD=30,SLOW_T=4;
@@ -1263,8 +1263,9 @@ function startWave(){
   clearStreak();
   boulders=[];finalStage=stageDelay=0;
   for(const c of comps)c.cd=Math.min(c.cd,.5);
-  S.wave++;inBreak=false;theme=themeOf(S.wave);rainD=[];const P=nightPlan(S.wave);spawnQ=P.q;bossQ=P.boss;toSpawn=spawnQ.length;stageSize=Math.ceil(toSpawn/4);spawnT=.6;bossPending=bossQ.length>0;
+  S.wave++;inBreak=false;theme=themeOf(S.wave);rainD=[];const P=nightPlan(S.wave);waveBase=S.kills;escortSize=Math.max(1,P.q.length+P.boss.length);spawnQ=P.q;bossQ=P.boss;toSpawn=spawnQ.length;stageSize=Math.ceil(toSpawn/4);spawnT=.6;bossPending=bossQ.length>0;
   banner=S.wave===1?null:{t:'第 '+S.wave+' 波'+(THEMES[theme]?'・'+THEMES[theme]:''),life:2.6};
+  if(dispatches[S.wave])banner={t:dispatches[S.wave],life:3.6};
   if(S.wave>NIGHTS)banner={t:'無盡 '+(S.wave-NIGHTS)+' · '+raid(S.wave).name+(bossPending?' · 雙首領':''),life:2.6};
   S.seen=S.seen||[];const nw=[...new Set([...spawnQ,...bossQ])].filter(k=>!S.seen.includes(k));
   if(nw.length&&S.wave>2){texts.push({x:W/2,y:340+DY*.6,t:'新敵人：'+nw.map(k=>MNAME[k]||k).join('、'),life:3.2,c:'#ffd166',s:22});S.seen.push(...nw)}
@@ -1981,7 +1982,10 @@ function update(dt){
   if(banner){banner.life-=dt/ts;if(banner.life<=0)banner=null}
   shake=Math.max(0,shake-dt);wallJ=Math.max(0,wallJ-dt);
   if(S.hp<=0){S.hp=0;over=true;slow=0;
-    document.getElementById('overT').textContent='城門被攻破了';document.getElementById('cont').hidden=true;document.getElementById('overTxt').textContent='你撐到第 '+S.wave+' 波，擊倒 '+S.kills+' 隻怪物，身邊有 '+S.floors+' 位夥伴。';
+    const n=rescued();
+    $('overT').textContent=endless?'北境最後一戰':n>=2250?'烽火熄滅之後':n>=750?'雪中的燈列':'第七要塞陷落';
+    $('cont').hidden=true;
+    $('overTxt').textContent=n===3000?'三千人早已平安抵達南岸。你又守了 '+Math.max(0,S.wave-NIGHTS-1)+' 波。':n?'城門倒下時，已有 '+n+' 人過橋。南岸的倖存者為你點起了燈。':'第一隊還沒走過石橋，城門就倒了。';
     endRun(false);document.getElementById('over').classList.add('on')}
 }
 
@@ -2104,7 +2108,7 @@ function flameAt(x,y,sz){const f=Math.sin(clock*25+x)*.25*sz;ctx.fillStyle='rgba
 // Ash Ranger. All plates and cloth are drawn in joint-local coordinates.
 let lastLoose=-10,loosePower=0,looseBlast=false,reloadTime=.3;
 const rangerRank=()=>[5,10,15,20,30].filter(l=>hero().lv>=l).length;
-const rangerTitles=['守夜人','王國遊俠','灰石騎士','誓約守衛','黎明守望者','傳說守護者'];
+const rangerTitles=['守夜人','王國遊俠','北境騎士','誓約守衛','黎明守望者','傳說守護者'];
 // Atlas rectangles in source pixels. Joints stay in world units.
 const rangerSheet=new Image(),rangerHead=new Image(),rangerParts={
   chest:[490,4,274,406],cape:[811,6,432,401],
@@ -2519,6 +2523,12 @@ function hud(){
   ctx.beginPath();ctx.arc(8,30,7,0,7);ctx.fillStyle='#e8b43a';ctx.fill();ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#fff1b0';ctx.fillRect(5,26,2,5);
   ctx.font='700 17px Cinzel,"Noto Serif TC",serif';ctx.lineJoin='round';ctx.strokeStyle='rgba(30,20,10,.75)';ctx.lineWidth=3;ctx.strokeText(String(S.gold),22,36);ctx.fillStyle='#f6dc8a';ctx.fillText(String(S.gold),22,36);
   const gw=ctx.measureText(String(S.gold)).width;ctx.font='700 13px "Noto Serif TC",serif';const wt='第 '+Math.max(1,S.wave)+(endless?'':' / '+NIGHTS)+' 波'+(THEMES[theme]&&!inBreak?'・'+THEMES[theme]:'')+(unlocked(9)?'　主角 Lv '+hero().lv:'');ctx.strokeText(wt,22+gw+16,35);ctx.fillStyle='#e8dcc0';ctx.fillText(wt,22+gw+16,35);
+  if(!endless){
+    const n=rescued();
+    ctx.fillStyle='#091626dc';ctx.fillRect(0,108,250,30);
+    ctx.fillStyle='#ffe1a1';ctx.fillText('南橋撤離   '+n+' / 3,000 人',9,127);
+    ctx.fillStyle='#edb857';ctx.fillRect(0,135,250*n/3000,3);
+  }
   let x=10;for(const k of Object.keys(SK)){const L=S.sk[k];if(!L)continue;const cd=skCd[k]/skillDelay(k,L),y=62;
     ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fillStyle=cd>0?'rgba(40,28,16,.8)':'rgba(110,60,20,.9)';ctx.fill();
     if(cd>0){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,13,-Math.PI/2,-Math.PI/2+Math.PI*2*cd);ctx.closePath();ctx.fillStyle='rgba(0,0,0,.55)';ctx.fill()}
@@ -2665,6 +2675,67 @@ function bossBar(){
   });
   ctx.restore();
 }
+let waveBase=0,escortSize=1,passLayer,passKey;
+function rescued(){
+  if(endless||victory)return 3000;
+  if(inBreak||!S.wave)return S.wave*100;
+  return (S.wave-1)*100+Math.min(99,Math.floor(100*Math.max(0,S.kills-waveBase)/escortSize));
+}
+const dispatches={1:'守住山口，讓孩子先過橋！',6:'五百人過橋了，北坡還有傷兵！',11:'對岸點起了第一千盞燈。',16:'一半的人過去了，別讓火熄滅！',21:'雪裡那些軍旗⋯是前六座要塞的。',26:'還有五百人，橋上結冰了！',30:'最後一隊上橋了，守住！'};
+function mountainPass(){
+  const dawn=victory||endless, key=dawn?31:intro?0:S.wave;
+  if(key!==passKey){
+    passKey=key;
+    passLayer=layer(W,H,c=>{
+      let seed=42;
+      const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+      const light=dawn?1:Math.max(.08,1-key/10,(key-25)/8);
+      const sky=c.createLinearGradient(0,0,0,640);
+      sky.addColorStop(0,'#09132d');sky.addColorStop(.6,'#345678');sky.addColorStop(1,'#90aec0');
+      c.fillStyle=sky;c.fillRect(0,0,W,H);
+      for(let i=0;i<370;i++){c.fillStyle='rgba(223,246,255,'+rand()+')';c.fillRect(rand()*W,rand()*430,2,2)}
+      const glow=c.createRadialGradient(600,410,20,600,410,650);
+      glow.addColorStop(0,'#fff0ad');glow.addColorStop(.43,dawn?'#ffb55c':'#de7360');glow.addColorStop(1,'#ad587100');
+      c.globalAlpha=light;c.fillStyle=glow;c.fillRect(0,0,W,H);c.globalAlpha=1;
+      c.fillStyle=dawn?'#fffbd5':'#f0f6ff';c.beginPath();c.arc(600,dawn?333:240,49,0,7);c.fill();
+      for(let j=0;j<3;j++){
+        let y=0;
+        for(let x=0;x<W;x+=2){
+          y=y*.96+(rand()-.5)*11;
+          const h=420+j*99-Math.abs(x-620)*.15+55*Math.sin(x/95+j*4)+23*Math.cos(x/36)+y;
+          c.fillStyle=['#526886','#344962','#192f47'][j];c.fillRect(x,h,2,H-h);
+          c.fillStyle=['#bed2df','#839eb4','#506d84'][j];c.fillRect(x,h,2,3+rand()*8+Math.max(0,Math.cos(x/36))*38);
+        }
+      }
+      for(let i=0;i<410;i++){
+        const x=rand()*W,h=20+rand()*95;
+        for(let j=0;j<4;j++){
+          const y=673-h+j*h*.21,b=h*(.1+j*.035);
+          c.fillStyle='#10273a';c.beginPath();c.moveTo(x,y);c.lineTo(x-b,y+h*.48);c.lineTo(x+b,y+h*.48);c.fill();
+        }
+      }
+      c.fillStyle='#162c41';for(let x=1280;x<W;x++)c.fillRect(x,538+8*Math.sin(x/32)+rand()*6,1,150);for(let x=0;x<320;x++)c.fillRect(x,523+rand()*10,1,170);
+      for(let x=294;x<1320;x+=92)c.fillRect(x-7,596,14,85);
+      for(let x=340;x<1320;x+=92){
+        c.strokeStyle='#172538';c.lineWidth=16;c.beginPath();c.arc(x,605,46,Math.PI,2*Math.PI);c.stroke();
+      }
+      c.fillStyle='#152538';c.fillRect(295,544,1030,15);c.fillStyle='#bed7e3';c.fillRect(295,541,1030,3);
+      c.fillStyle='#7895a9';c.fillRect(0,671,W,120);
+      for(let i=0;i<2000;i++){c.fillStyle=i%2?'#abc4d4':'#587289';c.fillRect(rand()*W,671+rand()*110,rand()*30,rand()*3)}
+    },1);
+  }
+  ctx.drawImage(passLayer,0,0);
+  if(!intro&&!dawn){
+    ctx.save();ctx.shadowColor='#ff942d';ctx.shadowBlur=8;
+    for(let i=0;i<19;i++){
+      const x=1300-(i*51+rescued()*3.2)%970;
+      ctx.fillStyle='#101e31';ctx.fillRect(x,527,7,14);ctx.fillStyle='#ffdb83';ctx.fillRect(x-4,524,5,6);
+    }
+    ctx.restore();
+  }
+  ctx.fillStyle='#edfaffaa';
+  for(let i=0;i<185;i++)ctx.fillRect((i*353+clock*38)%W,(i*117+clock*(22+i%37))%H,2+i%3,2);
+}
 function draw(){
   const r=cv.getBoundingClientRect(),dpr=Math.min(TOUCH?1.25:2,devicePixelRatio||1),pw=Math.round(r.width*dpr),ph=Math.round(r.height*dpr);UIS=Math.max(1,Math.min(2.1,1100/Math.max(1,r.width)));
   if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
@@ -2672,15 +2743,7 @@ function draw(){
   const view=fieldView();ctx.scale(view.z,view.z);ctx.translate(-view.x,-view.y);
   if(shake>0)ctx.translate((Math.random()-.5)*shake*30,(Math.random()-.5)*shake*30);ctx.translate(kick.x,kick.y);
   if(intro&&introZ>1.001){const px=TX+TW*.6,py=GROUND-40;ctx.translate(px,py);ctx.scale(introZ,introZ);ctx.translate(-px,-py)}
-  const forest=intro?1:Math.min(1,Math.max(0,(S.wave+(inBreak?1:0)-3)/4));
-  if(forest<1)ctx.drawImage(meadow,0,0,W,H);
-  if(forest>0){ctx.globalAlpha=forest;ctx.drawImage(bgLayer,0,0,W,H);ctx.globalAlpha=1}
-  if(forest<1&&BGn===BGK.length){
-    ctx.drawImage(BGI.bg_ground,0,GROUND-35,850,199);
-    ctx.save();ctx.translate(W,0);ctx.scale(-1,1);
-    ctx.drawImage(BGI.bg_ground,0,GROUND-35,850,199);ctx.restore();
-  }
-  ctx.save();ctx.translate(0,view.y*.55);clouds();ctx.restore();
+  mountainPass();
   if(S.wave===NIGHTS&&finalStage&&!inBreak&&!over){
     const sky=ctx.createLinearGradient(0,0,0,GROUND);
     sky.addColorStop(0,['','#243261','#874c29','#9e2b22'][finalStage]);
@@ -2726,10 +2789,10 @@ function draw(){
   if(slow>0){ctx.fillStyle='rgba(70,45,15,'+(.16*Math.min(1,slow*2))+')';ctx.fillRect(0,0,W,H);ctx.globalAlpha=Math.min(1,slow*2)*.8;ctx.drawImage(ovl,0,0,W,H);ctx.globalAlpha=1}
   bossBar();
   if(!intro)hud();
-  if(banner){ctx.globalAlpha=Math.min(1,banner.life);ctx.textAlign='center';txt(banner.t,W/2,200+DY*.6,60,'#f4ead2');ctx.globalAlpha=1}
+  if(banner){ctx.globalAlpha=Math.min(1,banner.life);ctx.textAlign='center';txt(banner.t,W/2,200+DY*.6,Math.min(42,1450/banner.t.length/UIS),'#f4ead2');ctx.globalAlpha=1}
   if(!intro&&!inBreak&&S.wave===1&&S.kills===0&&!aim.on){ctx.textAlign='center';ctx.globalAlpha=.65+.3*Math.sin(clock*3);
     const drag=TOUCH&&dragAim;
-    txt(drag?'向右拖拉瞄準，金光亮起時放開':'按住瞄準，金光亮起時放開可強力貫穿',W/2,290+DY*.6,22,'#f4ead2');
+    txt(drag?'向右拖拉瞄準，金光亮起時放開':'按住瞄準，金光亮起時放開可強力貫穿',W/2,253+DY*.6,22,'#f4ead2');
     if(drag){
       const u=Math.min(1,clock%2.4/1.3),x=W/2-50,y=350+DY*.6,fx=x+130*u,fy=y+22*u;
       ctx.globalAlpha=clock%2.4<1.9?.9:.3;drawDrag(x,y,fx,fy,u>.1);
@@ -3288,7 +3351,8 @@ function nightEnd(){
 }
 function finishCampaign(){
     victory=true;over=true;banner=null;texts.length=0;
-    $('overT').textContent='天亮了';$('overTxt').textContent='你守住了灰石鎮整整 '+NIGHTS+' 波，擊倒 '+S.kills+' 隻怪物。晨光照進河谷，鎮民從地窖走了出來。';
+    $('overT').textContent='守到了黎明';
+    $('overTxt').textContent='3,000 人全數抵達南岸。晨光裡，一匹空鞍的馬停在塔下。「說好了，我來接你。」';
     endRun(true);$('cont').hidden=false;$('over').classList.add('on');
 }
 
@@ -3816,11 +3880,11 @@ function synthMusic(){
 function setMusic(on){musicOn=on;lsSet('shoucheng_music',on);if(mG)mG.gain.value=on?musicLevel/100:0;const b=$('mus');if(b)b.textContent=on?'音樂：開':'音樂：關'}
 
 // ---------- opening story ----------
-const STORY2=['北方的山脈崩塌那一夜，濃霧裡走出了不會死去的東西。','一個月之內，河谷的七座村莊，全都熄了燈。','灰石鎮，是最後一座還亮著火光的城鎮。','鎮民躲進地窖，城外只剩下一座孤零零的哨塔。','而你，是塔上唯一的弓手。','守住三十波攻勢，撐到援軍抵達。'];
+const STORY2=['北境七座要塞，每晚依次點火報平安。','昨夜，只有你的火還亮著。','今夜，六座要塞的守軍回來了。','他們身上還插著箭，雪地裡卻沒有一滴血。','三千人正循著你的火光，走上南撤的石橋。','「弓手，守住三十波。最後一個人過橋，我就回來接你。」'];
 let storyI=-1,storyT=null,storyDone=null,introZT=1;
 function playStory(done){storyDone=done;storyI=0;$('intro').hidden=true;$('story').hidden=false;showStory()}
 function showStory(){if(storyI>=STORY2.length){endStory();return}$('storyTxt').innerHTML='<p>'+STORY2[storyI]+'</p>';introZT=1+storyI*.14;clearTimeout(storyT);storyT=setTimeout(()=>{storyI++;showStory()},3800)}
-function endStory(){clearTimeout(storyT);storyI=-1;$('story').hidden=true;introZT=1;lsSet('shoucheng_story',1);const d=storyDone;storyDone=null;if(d)d();else{$('intro').hidden=false}}
+function endStory(){clearTimeout(storyT);storyI=-1;$('story').hidden=true;introZT=1;lsSet('beacon_story',1);const d=storyDone;storyDone=null;if(d)d();else{$('intro').hidden=false}}
 // ---------- HUD & shop ----------
 function $(id){return document.getElementById(id)}
 $('menuBtn').addEventListener('click',()=>{initAudio();setMenu(true)});
@@ -3858,7 +3922,7 @@ function phoneFullscreen(){
   const open=document.fullscreenElement||document.webkitFullscreenElement;
   if(TOUCH&&!open&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))$('fs').click();
 }
-$('newBtn').addEventListener('click',()=>{initAudio();phoneFullscreen();const go=()=>{endIntro();newRun()};if(!lsGet('shoucheng_story',0))playStory(go);else go()});
+$('newBtn').addEventListener('click',()=>{initAudio();phoneFullscreen();const go=()=>{endIntro();newRun()};if(!lsGet('beacon_story',0))playStory(go);else go()});
 $('storyBtn').addEventListener('click',()=>{initAudio();playStory(null)});
 $('story').addEventListener('click',ev=>{if(ev.target.id==='skipStory')return;storyI++;showStory()});
 $('skipStory').addEventListener('click',endStory);
