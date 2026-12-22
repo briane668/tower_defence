@@ -319,7 +319,28 @@ window.simTouch=()=>{
     send('pointerup',300,300,1,kind);
     check(near(Math.atan2(arrows[0].vy,arrows[0].vx),want),'direct angle '+kind);
   }
-  return 'Touch checks passed';
+  // The held mark must be the part that is really struck, on moving targets too.
+  dragAim=true;S.wave=12;const random=Math.random;let hits=0,total=0;const missed=[];
+  for(const kind of ['zombie','grunt','skel','brute','ogre'])for(const part of ['head','torso','leg'])for(const x of [420,560,700,840,980]){
+    enemies=[];arrows=[];rags=[];playerCd=0;Math.random=()=>.6;
+    spawn(kind);const e=enemies[0];Object.assign(e,{x,hp:9999,max:9999,sidearm:null,gear:null});update(1/60);draw();
+    const want=leadMark(aimMarks().find(m=>m.part===part)).angle;
+    send('pointerdown',300,200);send('pointermove',300-150*Math.cos(want+.003),200-150*Math.sin(want+.003));draw();
+    check(aim.drag.mark?.e===e,'mark holds '+kind);
+    const real=foresee(aim.drag.mark),claim=real?partName(real):'none';aim.t0=performance.now()-heroDraw()-40;
+    window.struck=null;aim.drag.trail=[];aim.drag.trail.push([0,aim.drag.raw]);
+    send('pointerup',0,0);
+    for(let i=0;i<150&&!struck&&arrows.length;i++)update(1/60);
+    total++;const got=struck?partName(struck):enemies[0].disarmed||enemies[0].miss.has('club')?'武器':'none';
+    if(got===claim)hits++;else missed.push([kind,x,claim,struck].join(' '));
+  }
+  Math.random=random;
+  // A distant direction is left alone: no automatic aiming.
+  enemies=[];spawn('zombie');enemies[0].x=700;update(1/60);draw();
+  send('pointerdown',300,200);send('pointermove',400,240);draw();
+  check(!aim.drag.mark&&near(aim.drag.angle,aim.drag.raw),'no snap from afar');send('pointercancel',0,0);
+  check(hits/total>=.9,'reticle accuracy '+hits+'/'+total+' '+missed);
+  return 'Touch checks passed, reticle '+hits+'/'+total+(missed.length?' ('+missed+')':'');
 };
 window.simStart=()=>{intro=false;$('intro').hidden=true;expertMode=true;newRun()};
 window.simHasCards=()=>cardOpen;
@@ -333,6 +354,7 @@ window.simWave=acc=>{
   return {...result,...metrics,victory,over,mastery:mastery(),loot:kit().owned.length,blastLv:S.sk.blast};
 };
 function release(){""",
+        "function hitEnemy(a,e,inst,lx,ly){": "function hitEnemy(a,e,inst,lx,ly){if(a.owner==='p')window.struck??=inst;",
         "a.blasted=1;": "a.blasted=1;if(a.owner==='p')metrics.blast++;",
         "o.hp-=dd;o.flash=.08;o.burn=": "if(player)metrics.splash++;o.hp-=dd;o.flash=.08;o.burn=",
         "  if(activePath('chain')&&S.shots%4===0)rainVolley();": """

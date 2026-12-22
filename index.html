@@ -174,6 +174,8 @@ button{touch-action:manipulation}
 .ilines .t{font:900 clamp(44px,8vw,96px)/1 "Noto Serif TC",serif;letter-spacing:.12em}
 .ilines .s{font-size:clamp(15px,2vw,22px);color:#e8c98a;letter-spacing:.3em;margin-top:10px}
 @keyframes ifade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.aimPick{display:flex;gap:8px;margin-top:12px}.aimPick[hidden]{display:none}.aimPick button{font:inherit;min-height:48px;padding:5px 14px;color:#d9cdb2;background:rgba(20,13,7,.62);border:1.5px solid rgba(244,234,210,.35);border-radius:3px;cursor:pointer;line-height:1.3}.aimPick b{display:block;font-size:15px}.aimPick small{font-size:12px}.aimPick button[aria-pressed=true]{color:#fff4e0;background:#8a3d15;border-color:#ffd58a}
+@media(max-height:480px){.intro{padding:2% 4%}.ilines .t{font-size:44px}.ilines .s{margin-top:4px}.intro .tbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;width:min(480px,92%)}.intro .tb{flex:1 1 28%;min-height:44px;font-size:17px;padding:4px 10px;letter-spacing:.06em}.intro .tb.main{flex-basis:100%}.intro .tst{margin:6px 0 0}.aimPick{margin-top:8px}}
 .ibtns{display:flex;gap:10px;margin-top:14px}.ib{font:inherit;min-height:40px;padding:4px 16px;background:rgba(236,224,194,.2);color:#f4ead2;border:1.5px solid rgba(244,234,210,.5);border-radius:3px;cursor:pointer}
 .itap{margin:8px 0 0;font-size:13px;color:rgba(244,234,210,.6)}
 .next[hidden]{display:none}
@@ -193,7 +195,7 @@ button{touch-action:manipulation}
     <div id="scout" hidden></div>
     <div class="restActions"><b id="restTitle"></b><span id="purse"></span><button id="prepBtn" class="btn">整備</button><button id="nextBtn" class="btn primary"></button></div>
   </div>
-  <div id="intro" class="intro" hidden><div class="ilines" id="ilines"></div><div class="tbtns"><button id="contBtn" class="tb main" hidden>繼續守城</button><button id="newBtn" class="tb">新的守城</button><button id="legBtn" class="tb" hidden>傳承</button><button id="storyBtn" class="tb sm">序章</button></div><p class="tst" id="tStats"></p><button id="startBtn" hidden></button><p class="itap" id="itap" hidden></p></div>
+  <div id="intro" class="intro" hidden><div class="ilines" id="ilines"></div><div class="tbtns"><button id="contBtn" class="tb main" hidden>繼續守城</button><button id="newBtn" class="tb">新的守城</button><button id="legBtn" class="tb" hidden>傳承</button><button id="storyBtn" class="tb sm">序章</button></div><div class="aimPick" id="aimPick" role="group" aria-label="觸控瞄準方式" hidden><button type="button" data-aim="point"><b>指哪打哪</b><small>按住目標，放開射箭</small></button><button type="button" data-aim="drag"><b>拉弓瞄準</b><small>往後拖拉，準星會標出部位</small></button></div><p class="tst" id="tStats"></p><button id="startBtn" hidden></button><p class="itap" id="itap" hidden></p></div>
   <div id="menu" class="menu" hidden>
     <div class="mp" role="dialog" aria-label="選單">
       <div class="mt">
@@ -226,7 +228,7 @@ button{touch-action:manipulation}
         <section data-p="opt" hidden>
           <h2 class="ttl">設定</h2>
           <label>戰場美術 <select id="artStyle" class="btn"><option value="ink">風格化 · 立體城堡</option><option value="classic">經典 AI 美術</option></select></label><br><label><input type="checkbox" id="expert"> 跳過新手引導，顯示全部管理項目</label><p class="sub">記住此偏好。下次新局可直接選遺物。</p>
-          <div id="touchOpts"><label>觸控瞄準 <select id="aimStyle" class="btn"><option value="drag">拖拉瞄準</option><option value="point">按住目標</option></select></label> <label id="buzzOpt"><input type="checkbox" id="buzz"> 命中震動</label><p class="sub">拖拉瞄準：在畫面任意處向右拖，像拉彈弓，箭會往反方向飛。也可以直接往目標方向推。拖回起點再放開就取消。</p></div>
+          <div id="touchOpts"><label>觸控瞄準 <select id="aimStyle" class="btn"><option value="point">指哪打哪</option><option value="drag">拉弓瞄準</option></select></label> <label id="buzzOpt"><input type="checkbox" id="buzz"> 命中震動</label><p class="sub">指哪打哪：按住目標，放開射箭。拉弓瞄準：在畫面任意處向右拖，準星會吸附並標出頭、身或腿。拖回起點再放開就取消。</p></div>
           <div class="opts"><button id="snd" class="btn">聲音：開</button><button id="mus" class="btn">音樂：開</button><button id="fs" class="btn">全螢幕</button></div>
           <p class="sub">按住畫面瞄準，放開射箭，按越久飛越遠。城牆就是你的血量，倒了就輸。射中頭部傷害加倍，射中手腳有機會打斷。怪物死掉會掉金幣，自動飛進左上角的金庫。休息時夥伴會回壁爐邊烤火。</p>
           <label class="sub">配樂音量　<input type="range" id="musicLevel" min="0" max="100" step="5"> <output id="musicPct" for="musicLevel"></output></label>
@@ -1734,6 +1736,11 @@ function disarmImpact(a,e,metal){
   detonateArrow(a);
   if(a.pierce>0)passThrough(a,e);else a.st='gone';
 }
+function weaponAt(w,x,y){
+  const spear=w.kind==='spear';
+  if(spear?x>=29&&x<=38&&Math.abs(y)<=(38-x)*.42+1:plateTest.isPointInPath(bladePaths[w.kind],x,y))return 'tip';
+  return Math.abs(y)<=2.6&&x>=(spear?-22:-6)&&x<=30?'grip':null;
+}
 function hitWeapon(a,e){
   const w=heldWeapon(e);if(!w)return false;
   // Check the swept tip at short intervals so fast arrows cannot skip a thin shaft.
@@ -1742,13 +1749,11 @@ function hitWeapon(a,e){
   for(let i=1;i<=steps;i++){
     const px=a.x-dx*(1-i/steps),py=a.y-dy*(1-i/steps);
     const [x,y]=w2l(w.x,w.y,w.rot,w.sc,0,0,px,py);
-    const spear=w.kind==='spear';
-    const tip=spear?x>=29&&x<=38&&Math.abs(y)<=(38-x)*.42+1:
-      plateTest.isPointInPath(bladePaths[w.kind],x,y);
-    if(!tip&&(Math.abs(y)>2.6||x<(spear?-22:-6)||x>30))continue;
+    const part=weaponAt(w,x,y);
+    if(!part)continue;
     loseWeapon(e,a.vx);
     texts.push({x:a.x,y:a.y-13,t:'繳械！',life:.75,c:'#ffe59b',s:17});
-    disarmImpact(a,e,tip&&w.kind!=='mace');return true;
+    disarmImpact(a,e,part==='tip'&&w.kind!=='mace');return true;
   }
   return false;
 }
@@ -2346,6 +2351,7 @@ function preview(){
   if(aim.drag){
     drawDrag(aim.drag.wx,aim.drag.wy,aim.x,aim.y,aim.drag.armed);
     if(!aim.drag.armed)return;
+    trackMark(aim.drag);
   }
   const big=TOUCH?UIS:1,shot=curW().xb?null:bowCharge();
   const p=PA?PA.grip:playerPos(),sp=heroShotV(shot),ang=aimAngle();
@@ -2365,6 +2371,7 @@ function preview(){
     if(shot.perfect)arc(43,1,3,'#ffbf23');
     ctx.restore();
   }
+  if(aim.drag){drawReticle(aim.drag,p,shot?.perfect);return}
   let x=p.x,y=p.y,vx=Math.cos(ang)*sp,vy=Math.sin(ang)*sp;
   for(let i=0;i<34;i++){for(let k=0;k<3;k++){vy+=G*.012;x+=vx*.012;y+=vy*.012}
     if(y>GROUND)break;ctx.fillStyle=shot?.perfect?'rgba(255,190,40,'+(1-i*.023)+')':'rgba(110,45,15,'+(.75-i*.02)+')';ctx.beginPath();ctx.arc(x,y,2.3*big,0,7);
@@ -2883,7 +2890,7 @@ function bowCharge(){
 const power=()=>curW().xb?1:bowCharge().pull;
 // Touch aims by dragging anywhere, so the finger never covers the target.
 // Pulling right works like a slingshot. Pushing left points straight at the target.
-let dragAim=true,buzzOn=true,lastBuzz=0,lastAim=Math.PI*.96;
+let dragAim=false,buzzOn=true,lastBuzz=0,lastAim=Math.PI*.96;
 const DRAG_DEAD=14;
 function buzz(ms){
   const t=performance.now();
@@ -2895,6 +2902,9 @@ function aimAngle(){
   if(aim.drag)return aim.drag.angle;
   const p=playerPos();return forward(Math.atan2(aim.y-p.y,aim.x-p.x));
 }
+// Shots only travel left, so a drag past vertical stops at the steepest shot.
+const STEEP=Math.PI/2+.12;
+function limitAim(a){return a>=Math.PI/2*3||a<Math.PI/2?(a>=Math.PI/2*3?2*Math.PI-STEEP:STEEP):Math.max(STEEP,Math.min(2*Math.PI-STEEP,a))}
 function dragMove(ev){
   const d=aim.drag,dx=ev.clientX-d.x,dy=ev.clientY-d.y,far=Math.hypot(dx,dy);
   d.armed=far>=DRAG_DEAD;
@@ -2902,17 +2912,138 @@ function dragMove(ev){
   // The first clear movement picks the style. It stays fixed for this shot.
   d.sign??=dx<-Math.abs(dy)*.35?1:-1;
   let a=Math.atan2(dy*d.sign,dx*d.sign);
-  // Shots only travel left, so a drag past vertical stops at the steepest shot.
-  if(Math.cos(a)>-.12)a=Math.atan2(Math.sin(a)<0?-1:1,-.12);
-  d.angle=a;
-  const t=performance.now();d.trail.push([t,a]);
+  // Keep one continuous range across horizontal: 90 to 270 degrees.
+  a=limitAim(a<0?a+2*Math.PI:a);
+  // Small slow movements turn less, for picking a body part. Fast swings stay one to one.
+  const t=performance.now();
+  if(d.raw===undefined)d.raw=a;
+  else{
+    const step=a-d.finger,speed=Math.abs(step)/Math.max(.001,(t-d.moved)/1000);
+    d.raw+=step*Math.min(1,.4+speed*.6);
+    d.raw=Math.max(a-.12,Math.min(a+.12,d.raw));
+  }
+  d.finger=a;d.moved=t;d.angle=d.raw=limitAim(d.raw);
+  d.trail.push([t,d.raw]);
   while(d.trail.length>2&&t-d.trail[1][0]>60)d.trail.shift();
 }
 // A lifting fingertip rolls slightly. Ignore that last twitch, keep deliberate swings.
 function settleDrag(d){
   const old=d.trail[0];
-  if(old&&performance.now()-d.trail.at(-1)[0]<60&&Math.abs(old[1]-d.angle)<.05)d.angle=old[1];
-  lastAim=d.angle;
+  if(old&&performance.now()-d.trail.at(-1)[0]<60&&Math.abs(old[1]-d.raw)<.05)d.raw=old[1];
+  trackMark(d);lastAim=d.angle;
+}
+// Body parts the reticle can hold, with the speed needed to lead a moving target.
+function aimMarks(){
+  const list=[],left=fieldView().x-20;
+  for(const e of enemies){
+    if(e.gone||!e.R||e.x<left||e.st==='climb')continue;
+    const still=e.pin||e.down>0||e.kneel>0||e.stagger>0||e.air||e.retreat>0,stop=e.T.ranged||e.T.caster?e.stopAt:WX-4-e.T.w/2;
+    const lame=e.miss.has('tF')||e.miss.has('tB')||e.miss.has('sF')||e.miss.has('sB');
+    const vx=still||e.st!=='walk'?0:e.spd*(e.rallied?1.28:1)*(lame?.45:1)*(e.rage>0?1.5:1)*(e.slowT>0?.65:1);
+    const add=(part,q,text)=>list.push({e,part,x:q.x,y:q.y,vx,stop,text});
+    const mid=(it,u,v)=>{const p=SJ[it.key];return l2w(it,e.T.k,p.w*u,p.h*v)};
+    if(e.R.i.head)add('head',mid(e.R.i.head,.5,.5),'頭');
+    const chest=mid(e.R.i.torso,.5,.45);
+    const g=e.sh,shielded=g&&!wearing('ghost')&&Math.hypot(chest.x-g.x,chest.y-g.y)<g.h*.5;
+    add('torso',shielded?{x:g.x,y:g.y}:chest,'身');
+    const legs=['F','B'].filter(s=>e.R.i['t'+s]);
+    if(legs.length){
+      const joints=legs.map(s=>[e.R.j['h'+s],e.R.j['k'+s]]),mean=k=>joints.reduce((n,[a,b])=>n+(a[k]*.2+b[k]*.8),0)/joints.length;
+      add('leg',{x:mean('x'),y:mean('y')},'腿');
+    }
+  }
+  for(const g of wargs)if(g.st!=='dead'&&g.x>=left){
+    const vx=g.st==='run'?g.spd*(g.slowT>0?.6:1):0;
+    const add=(part,x,y,text)=>list.push({e:g,part,x:g.x+x,y:GROUND-y,vx,stop:WX-68+x,text});
+    add('head',48,60,'頭');add('leg',10,24,'腿');if(g.rider)add('rider',4,98,'騎手');
+  }
+  for(const b of bats)if(b.st!=='dead'&&b.x>=left)list.push({e:b,part:'body',x:b.x,y:b.y,vx:b.st==='fly'?72:0,stop:W,text:''});
+  return list;
+}
+// Always plan for a full draw, so the mark stays still while the bow charges.
+const fullSpeed=()=>heroShotV(curW().xb?null:{pull:1});
+function leadMark(m){
+  const p=PA?PA.grip:playerPos(),v=fullSpeed(),rate=(1+.08*HS('spd'))*(curW().vM||1);
+  let sol=null,x=m.x;
+  for(let i=0;i<3;i++){
+    sol=solve(p.x,p.y,x,m.y,v);if(!sol)return null;
+    x=Math.max(m.x,Math.min(m.stop??W,m.x+m.vx*sol.t/rate));
+  }
+  const a=Math.atan2(sol.vy,sol.vx);
+  return {angle:a<0?a+2*Math.PI:a,t:sol.t};
+}
+// Light pull toward a nearby body part. Once held, it follows that part while it walks.
+function trackMark(d){
+  let best=null,score=.03;
+  for(const m of aimMarks()){
+    const s=leadMark(m);if(!s)continue;
+    const held=d.mark&&d.mark.e===m.e&&d.mark.part===m.part;
+    const gap=Math.abs(s.angle-d.raw)-(held?.007:0);
+    if(gap<score){score=gap;best={...m,...s}}
+  }
+  d.mark=best;d.angle=best?best.angle:d.raw;
+}
+// Pose the target at arrival and walk the arrow through it. Arms, weapons, shields
+// and plates in front are named honestly instead of the part behind them.
+function foresee(m){
+  const e=m.e;
+  if(!e.R||!e.keys)return null;
+  const p=PA?PA.grip:playerPos(),v=fullSpeed(),wait=m.t/((1+.08*HS('spd'))*(curW().vM||1));
+  const shift=Math.max(0,Math.min(m.stop-m.x,m.vx*wait)),f={...e,x:e.x+shift,ph:e.ph+m.vx*wait/9};
+  f.R=rig(e.keys,f.x,GROUND-e.cy,enemyPose(f),e.T.k,1,e.miss);
+  const g=e.shield&&!wearing('ghost')?shieldGeo(f):null,w=heldWeapon(f),order=enemyOrder(f);
+  const vx=Math.cos(m.angle)*v,vy=Math.sin(m.angle)*v;
+  // Match the flight steps of update(). A grazed limb must stay in contact for part of a step.
+  const step=.0056;let graze=null,since=0;
+  for(let t=Math.max(0,m.t-.2);t<m.t+.12;t+=step/3){
+    const x=p.x+vx*t,y=p.y+vy*t+G*t*(t+step)/2;
+    if(w){
+      const q=w2l(w.x,w.y,w.rot,w.sc,0,0,x,y);
+      if(weaponAt(w,q[0],q[1]))return 'weapon';
+    }
+    if(g){
+      const q=w2l(g.x,g.y,g.rot,1,0,0,x,y);
+      if(g.round?Math.hypot(q[0]/g.w,q[1]/g.h)<=.5:Math.abs(q[0])<=g.w/2&&Math.abs(q[1])<=g.h/2)return 'shield';
+    }
+    for(let i=order.length-1;i>=0;i--){
+      const n=order[i],it=f.R.i[n];if(!it)continue;
+      const s=SJ[it.key],q=w2l(it.x,it.y,it.rot,e.T.k,...s.pv,x,y);
+      if(e.gear?.[n]&&!(n==='head'&&activePath('heart'))&&plateTest.isPointInPath(plateShape[n],100*q[0]/s.w,100*q[1]/s.h))return 'plate-'+n;
+      if(!solid(it.key,q[0],q[1]))continue;
+      if(n==='head'||n==='torso'||n==='club')return n;
+      if(graze!==n){graze=n;since=t}
+      if(t-since>=step*(n[0]==='f'?.8:.3))return n;
+      break;
+    }
+  }
+  return graze;
+}
+const partName=n=>n==='head'?'頭':n==='torso'?'身':n==='shield'?'盾':n==='plate-head'?'盔':n==='plate-torso'?'甲':n==='weapon'||n==='club'?'武器':/^[uf]/.test(n)?'手':'腿';
+function drawReticle(d,p,perfect){
+  const s=UIS/fieldView().z,v=fullSpeed(),shown=curW().xb?1:bowCharge().pull;
+  let x=p.x,y=p.y,vx=Math.cos(d.angle)*v,vy=Math.sin(d.angle)*v,dots=[];
+  for(let t=0;t<(d.mark?d.mark.t:4)&&y<GROUND&&x>-50;t+=.012){vy+=G*.012;x+=vx*.012;y+=vy*.012;dots.push([x,y])}
+  ctx.save();ctx.strokeStyle='#2b2021';ctx.lineWidth=1.5*s;
+  // Dots light up with the draw. Releasing early drops short of the unlit part.
+  for(let i=4;i<dots.length;i+=4){
+    const lit=i<=dots.length*shown;
+    ctx.globalAlpha=lit?1:.4;ctx.fillStyle=lit?(perfect?'#ffc93c':'#fff1cf'):'#b9a88c';
+    ctx.beginPath();ctx.arc(dots[i][0],dots[i][1],(lit?2.8:2)*s,0,7);ctx.stroke();ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  if(d.mark){
+    const m=d.mark,q=12*s,real=foresee(m),name=real?partName(real):m.text,color=perfect?'#ffc93c':name==='頭'?'#ff7a4d':'#fff1cf';
+    for(const [w,c] of [[6*s,'#2b2021'],[2.6*s,color]]){
+      ctx.strokeStyle=c;ctx.lineWidth=w;
+      for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(m.x,m.y,q,i*Math.PI/2+.3,i*Math.PI/2+1.27);ctx.stroke()}
+    }
+    if(name){ctx.textAlign='center';txt(name,m.x+q+13*s,m.y-q,16/fieldView().z,color)}
+  }else if(y>=GROUND){
+    for(const [w,c] of [[6*s,'#2b2021'],[2.6*s,'#fff1cf']]){
+      ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(x,GROUND+3,15*s,4*s,0,0,7);ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 function evPos(ev){
   const r=cv.getBoundingClientRect(),v=fieldView();
@@ -2945,7 +3076,8 @@ function release(){if(!aim.on)return;aim.on=false;
   const phoenix=wearing('phoenix')&&S.shots%5===0;
   const giant=activePath('armor')&&(shot?.full||curW().xb);
   lastLoose=clock;loosePower=shot?shot.pull:1;looseBlast=B||!!curW().boom;
-  for(let q=0;q<n;q++){const d=(q-(n-1)/2)*(Mu&&S.sk.multi===5?.038:.06),cr=Math.random()<.04*HS('crit')+.1*CU('dark')+(curW().crit||0),Wk=phoenix?'blast':kind==='normal'&&curW().boom?'blast':kind==='normal'&&curW().xb?'bolt':kind;fire(o.x,o.y,Math.cos(a+d)*sp,Math.sin(a+d)*sp,dmg*(cr?2:1),'p',Wk,P?2+S.sk.pierce:(curW().pierce||null));{const ar=arrows[arrows.length-1];if(shot){
+  const skew=aim.drag&&n%2===0?.5:0;
+  for(let q=0;q<n;q++){const d=(q-(n-1)/2+skew)*(Mu&&S.sk.multi===5?.038:.06),cr=Math.random()<.04*HS('crit')+.1*CU('dark')+(curW().crit||0),Wk=phoenix?'blast':kind==='normal'&&curW().boom?'blast':kind==='normal'&&curW().xb?'bolt':kind;fire(o.x,o.y,Math.cos(a+d)*sp,Math.sin(a+d)*sp,dmg*(cr?2:1),'p',Wk,P?2+S.sk.pierce:(curW().pierce||null));{const ar=arrows[arrows.length-1];if(shot){
       ar.full=shot.full;ar.perfect=shot.perfect;
       ar.dmg*=1+.2*shot.pull**2+(shot.perfect?.3:0);
       // Keep the timing reward on top of weapon and skill penetration.
@@ -3582,7 +3714,7 @@ const SAVE_K='shoucheng_save_v1',META_K='shoucheng_meta_v1',TIP_K='shoucheng_tip
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 let ink=lsGet('shoucheng_art','ink')!=='classic';
-dragAim=lsGet('shoucheng_drag',true);buzzOn=lsGet('shoucheng_buzz',true);
+dragAim=lsGet('shoucheng_drag',false);buzzOn=lsGet('shoucheng_buzz',true);
 $('artStyle').value=ink?'ink':'classic';
 $('artStyle').onchange=()=>{
   ink=$('artStyle').value==='ink';lsSet('shoucheng_art',$('artStyle').value);
@@ -3766,8 +3898,17 @@ let expertMode=lsGet('shoucheng_expert',false);
 $('expert').checked=expertMode;
 $('touchOpts').hidden=!matchMedia('(any-pointer:coarse)').matches;
 $('buzzOpt').hidden=!navigator.vibrate;$('buzz').checked=buzzOn;
-$('aimStyle').value=dragAim?'drag':'point';
-$('aimStyle').onchange=()=>{dragAim=$('aimStyle').value==='drag';lsSet('shoucheng_drag',dragAim)};
+$('aimPick').hidden=$('touchOpts').hidden;
+function setAim(drag){
+  dragAim=drag;$('aimStyle').value=drag?'drag':'point';
+  for(const b of $('aimPick').children)b.setAttribute('aria-pressed',b.dataset.aim===$('aimStyle').value);
+}
+setAim(dragAim);
+$('aimStyle').onchange=()=>{setAim($('aimStyle').value==='drag');lsSet('shoucheng_drag',dragAim)};
+$('aimPick').onclick=ev=>{
+  ev.stopPropagation();const b=ev.target.closest('button');
+  if(b){setAim(b.dataset.aim==='drag');lsSet('shoucheng_drag',dragAim)}
+};
 $('buzz').onchange=()=>{buzzOn=$('buzz').checked;lsSet('shoucheng_buzz',buzzOn);if(buzzOn)buzz(30)};
 $('expert').onchange=()=>{
   expertMode=$('expert').checked;
