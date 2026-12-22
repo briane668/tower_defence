@@ -19,6 +19,41 @@ def test_page():
     hooks = {
         "function release(){": (TOOLS / "bot.js").read_text() + """
 window.simReady=()=>!!(sprOk && AD && M && engine && BGn===3 && CIok());
+window.simBuilds=()=>{
+  const check=(ok,label)=>{if(!ok)throw Error(label)};
+  metrics={shots:0,arrows:0,power:0,blast:0,splash:0};
+  S=fresh();S.wave=5;inBreak=true;paused=false;nightEnd();
+  check(cardMode==='loot'&&new Set(cardChoices).size===3,'boss choices');
+  pickCard(cardChoices[0]);botCards();check(kit().owned.length===1,'first drop');
+  S.wave=12;Object.assign(hero().st,{armor:1,chain:1,heart:1});
+  for(const id in LEGENDS)equipLegend(id);
+  setMenu(true);ui();document.querySelector('[data-tab=hero]').click();
+  $('talents').open=true;$('gearBox').open=true;
+  $('paths').querySelector('[data-path=chain]').click();
+  $('loadout').querySelector('[data-item=giant]').click();
+  check(activePath('chain')&&wearing('giant'),'switch');
+  saveGame();continueRun();check(activePath('chain')&&wearing('giant'),'restore');
+  const shoot=n=>{
+    arrows=[];playerCd=0;S.shots=n-1;
+    Object.assign(aim,{on:true,x:750,y:GROUND-35,t0:performance.now()-heroDraw()-45});
+    release();draw();return arrows[0];
+  };
+  shoot(4);check(arrows.length===11,'rain');
+  hero().path='armor';const heavy=shoot(1);
+  check(heavy.giant&&heavy.force===6,'heavy');
+  hero().path='heart';equipLegend('phoenix');
+  const fireShot=shoot(5);
+  check(fireShot.phoenix&&fireShot.precise&&perfectWindow()===470,'phoenix');
+  headEffects(fireShot,{},true);check(arrows.length===3,'split');
+  headEffects(arrows[1],{},true);check(arrows.length===3,'secondary');
+  headEffects(shoot(6),{},true);check(focusTime>0,'focus');
+  S.sk.multi=5;check(volleySize(true,false)===7,'multi evolution');
+  S.wave=30;nightEnd();pickCard(cardChoices[0]);
+  check(victory&&S.mythic===1,'final reward');
+  $('cont').click();botCards();saveGame();continueRun();
+  check(endless&&S.wave===30,'endless restore');
+  return 'Build checks passed';
+};
 window.simProgress=()=>{
   const check=(ok,label)=>{if(!ok)throw Error(label)};
   S=fresh();inBreak=true;paused=false;S.gold=1000;ui();
@@ -173,7 +208,7 @@ window.simReactions=()=>{
   draw();
   return 'reactions passed';
 };
-window.simStart=()=>{intro=false;expertMode=true;newRun()};
+window.simStart=()=>{intro=false;$('intro').hidden=true;expertMode=true;newRun()};
 window.simHasCards=()=>cardOpen;
 window.simPrepare=()=>{botCards();if(!S.wave)update(.01);else botShop();setMenu(false)};
 let metrics;
@@ -181,15 +216,16 @@ window.simWave=acc=>{
   if(!canPrep())throw Error('Expected preparation phase');
   metrics={shots:0,arrows:0,power:0,blast:0,splash:0};
   const result=botNight(acc);
-  return {...result,...metrics,victory,blastLv:S.sk.blast};
+  if(S.wave===NIGHTS&&cardMode==='loot'&&cardOpen)botCards();
+  return {...result,...metrics,victory,over,mastery:mastery(),loot:kit().owned.length,blastLv:S.sk.blast};
 };
 function release(){""",
         "a.blasted=1;": "a.blasted=1;if(a.owner==='p')metrics.blast++;",
         "o.hp-=dd;o.flash=.08;o.burn=": "if(player)metrics.splash++;o.hp-=dd;o.flash=.08;o.burn=",
-        "for(const k of r)skCd[k]=": """
+        "  if(activePath('chain')&&S.shots%4===0)rainVolley();": """
   metrics.shots++;metrics.arrows+=n;
   for(let i=arrows.length-n;i<arrows.length;i++)metrics.power+=arrows[i].dmg;
-  for(const k of r)skCd[k]=""",
+  if(activePath('chain')&&S.shots%4===0){rainVolley();metrics.arrows+=9}""",
     }
     for anchor, replacement in hooks.items():
         if html.count(anchor) != 1:
@@ -201,10 +237,11 @@ function release(){""",
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("error", type=float, default=.04, nargs="?")
+    parser.add_argument("--builds", action="store_true", help="Check specialization, loot and saves")
     parser.add_argument("--progression", action="store_true", help="Check upgrade previews and reinforcement counts")
     parser.add_argument("--reactions", action="store_true", help="Check humanoid reactions instead of campaign waves")
     parser.add_argument("--seed", type=int, default=17)
-    parser.add_argument("--waves", type=int, choices=range(1, 31), default=30)
+    parser.add_argument("--waves", type=int, choices=range(1, 41), default=30)
     parser.add_argument("--matter", type=Path, default=next(
         (p for p in (ROOT / MATTER, TOOLS / MATTER, ROOT.parent / "tower-runtime" / MATTER)
          if p.is_file()), ROOT / MATTER))
@@ -235,9 +272,9 @@ def main():
         page.wait_for_function("window.simReady && simReady()", timeout=90000)
         page.evaluate("simStart()")
         page.wait_for_function("simHasCards()")
-        if args.reactions or args.progression:
+        if args.builds or args.reactions or args.progression:
             page.evaluate("simPrepare()")
-            print(page.evaluate("simProgress()" if args.progression else "simReactions()"))
+            print(page.evaluate("simBuilds()" if args.builds else "simProgress()" if args.progression else "simReactions()"))
             if errors:
                 raise RuntimeError(errors)
             browser.close()
@@ -248,7 +285,9 @@ def main():
             print(json.dumps(result), flush=True)
             if errors or result["left"] or result["n"] != wave:
                 raise RuntimeError(errors or result)
-            if result["over"]:
+            if result["victory"] and wave < args.waves:
+                page.evaluate("document.getElementById('cont').click()")
+            elif result["over"]:
                 break
         browser.close()
 
