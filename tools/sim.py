@@ -277,6 +277,50 @@ window.simReactions=()=>{
   wargs=[];enemies=[];Math.random=random;
   return 'reactions passed';
 };
+window.simTouch=()=>{
+  const check=(ok,label)=>{if(!ok)throw Error(label)};
+  metrics={shots:0,arrows:0,power:0,blast:0,splash:0};
+  startWave();toSpawn=0;spawnQ=[];draw();
+  const send=(type,x,y,id=1,kind='touch')=>cv.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:kind,clientX:x,clientY:y,bubbles:true}));
+  // Drag from the anchor, wait for a full draw, then lift the finger.
+  const shoot=(dx,dy,back)=>{
+    arrows=[];playerCd=0;
+    send('pointerdown',300,200);
+    check(aim.on&&aim.drag,'touch starts a drag');
+    send('pointermove',300+dx/2,200+dy/2);send('pointermove',300+dx,200+dy);draw();
+    if(back)send('pointermove',303,201);
+    aim.t0=performance.now()-heroDraw()-40;
+    send('pointerup',300+dx,200+dy);
+    const a=arrows[0];return a&&{angle:Math.atan2(a.vy,a.vx),full:a.full,perfect:a.perfect};
+  };
+  const near=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))<.02;
+  dragAim=true;
+  const sling=shoot(100,-30);
+  check(near(sling.angle,Math.atan2(30,-100))&&sling.full&&sling.perfect,'slingshot');
+  check(near(shoot(-100,30).angle,Math.atan2(30,-100)),'push toward target');
+  check(Math.cos(shoot(5,120).angle)<0,'shots always travel left');
+  check(!shoot(100,-30,true)&&!aim.on,'return to anchor cancels');
+  check(!shoot(5,4),'tap does not fire');
+  // A second finger must not move the aim or loose the arrow.
+  arrows=[];send('pointerdown',300,200);send('pointermove',400,170);
+  const held=aim.drag.angle;
+  send('pointerdown',100,100,2);send('pointermove',90,300,2);send('pointerup',90,300,2);
+  check(aim.on&&aim.drag.angle===held&&!arrows.length,'second finger ignored');
+  // A small roll while lifting is discarded.
+  aim.drag.trail=[[performance.now()-50,held],[performance.now(),held]];
+  send('pointermove',400,172);send('pointerup',400,172);
+  check(near(Math.atan2(arrows[0].vy,arrows[0].vx),held)&&Math.abs(lastAim-held)<1e-9,'finger lift settles');
+  send('pointerdown',300,200);send('pointercancel',300,200);check(!aim.on,'cancel');
+  // Mouse, and the optional direct mode, still aim at the pointed spot.
+  for(const [kind,mode] of [['mouse',true],['touch',false]]){
+    dragAim=mode;arrows=[];playerCd=0;
+    send('pointerdown',300,300,1,kind);check(aim.on&&!aim.drag,'direct '+kind);
+    const p=playerPos(),want=Math.atan2(aim.y-p.y,aim.x-p.x);draw();
+    send('pointerup',300,300,1,kind);
+    check(near(Math.atan2(arrows[0].vy,arrows[0].vx),want),'direct angle '+kind);
+  }
+  return 'Touch checks passed';
+};
 window.simStart=()=>{intro=false;$('intro').hidden=true;expertMode=true;newRun()};
 window.simHasCards=()=>cardOpen;
 window.simPrepare=()=>{botCards();if(!S.wave)update(.01);else botShop();setMenu(false)};
@@ -309,6 +353,7 @@ def main():
     parser.add_argument("--builds", action="store_true", help="Check specialization, loot and saves")
     parser.add_argument("--progression", action="store_true", help="Check upgrade previews and reinforcement counts")
     parser.add_argument("--reactions", action="store_true", help="Check humanoid reactions instead of campaign waves")
+    parser.add_argument("--touch", action="store_true", help="Check drag aiming and pointer handling")
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--waves", type=int, choices=range(1, 41), default=30)
     parser.add_argument("--matter", type=Path, default=next(
@@ -338,12 +383,15 @@ def main():
         page.route("**/*", serve)
         page.add_init_script(f"let seed={args.seed};Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)")
         page.goto(ORIGIN)
-        page.wait_for_function("window.simReady && simReady()", timeout=90000)
+        try:
+            page.wait_for_function("window.simReady && simReady()", timeout=20000)
+        except Exception:
+            raise RuntimeError(errors or "Page did not finish loading")
         page.evaluate("simStart()")
         page.wait_for_function("simHasCards()")
-        if args.builds or args.reactions or args.progression:
+        if args.builds or args.reactions or args.progression or args.touch:
             page.evaluate("simPrepare()")
-            print(page.evaluate("simBuilds()" if args.builds else "simProgress()" if args.progression else "simReactions()"))
+            print(page.evaluate("simBuilds()" if args.builds else "simProgress()" if args.progression else "simTouch()" if args.touch else "simReactions()"))
             if errors:
                 raise RuntimeError(errors)
             browser.close()

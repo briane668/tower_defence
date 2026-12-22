@@ -226,6 +226,7 @@ button{touch-action:manipulation}
         <section data-p="opt" hidden>
           <h2 class="ttl">設定</h2>
           <label>戰場美術 <select id="artStyle" class="btn"><option value="ink">風格化 · 立體城堡</option><option value="classic">經典 AI 美術</option></select></label><br><label><input type="checkbox" id="expert"> 跳過新手引導，顯示全部管理項目</label><p class="sub">記住此偏好。下次新局可直接選遺物。</p>
+          <div id="touchOpts"><label>觸控瞄準 <select id="aimStyle" class="btn"><option value="drag">拖拉瞄準</option><option value="point">按住目標</option></select></label> <label id="buzzOpt"><input type="checkbox" id="buzz"> 命中震動</label><p class="sub">拖拉瞄準：在畫面任意處向右拖，像拉彈弓，箭會往反方向飛。也可以直接往目標方向推。拖回起點再放開就取消。</p></div>
           <div class="opts"><button id="snd" class="btn">聲音：開</button><button id="mus" class="btn">音樂：開</button><button id="fs" class="btn">全螢幕</button></div>
           <p class="sub">按住畫面瞄準，放開射箭，按越久飛越遠。城牆就是你的血量，倒了就輸。射中頭部傷害加倍，射中手腳有機會打斷。怪物死掉會掉金幣，自動飛進左上角的金庫。休息時夥伴會回壁爐邊烤火。</p>
           <label class="sub">配樂音量　<input type="range" id="musicLevel" min="0" max="100" step="5"> <output id="musicPct" for="musicLevel"></output></label>
@@ -760,6 +761,7 @@ function drawSound(on,p){if(!AC||!soundOn||AC.state!=='running'){return}
   else{drawO.g.gain.setTargetAtTime(0,t,.02);const d=drawO;drawO=null;setTimeout(()=>{try{d.o.stop()}catch(_){}},200)}}
 let hitStop=0,kick={x:0,y:0};
 function impact(kind,ang){const P={drive:[.035,.065,6],hit:[0,.03,4],head:[.07,.12,10],kill:[.05,.08,8],boom:[.06,.25,14],big:[.09,.18,12]}[kind]||[0,.03,4];
+  const pulse={drive:9,head:18,boom:22,big:40}[kind];if(pulse)buzz(pulse);
   hitStop=Math.max(hitStop,P[0]);shake=Math.max(shake,P[1]);if(ang!==undefined){kick.x+=Math.cos(ang)*P[2];kick.y+=Math.sin(ang)*P[2]*.6}}
 function sfx(k){
   if(!AC||!soundOn||AC.state!=='running')return;const t=AC.currentTime;if(sfxT[k]&&t-sfxT[k]<(k==='coin'?.06:.04))return;sfxT[k]=t;
@@ -1279,7 +1281,7 @@ function pickType(){
 const lvHeadroom=()=>Math.max(0,S.cLv*7+135);
 function fieldView(){
   const wave=S.wave+(inBreak?1:0);
-  const z=intro?1:Math.min(1+.067*Math.max(0,11-Math.max(2,wave)),H/(H-roofY()+(ink?Math.max(160,lvHeadroom()):160)));
+  const z=intro?1:Math.min(Math.max(phone()?1.22:1,1+.067*Math.max(0,11-Math.max(2,wave))),H/(H-roofY()+(ink?Math.max(160,lvHeadroom()):160)));
   return {z,x:(W-110)*(1-1/z),y:H-H/z};
 }
 function spawn(type,reserve=false){
@@ -2327,17 +2329,33 @@ function arrowsDraw(){
   }
   for(const p of spears){ctx.save();ctx.globalAlpha=p.st==='fly'?1:Math.min(1,p.life);ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));if(p.st!=='fly')ctx.translate(-10,0);spearShape(1);ctx.restore()}
 }
+// Slack ring at the first touch, taut line to the finger.
+function drawDrag(x,y,fx,fy,armed){
+  const s=UIS/fieldView().z,color=armed?'#ffd58a':'#f4ead2';
+  ctx.save();ctx.lineCap='round';ctx.globalAlpha=armed?.75:.5;
+  for(const [w,c] of [[6*s,'#2b2021'],[2.5*s,color]]){
+    ctx.strokeStyle=c;ctx.lineWidth=w;
+    ctx.beginPath();ctx.arc(x,y,17*s,0,7);
+    if(armed){ctx.moveTo(x,y);ctx.lineTo(fx,fy)}
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 function preview(){
   if(!aim.on||over)return;
-  const shot=curW().xb?null:bowCharge();
+  if(aim.drag){
+    drawDrag(aim.drag.wx,aim.drag.wy,aim.x,aim.y,aim.drag.armed);
+    if(!aim.drag.armed)return;
+  }
+  const big=TOUCH?UIS:1,shot=curW().xb?null:bowCharge();
   const p=PA?PA.grip:playerPos(),sp=heroShotV(shot),ang=aimAngle();
   if(shot&&playerCd<=0){
     if(shot.full&&!aim.chimed){
       aim.chimed=true;
-      if(shot.perfect)combatSound('ready','p');
+      if(shot.perfect){combatSound('ready','p');buzz(12)}
     }
     // A short arc just beyond the bow, aligned with the shot.
-    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);ctx.lineCap='round';
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);ctx.scale(big,big);ctx.lineCap='round';
     const arc=(r,q,w,color)=>{
       ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();
       ctx.arc(0,0,r,-.58,-.58+1.16*q);ctx.stroke();
@@ -2349,7 +2367,12 @@ function preview(){
   }
   let x=p.x,y=p.y,vx=Math.cos(ang)*sp,vy=Math.sin(ang)*sp;
   for(let i=0;i<34;i++){for(let k=0;k<3;k++){vy+=G*.012;x+=vx*.012;y+=vy*.012}
-    if(y>GROUND)break;ctx.fillStyle=shot?.perfect?'rgba(255,190,40,'+(1-i*.023)+')':'rgba(110,45,15,'+(.75-i*.02)+')';ctx.beginPath();ctx.arc(x,y,2.3,0,7);ctx.fill()}
+    if(y>GROUND)break;ctx.fillStyle=shot?.perfect?'rgba(255,190,40,'+(1-i*.023)+')':'rgba(110,45,15,'+(.75-i*.02)+')';ctx.beginPath();ctx.arc(x,y,2.3*big,0,7);
+    if(TOUCH){
+      ctx.globalAlpha=Math.max(.35,1-i*.02);ctx.fillStyle=shot?.perfect?'#ffc93c':'#fff1cf';
+      ctx.strokeStyle='#2b2021';ctx.lineWidth=1.6*big;ctx.stroke();
+    }
+    ctx.fill();ctx.globalAlpha=1}
 }
 function torch(x,y){const f=Math.sin(clock*17+x+y)*2;
   ctx.fillStyle='rgba(255,170,70,.16)';ctx.beginPath();ctx.arc(x,y-6,20,0,7);ctx.fill();
@@ -2476,8 +2499,10 @@ function horde(){
     ctx.globalAlpha=a;ctx.fillStyle='#2b2520';ctx.fillRect(x-1.5,y-7,3,7);ctx.beginPath();ctx.arc(x,y-8.5,1.7,0,7);ctx.fill();
     if(i%3===0){const f=.7+.3*Math.sin(clock*12+i);ctx.fillStyle='rgba(255,150,60,'+(.35*f)+')';ctx.beginPath();ctx.arc(x+2,y-12,5,0,7);ctx.fill();ctx.fillStyle='#ffb45a';ctx.beginPath();ctx.arc(x+2,y-12,1.6*f+.6,0,7);ctx.fill()}}
   ctx.globalAlpha=1}
+const phone=()=>TOUCH&&UIS>1.15;
+const hudScale=()=>phone()?Math.min(2.1,UIS*1.45):Math.min(1.9,UIS);
 function hud(){
-  const s=Math.min(1.9,UIS);ctx.save();ctx.translate(18,16);ctx.scale(s,s);
+  const s=hudScale();ctx.save();ctx.translate(18,16);ctx.scale(s,s);
   hpLag+=(S.hp-hpLag)*Math.min(1,.02+(hpLag<S.hp?1:0));const w=250,f=Math.max(0,S.hp/S.maxHp),fl=Math.max(0,Math.min(1,hpLag/S.maxHp));
   ctx.fillStyle='rgba(20,12,6,.65)';ctx.fillRect(-2,-2,w+4,13);ctx.fillStyle='#e8c9a0';ctx.fillRect(0,0,w*fl,9);
   const g=ctx.createLinearGradient(0,0,0,9);g.addColorStop(0,'#d9533b');g.addColorStop(1,'#8e2418');ctx.fillStyle=g;ctx.fillRect(0,0,w*f,9);
@@ -2621,7 +2646,7 @@ function bossBar(){
   ctx.save();ctx.textAlign='center';
   const scale=Math.min(1.5,UIS),w=440*scale;
   group.forEach((e,i)=>{
-    const y=16+i*67*scale,x=Math.max((W-w)/2,18+356*Math.min(1.9,UIS));
+    const y=16+i*67*scale,x=Math.max((W-w)/2,18+356*hudScale());
     const hint=e.kneel>0?'跪倒！瞄準頭部':e.commanding?'命中頭部，解除加速':e.k==='boss'?'射腿使牠跪倒':e.souls?(e.souls.length?'擊碎魂火 × '+e.souls.length:'護盾已破'):'射碎巨石，射腿使牠跪倒';
     const prefix=S.wave===NIGHTS?finalStage+' / 3　':'';
     ctx.fillStyle='rgba(40,25,20,.91)';ctx.strokeStyle='#d0a365';ctx.lineWidth=2;
@@ -2695,7 +2720,15 @@ function draw(){
   bossBar();
   if(!intro)hud();
   if(banner){ctx.globalAlpha=Math.min(1,banner.life);ctx.textAlign='center';txt(banner.t,W/2,200+DY*.6,60,'#f4ead2');ctx.globalAlpha=1}
-  if(!intro&&!inBreak&&S.wave===1&&S.kills===0&&!aim.on){ctx.textAlign='center';ctx.globalAlpha=.65+.3*Math.sin(clock*3);txt('按住瞄準，金光亮起時放開可強力貫穿',W/2,290+DY*.6,22,'#f4ead2');ctx.globalAlpha=1}
+  if(!intro&&!inBreak&&S.wave===1&&S.kills===0&&!aim.on){ctx.textAlign='center';ctx.globalAlpha=.65+.3*Math.sin(clock*3);
+    const drag=TOUCH&&dragAim;
+    txt(drag?'向右拖拉瞄準，金光亮起時放開':'按住瞄準，金光亮起時放開可強力貫穿',W/2,290+DY*.6,22,'#f4ead2');
+    if(drag){
+      const u=Math.min(1,clock%2.4/1.3),x=W/2-50,y=350+DY*.6,fx=x+130*u,fy=y+22*u;
+      ctx.globalAlpha=clock%2.4<1.9?.9:.3;drawDrag(x,y,fx,fy,u>.1);
+      ctx.fillStyle='#fff1cf';ctx.strokeStyle='#2b2021';ctx.lineWidth=3;ctx.beginPath();ctx.arc(fx,fy,15,0,7);ctx.fill();ctx.stroke();
+    }
+    ctx.globalAlpha=1}
 }
 
 // ---------- input ----------
@@ -2848,18 +2881,63 @@ function bowCharge(){
   return {pull:Math.min(1,1+late/draw),full:late>=0,perfect:late>=0&&late<perfectWindow()};
 }
 const power=()=>curW().xb?1:bowCharge().pull;
-function aimAngle(){const p=playerPos();let a=Math.atan2(aim.y-p.y,aim.x-p.x);if(Math.cos(a)>.2)a=Math.atan2(Math.sin(a),.2);return a}
+// Touch aims by dragging anywhere, so the finger never covers the target.
+// Pulling right works like a slingshot. Pushing left points straight at the target.
+let dragAim=true,buzzOn=true,lastBuzz=0,lastAim=Math.PI*.96;
+const DRAG_DEAD=14;
+function buzz(ms){
+  const t=performance.now();
+  if(!TOUCH||!buzzOn||!navigator.vibrate||t-lastBuzz<90)return;
+  lastBuzz=t;navigator.vibrate(ms);
+}
+function forward(a){return Math.cos(a)>.2?Math.atan2(Math.sin(a),.2):a}
+function aimAngle(){
+  if(aim.drag)return aim.drag.angle;
+  const p=playerPos();return forward(Math.atan2(aim.y-p.y,aim.x-p.x));
+}
+function dragMove(ev){
+  const d=aim.drag,dx=ev.clientX-d.x,dy=ev.clientY-d.y,far=Math.hypot(dx,dy);
+  d.armed=far>=DRAG_DEAD;
+  if(!d.armed)return;
+  // The first clear movement picks the style. It stays fixed for this shot.
+  d.sign??=dx<-Math.abs(dy)*.35?1:-1;
+  let a=Math.atan2(dy*d.sign,dx*d.sign);
+  // Shots only travel left, so a drag past vertical stops at the steepest shot.
+  if(Math.cos(a)>-.12)a=Math.atan2(Math.sin(a)<0?-1:1,-.12);
+  d.angle=a;
+  const t=performance.now();d.trail.push([t,a]);
+  while(d.trail.length>2&&t-d.trail[1][0]>60)d.trail.shift();
+}
+// A lifting fingertip rolls slightly. Ignore that last twitch, keep deliberate swings.
+function settleDrag(d){
+  const old=d.trail[0];
+  if(old&&performance.now()-d.trail.at(-1)[0]<60&&Math.abs(old[1]-d.angle)<.05)d.angle=old[1];
+  lastAim=d.angle;
+}
 function evPos(ev){
   const r=cv.getBoundingClientRect(),v=fieldView();
   return {x:v.x+(ev.clientX-r.left)/r.width*W/v.z,y:v.y+(ev.clientY-r.top)/r.height*H/v.z};
 }
-cv.addEventListener('pointerdown',ev=>{if(over||intro||inBreak||paused)return;const w=evPos(ev);aim.x=w.x;aim.y=w.y;aim.on=true;aim.t0=performance.now();aim.chimed=false;try{cv.setPointerCapture(ev.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',ev=>{const w=evPos(ev);aim.x=w.x;aim.y=w.y});
+cv.addEventListener('pointerdown',ev=>{
+  if(over||intro||inBreak||paused||aim.on)return;
+  const w=evPos(ev);
+  Object.assign(aim,{x:w.x,y:w.y,on:true,t0:performance.now(),chimed:false,id:ev.pointerId,
+    drag:dragAim&&ev.pointerType==='touch'?{x:ev.clientX,y:ev.clientY,wx:w.x,wy:w.y,angle:lastAim,armed:false,trail:[]}:null});
+  try{cv.setPointerCapture(ev.pointerId)}catch(_){}
+});
+cv.addEventListener('pointermove',ev=>{
+  if(aim.on&&ev.pointerId!==aim.id)return;
+  const w=evPos(ev);aim.x=w.x;aim.y=w.y;
+  if(aim.on&&aim.drag)dragMove(ev);
+});
+cv.addEventListener('contextmenu',ev=>ev.preventDefault());
 function shotDamage(level=S.dmgLvl){
   return baseArrowDamage()*(1+.05*(S.mythic||0))*curW().dmg*(1+.1*HS('dmg')+.05*HS('base'))*(S.relic==='bow'?1.2:1)*(1+.15*CU('iron'))*(1+.15*level)*(1+.35*PK('heavy'))*(hasSup('forge')?1.1:1);
 }
 const skillDelay=(k,l)=>SK[k].cd(l)*(PK('focus')?.75:1)*(1-.15*CU('haste'));
-function release(){if(!aim.on)return;aim.on=false;if(over||paused||playerCd>0)return;
+function release(){if(!aim.on)return;aim.on=false;
+  if(aim.drag){if(!aim.drag.armed)return;settleDrag(aim.drag)}
+  if(over||paused||playerCd>0)return;
   const shot=curW().xb?null:bowCharge();
   const o=PA?PA.grip:playerPos(),sp=heroShotV(shot),a=aimAngle(),r=skReady(),B=r.includes('blast'),P=r.includes('pierce'),Mu=r.includes('multi');pAng=a;
   const n=volleySize(Mu,shot?.perfect),dmg=shotDamage()*(P?1.3+.1*S.sk.pierce:1),kind=B?'blast':P?'pierce':'normal';
@@ -2891,7 +2969,8 @@ function release(){if(!aim.on)return;aim.on=false;if(over||paused||playerCd>0)re
   if(activePath('chain')&&S.shots%4===0)rainVolley();
   for(const k of r)skCd[k]=skillDelay(k,S.sk[k]);
   playerCd=(curW().cd||.32)*(1-.3*PK('quick'))*(1-.04*HS('draw'))*(chainT>0?.3:1)*hasteFactor();reloadTime=playerCd;combatSound(curW().xb?'crossbow':'bow','p',.52+.48*loosePower)}
-cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>{aim.on=false});
+cv.addEventListener('pointerup',ev=>{if(ev.pointerId===aim.id)release()});
+cv.addEventListener('pointercancel',ev=>{if(ev.pointerId===aim.id)aim.on=false});
 function setMenu(open){if(!open)setTimeout(saveGame,50);if((over||intro||cardOpen)&&open)return;paused=open;aim.on=false;$('menu').hidden=!open;$('menuBtn').hidden=open;if(open)shown.crew=shown.sk=shown.hero=shown.wep=null}
 addEventListener('keydown',ev=>{if(/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName))return;
   if(ev.key==='Escape'||ev.key==='m'||ev.key==='M'){setMenu($('menu').hidden);ev.preventDefault();return}
@@ -3503,6 +3582,7 @@ const SAVE_K='shoucheng_save_v1',META_K='shoucheng_meta_v1',TIP_K='shoucheng_tip
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 let ink=lsGet('shoucheng_art','ink')!=='classic';
+dragAim=lsGet('shoucheng_drag',true);buzzOn=lsGet('shoucheng_buzz',true);
 $('artStyle').value=ink?'ink':'classic';
 $('artStyle').onchange=()=>{
   ink=$('artStyle').value==='ink';lsSet('shoucheng_art',$('artStyle').value);
@@ -3642,11 +3722,15 @@ function showLine(){$('ilines').innerHTML=STORY[introI][0].startsWith('<')?STORY
 function showIntro(){intro=true;introI=0;introZ=1;setMenu(false);$('menuBtn').hidden=true;$('intro').hidden=false;$('over').classList.remove('on');showLine();titleUi();$('startBtn').hidden=true;$('itap').hidden=true}
 function endIntro(){if(!intro)return;intro=false;$('intro').hidden=true;$('menuBtn').hidden=false;try{localStorage.setItem('shoucheng_intro','1')}catch(_){}}
 function nextLine(){if(introI<STORY.length-1){introI++;showLine()}}
-$('newBtn').addEventListener('click',()=>{initAudio();const go=()=>{endIntro();newRun()};if(!lsGet('shoucheng_story',0))playStory(go);else go()});
+function phoneFullscreen(){
+  const open=document.fullscreenElement||document.webkitFullscreenElement;
+  if(TOUCH&&!open&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))$('fs').click();
+}
+$('newBtn').addEventListener('click',()=>{initAudio();phoneFullscreen();const go=()=>{endIntro();newRun()};if(!lsGet('shoucheng_story',0))playStory(go);else go()});
 $('storyBtn').addEventListener('click',()=>{initAudio();playStory(null)});
 $('story').addEventListener('click',ev=>{if(ev.target.id==='skipStory')return;storyI++;showStory()});
 $('skipStory').addEventListener('click',endStory);
-$('contBtn').addEventListener('click',()=>{initAudio();endIntro();continueRun()});
+$('contBtn').addEventListener('click',()=>{initAudio();phoneFullscreen();endIntro();continueRun()});
 $('legBtn').addEventListener('click',()=>{initAudio();legUi();$('leg').hidden=false});
 $('legClose').addEventListener('click',()=>{$('leg').hidden=true;titleUi()});
 $('legList').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
@@ -3680,6 +3764,11 @@ $('crew').addEventListener('click',ev=>{
 const shown={};
 let expertMode=lsGet('shoucheng_expert',false);
 $('expert').checked=expertMode;
+$('touchOpts').hidden=!matchMedia('(any-pointer:coarse)').matches;
+$('buzzOpt').hidden=!navigator.vibrate;$('buzz').checked=buzzOn;
+$('aimStyle').value=dragAim?'drag':'point';
+$('aimStyle').onchange=()=>{dragAim=$('aimStyle').value==='drag';lsSet('shoucheng_drag',dragAim)};
+$('buzz').onchange=()=>{buzzOn=$('buzz').checked;lsSet('shoucheng_buzz',buzzOn);if(buzzOn)buzz(30)};
 $('expert').onchange=()=>{
   expertMode=$('expert').checked;
   lsSet('shoucheng_expert',expertMode);
