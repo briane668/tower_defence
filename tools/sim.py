@@ -246,27 +246,24 @@ window.simReactions=()=>{
   }
   // Warg reactions: lodged shaft, slowdown, roll, thrown rider, sliding death.
   const wolf=()=>{wargs=[];enemies=[];spawnWarg();const g=wargs[0];g.x=600;g.hp=g.max=9999;return g};
-  // The stylized mode must not sample the painted atlas for a warg or its rider.
-  for(const mode of [true,false]){
-    wolf();const real=ctx.drawImage;let painted=0;ink=mode;
-    ctx.drawImage=function(im,...args){if(im===SPR||Object.values(FC).includes(im))painted++;return real.call(this,im,...args)};
-    drawWargs();delete ctx.drawImage;
-    check(mode?!painted:painted>10,'warg art '+(mode?'ink':'classic'));
-  }
-  // Held weapons and round shields follow the art mode, and stay hittable at both ends.
+  // Nothing drawn for these enemies may sample the retired painted art.
+  const noPaint=(label,fn)=>{
+    const real=ctx.drawImage;let painted=0,drawn=0;
+    ctx.drawImage=function(im,...args){drawn++;if(im===SPR||im===roundShield||Object.values(FC).includes(im))painted++;return real.call(this,im,...args)};
+    fn();delete ctx.drawImage;check(drawn>5&&!painted,label+' art');
+  };
+  check(!$('artStyle')&&!roundShield.src&&!rangerSheet.src&&!rangerHead.src,'painted mode retired');
+  wolf();noPaint('warg',drawWargs);
+  // Held weapons stay hittable from grip to tip.
   wargs=[];
-  for(const kind of ['ogre','ogreking','skel','skshield','necro','lich'])for(const mode of [true,false]){
-    enemies=[];ink=mode;spawn(kind);const e=enemies[0];e.x=600;e.R=rig(e.keys,e.x,GROUND,enemyPose(e),e.T.k,1,e.miss);if(e.shield)e.sh=shieldGeo(e);
+  for(const kind of ['ogre','ogreking','skel','skshield','necro','lich']){
+    enemies=[];spawn(kind);const e=enemies[0];e.x=600;e.R=rig(e.keys,e.x,GROUND,enemyPose(e),e.T.k,1,e.miss);if(e.shield)e.sh=shieldGeo(e);
     check(e.R.i.club,kind+' weapon');
-    const real=ctx.drawImage;let painted=0;
-    ctx.drawImage=function(im,...args){if(im===SPR||im===roundShield||Object.values(FC).includes(im))painted++;return real.call(this,im,...args)};
-    drawEnemy(e);if(e.shield)drawDebris({b:{position:{x:600,y:500},angle:0},round:true,w:36,h:37,wear:0,stuck:[],age:0});
-    delete ctx.drawImage;
-    check(mode?!painted:painted>5,kind+' art '+(mode?'ink':'classic'));
+    noPaint(kind,()=>{drawEnemy(e);if(e.shield)drawDebris({b:{position:{x:600,y:500},angle:0},round:true,w:36,h:37,wear:0,stuck:[],age:0})});
     const p=SJ[e.keys.club];
-    for(const t of [.15,.5,.85])check(solid(e.keys.club,p.pv[0]+(p.end[0]-p.pv[0])*t,p.pv[1]+(p.end[1]-p.pv[1])*t),kind+' weapon mask '+t+mode);
+    for(const t of [.15,.5,.85])check(solid(e.keys.club,p.pv[0]+(p.end[0]-p.pv[0])*t,p.pv[1]+(p.end[1]-p.pv[1])*t),kind+' weapon mask '+t);
   }
-  enemies=[];ink=true;
+  enemies=[];
   let g=wolf();
   hitWargs({...arrow,x:g.x,y:GROUND-55});
   check(g.stuck.length===1&&g.slowT>0&&g.st==='run'&&g.rider,'light warg hit');

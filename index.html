@@ -227,7 +227,7 @@ button{touch-action:manipulation}
         <section data-p="crew" hidden><p class="sub">夥伴擊殺敵人就能升級。選擇裝備來強化他們。</p><div id="crew"></div></section>
         <section data-p="opt" hidden>
           <h2 class="ttl">設定</h2>
-          <label>戰場美術 <select id="artStyle" class="btn"><option value="ink">風格化 · 立體城堡</option><option value="classic">經典 AI 美術</option></select></label><br><label><input type="checkbox" id="expert"> 跳過新手引導，顯示全部管理項目</label><p class="sub">記住此偏好。下次新局可直接選遺物。</p>
+          <label><input type="checkbox" id="expert"> 跳過新手引導，顯示全部管理項目</label><p class="sub">記住此偏好。下次新局可直接選遺物。</p>
           <div id="touchOpts"><label>觸控瞄準 <select id="aimStyle" class="btn"><option value="point">指哪打哪</option><option value="drag">拉弓瞄準</option></select></label> <label id="buzzOpt"><input type="checkbox" id="buzz"> 命中震動</label><p class="sub">指哪打哪：按住目標，放開射箭。拉弓瞄準：在畫面任意處向右拖，準星會吸附並標出頭、身或腿。拖回起點再放開就取消。</p></div>
           <div class="opts"><button id="snd" class="btn">聲音：開</button><button id="mus" class="btn">音樂：開</button><button id="fs" class="btn">全螢幕</button></div>
           <p class="sub">按住畫面瞄準，放開射箭，按越久飛越遠。城牆就是你的血量，倒了就輸。射中頭部傷害加倍，射中手腳有機會打斷。怪物死掉會掉金幣，自動飛進左上角的金庫。休息時夥伴會回壁爐邊烤火。</p>
@@ -318,6 +318,8 @@ let dropT=-1,dropF=0,dropDust=false,towerBack=null,towerFront=null;
 // seeded random so textures stay the same between rebuilds
 let seed=7;
 function rnd(){seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+// The painted art mode is retired. Its files and !ink branches stay for later, unused.
+const ink=true;
 function layer(w,h,f,res=RES){const c=document.createElement('canvas');c.width=w*res;c.height=h*res;const x=c.getContext('2d');x.scale(res,res);f(x);return c}
 
 // ---------- static background ----------
@@ -444,7 +446,8 @@ function room(c,i){
   stone(c,x2,in0,24,yb-in0,12);
   plank(c,TX-8,top,TW+16,9);c.fillStyle='#1a0f08';c.fillRect(TX+106,top+1.5,22,6);c.strokeStyle=OL;c.lineWidth=1;c.strokeRect(TX+106,top+1.5,22,6);
 }
-const CI={},CIK=['p_shield','p_flower','p_ivy','p_lantern','p_gargoyle','p_pot','ground','floor','roof','wall1','wall2','wall3','wall4','turret1','turret2','turret3','room_forge','room_infirm','room_chapel','room_watch','room_vault'];let CIn=0;const CIok=()=>CIn===CIK.length;
+const CI={};let CIK=['p_shield','p_flower','p_ivy','p_lantern','p_gargoyle','p_pot','ground','floor','roof','wall1','wall2','wall3','wall4','turret1','turret2','turret3','room_forge','room_infirm','room_chapel','room_watch','room_vault'];let CIn=0;const CIok=()=>CIn===CIK.length;
+if(ink)CIK=CIK.filter(k=>!/^wall/.test(k));
 for(const k of CIK){const im=new Image();im.onload=()=>{CI[k]=im;if(++CIn===CIK.length&&typeof S!=='undefined'){try{buildTower();buildWall();buildSupport()}catch(_){}}};im.src='castle/'+k+'.png'}
 function buildTower(){
   const n=S.floors,roof=GROUND-BASE-n*FH,LW=TW+60,by=GROUND-BASE;
@@ -1371,7 +1374,7 @@ const siegeArt=new Image(),roundShield=new Image();
 let gearSheet=null;
 siegeArt.onload=()=>{gearSheet=layer(960,720,c=>c.drawImage(siegeArt,0,0),1)};
 siegeArt.src='castle/siege.svg';
-roundShield.src='castle/roundshield.png';
+if(!ink)roundShield.src='castle/roundshield.png';
 function gear(sx,sy,w,h,x,y,dw,dh){
   ctx.drawImage(gearSheet,sx*3,sy*3,w*3,h*3,x,y,dw,dh);
 }
@@ -2184,8 +2187,8 @@ rangerSheet.onload=rangerHead.onload=()=>{
   if(!rangerSheet.naturalWidth||!rangerHead.naturalWidth)return;
   rangerReady=true;
 };
-rangerSheet.src='castle/ranger-parts.png';
-rangerHead.src='castle/ranger-head.png';
+if(!ink)rangerSheet.src='castle/ranger-parts.png';
+if(!ink)rangerHead.src='castle/ranger-head.png';
 
 // A hinged cloth train. Each joint trails its neighbour, with damped wind and recoil.
 const cloakJoints=Array.from({length:12},()=>({angle:0,speed:0}));
@@ -3781,13 +3784,7 @@ function drawWargs(){for(const g of wargs){const k=WK,B=SJ.warg_body,run=g.st===
 const SAVE_K='shoucheng_save_v1',META_K='shoucheng_meta_v1',TIP_K='shoucheng_tips_v1';
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
-let ink=lsGet('shoucheng_art','ink')!=='classic';
 dragAim=lsGet('shoucheng_drag',false);buzzOn=lsGet('shoucheng_buzz',true);
-$('artStyle').value=ink?'ink':'classic';
-$('artStyle').onchange=()=>{
-  ink=$('artStyle').value==='ink';lsSet('shoucheng_art',$('artStyle').value);
-  buildWall();
-};
 let META=lsGet(META_K,{glory:0,total:0,lv:{},unl:[],best:0,runs:0,wins:0});
 const ML=k=>(META.lv&&META.lv[k])||0;
 const LEG={
