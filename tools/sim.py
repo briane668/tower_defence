@@ -70,6 +70,32 @@ window.simProgress=()=>{
   const hp=wallMax(2);
   check($('clNext').textContent.includes('→ '+hp),'castle preview');
   $('bCastle').click();ui();check(S.cLv===2&&S.maxHp===hp,'castle purchase');
+  // One base, fixed height: growing it opens slots and never moves the hero.
+  expertMode=true;S=fresh();S.gold=1e6;inBreak=true;rebuildAll();setMenu(true);ui();draw();
+  const top=roofY(),heroY=playerPos().y,count=(id,kind)=>$(id).querySelectorAll(kind).length;
+  const caps=[],zoom=fieldView().z;S.wave=14;check(fieldView().z===zoom,'camera stays put');S.wave=0;
+  for(let level=1;level<=5;level++){
+    if(level>1)$('bCastle').click();
+    ui();draw();
+    check(S.cLv===level&&roofY()===top&&Math.abs(playerPos().y-heroY)<1,'hero height at base '+level);
+    check(count('roomSlots','.lock')===5-lim('floors')&&count('supSlots','.lock')===4-lim('sup'),'locked slots at base '+level);
+    check($('bBal').disabled===(level<2)&&$('bCat').disabled===(level<3),'weapon mounts at base '+level);
+    while($('roomSlots').querySelector('.add')){$('roomSlots').querySelector('.add').click();ui();draw()}
+    while($('supSlots').querySelector('.add')){$('supSlots').querySelector('.add').click();ui();$('supList').querySelector('button').click();ui();draw()}
+    check(S.floors===lim('floors')&&S.crew.length===S.floors&&Math.abs(playerPos().y-heroY)<1,'recruits fill rooms at base '+level);
+    caps.push(S.floors+'/'+S.sup.length+'/'+S.maxHp);
+  }
+  check(caps.join(' ')==='2/0/100 3/1/207 4/2/364 5/3/580 5/4/640','slots per base '+caps);
+  const spent=S.gold,first=S.sup[0];
+  $('supSlots').querySelector('[data-raze="0"]').click();ui();check(S.sup.length===4,'first tap only asks');
+  $('supSlots').querySelector('[data-raze="0"]').click();ui();
+  check(S.sup.length===3&&!S.sup.includes(first)&&S.gold===spent+250,'facility refund');
+  // The 20-level castle converts without losing anything built.
+  for(const [old,level] of [[{cLv:1},1],[{cLv:7,wallLv:2,floors:3},2],[{cLv:4,wallLv:1,floors:2},1],[{cLv:12,wallLv:3,floors:4,sup:['forge','vault'],cat:1},3],[{cLv:20,wallLv:4,floors:5,sup:['forge','vault','watch','infirm']},5]]){
+    S=Object.assign(fresh(),{v:undefined},old);rebuildAll();
+    check(S.cLv===level&&S.floors<=lim('floors')&&S.sup.length<=lim('sup')&&S.wallLv>=(old.wallLv||1),'old castle '+old.cLv+' → '+S.cLv);
+    const again=S.cLv;rebuildAll();check(S.cLv===again,'converts once');
+  }
   setMenu(false);expertMode=true;S=fresh();S.gold=1000;ui();
   check($('dmgHint').textContent.includes('36 → 41'),'short bow preview');
   $('bDmg').click();ui();
@@ -379,17 +405,17 @@ window.simTouch=()=>{
   }
   // The held mark must be the part that is really struck, on moving targets too.
   dragAim=true;S.wave=12;const random=Math.random;let hits=0,total=0;const missed=[];
-  // Edge grazes vary by a shot or two per 75 with the seed, so sample front, middle and back lanes.
-  for(const lane of [0,-10,-20])for(const kind of ['zombie','grunt','skel','brute','ogre'])for(const part of ['head','torso','leg'])for(const x of [420,560,700,840,980]){
+  // Front, middle and back lanes, each at a different frame rate.
+  for(const [lane,fps] of [[0,60],[-10,30],[-20,120]])for(const kind of ['zombie','grunt','skel','brute','ogre'])for(const part of ['head','torso','leg'])for(const x of [420,560,700,840,980]){
     enemies=[];arrows=[];rags=[];playerCd=0;Math.random=()=>.6;
-    spawn(kind);const e=enemies[0];Object.assign(e,{x,hp:9999,max:9999,sidearm:null,gear:null,lane});update(1/60);draw();
+    spawn(kind);const e=enemies[0];Object.assign(e,{x,hp:9999,max:9999,sidearm:null,gear:null,lane});frameDt=1/fps;update(1/fps);draw();
     const want=leadMark(aimMarks().find(m=>m.part===part)).angle;
     send('pointerdown',300,200);send('pointermove',300-150*Math.cos(want+.003),200-150*Math.sin(want+.003));draw();
     check(aim.drag.mark?.e===e,'mark holds '+kind);
     const real=foresee(aim.drag.mark),claim=real?partName(real):'none';aim.t0=performance.now()-heroDraw()-40;
     window.struck=null;aim.drag.trail=[];aim.drag.trail.push([0,aim.drag.raw]);
     send('pointerup',0,0);
-    for(let i=0;i<150&&!struck&&arrows.length;i++)update(1/60);
+    for(let i=0;i<fps*3&&!struck&&arrows.length;i++)update(1/fps);
     total++;const got=struck?partName(struck):enemies[0].disarmed||enemies[0].miss.has('club')?'武器':'none';
     if(got===claim)hits++;else missed.push([kind,x,claim,struck].join(' '));
   }
@@ -398,7 +424,7 @@ window.simTouch=()=>{
   enemies=[];spawn('zombie');enemies[0].x=700;update(1/60);draw();
   send('pointerdown',300,200);send('pointermove',400,240);draw();
   check(!aim.drag.mark&&near(aim.drag.angle,aim.drag.raw),'no snap from afar');send('pointercancel',0,0);
-  check(hits/total>=.88,'reticle accuracy '+hits+'/'+total+' '+missed);
+  check(hits/total>=.97,'reticle accuracy '+hits+'/'+total+' '+missed);
   return 'Touch checks passed, reticle '+hits+'/'+total+(missed.length?' ('+missed+')':'');
 };
 window.simFlow=()=>{
