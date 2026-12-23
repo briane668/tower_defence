@@ -993,7 +993,7 @@ function inkPart(key,face='',variant=''){
   const p=SJ[key],w=Math.round(p.w*.28),h=Math.round(p.h*.28);
   const [race,part,slot]=key.split('_'),friend=race==='archer',main=slot==='p'||variant==='hero';
   const bone=race==='skel'||race==='necro',orc=race.startsWith('orc'),big=race==='ogre';
-  const skin=friend?'#efb574':bone?'#eee0be':orc?({ash:'#8c9c88',rust:'#ae764d'}[variant]||'#91a253'):big?'#cb8453':'#acbb80';
+  const skin=friend?'#efb574':bone?'#eee0be':orc?({ash:'#74807a',rust:'#8c6549'}[variant]||'#73824a'):big?'#9a7a63':'#a9ad86';
   const coat=friend?(main?'#436380':['#53816d','#b45637','#657896','#915376','#977341'][+slot?.slice(1)]||'#506982'):
     variant==='boss'?'#a73c2a':race==='necro'?'#67487b':orc?({ash:'#35445b',moss:'#773633',rust:'#4f392e'}[variant]||'#803d29'):big?'#995331':'#86604b';
   const dark='#2b2021',leather='#533b32',brass='#edb45e',steel='#91a0ae';
@@ -1009,33 +1009,62 @@ function inkPart(key,face='',variant=''){
     }
     if(part==='head'){
       if(friend){c.translate(100,0);c.scale(-1,1)}
-      const hurt=face==='ouch'||face==='red',dead=face==='dead',rage=face==='rage';
-      const color=face==='red'?'#ff4931':hurt?'#ff6243':rage?'#d59568':skin;
-      path('M19 73 Q4 48 18 25 Q30 5 64 12 Q91 15 89 52 L97 62 88 65 86 84 Q72 97 46 92 L29 86Z',color);
-      path('M18 40Q39 81 84 80L79 88Q35 99 18 73Z','#60251b42',null);
-      if(friend||race==='necro'){
-        path('M5 86 Q8 3 43 4 Q76 1 96 32 L60 31 41 70 47 89 18 98Z',main?'#273853':friend?steel:coat);
-        path('M13 64Q20 5 65 13L42 23Z','#ffffff47',null);
-        path('M45 73L60 31 94 32',null,main?brass:'#f6e3b0',5);
-        if(main)path('M49 73L65 82 84 76 80 91 58 94Z',leather,null);
-      }else if(!bone){
-        path('M15 58L4 29 21 33 12 11 37 17 43 4 62 14 84 9 88 25 51 24 38 39 31 57Z',orc?'#39292c':'#58402e');
-        if(variant==='ash')path('M11 39Q2 7 40 8L52 31Z','#657067');
-        if(variant==='rust')path('M20 58L7 50 18 79 44 94 68 92 46 79Z','#512f28');
-        if(orc||big)path('M38 51L4 42 31 68',color);
-        if(variant==='boss')path('M15 36L73 25 91 29 87 39 18 46Z','#c7422d');
+      const open=face==='ouch'||face==='dead',dead=face==='dead',pit='#17100f';
+      // Monsters have a sunken pit and a spark, never whites, pupils or brows.
+      function eye(x,y,glow){
+        path('M'+(x-14)+' '+(y-9)+'L'+(x+13)+' '+(y-3)+' '+(x+7)+' '+(y+9)+' '+(x-10)+' '+(y+7)+'Z',pit,null);
+        if(!dead)oval(x+3,y+1,5,3.4,glow);
       }
-      if(bone)oval(67,52,16,17,dark);
-      if(dead)path('M54 41L76 59M55 60L76 41',null,dark,7);
-      else if(hurt)path('M51 44L74 54 52 60',null,dark,8);
-      else{
-        oval(69,50,12,11,bone?'#f59647':'#fff6db');oval(74,51,5,8,dark);
-        path(rage?'M48 30L83 46':'M55 37L82 41',null,dark,6);
+      if(friend){
+        // The hood keeps the face in shadow. Only the jaw catches a little light.
+        path('M24 84L30 30 84 28 91 56 80 88 54 96Z','#241c22');
+        path('M66 74L88 64 80 88 57 94Z',main?'#8d6547':'#94694a',null);
+        path('M5 86Q8 3 43 4Q80 1 98 36L74 37 57 68 58 90 18 98Z',main?'#273853':steel);
+        path('M13 64Q20 5 65 13L42 23Z','#ffffff38',null);
+        path('M57 74L74 38 96 37',null,main?brass:'#d9caa0',5);
+      }else if(race==='necro'){
+        path('M4 92Q2 20 38 4Q78 -1 97 40L88 76 66 95 34 98Z',coat);
+        path('M50 86Q38 44 62 27L92 40 84 74 66 90Z',pit,null);
+        path('M60 78L82 68 77 84 66 89Z',skin,null);
+        path('M66 74V84M73 71V82',null,pit,3);
+        if(!dead){oval(66,49,5,4,'#f59647');oval(81,51,4,3.5,'#f59647')}
+        path('M13 62Q18 14 56 12L36 26Z','#ffffff26',null);
+      }else if(bone){
+        path('M17 66Q4 34 24 16Q48 0 76 15Q92 27 90 54L80 66 34 78Z',skin);
+        path('M42 70L84 64 '+(open?'82 94 52 98':'86 82 54 90')+'Z',skin);
+        path('M50 '+(open?80:76)+'L85 '+(open?74:70),null,pit,open?9:5);
+        for(const x of [58,67,76])path('M'+x+' 68V'+(open?88:82),null,pit,3);
+        eye(66,43,'#e07b35');path('M84 53L89 61 81 60Z',pit,null);
+        path('M34 12L42 27 36 37',null,'#8f8061',3);
+      }else if(orc||big){
+        // Low skull, heavy muzzle, underbite and swept horns.
+        const horn=big?'#d9c69a':'#cdbd93',drop=open?7:0;
+        path('M36 26L'+(big?'20 3 6 1 14 24':'14 8 0 11 14 27')+' 28 42Z',horn);
+        path('M14 74Q4 40 28 22Q52 8 74 24L84 40 98 50 97 64 80 70 66 92 30 93Z',skin);
+        path('M14 70Q28 88 62 84L66 92 30 93Z','#1b120f55',null);
+        path('M44 '+(74+drop)+'L96 '+(64+drop)+' 93 '+(80+drop)+' 74 '+Math.min(97,92+drop)+' 46 '+Math.min(98,93+drop)+'Z',skin);
+        path('M48 73L97 63 95 '+(68+drop)+' 50 '+(77+drop)+'Z',pit,null);
+        path('M62 '+(80+drop)+'L60 '+(big?50:56)+' 73 '+(77+drop)+'Z',horn,dark,3);
+        path('M84 '+(75+drop)+'L87 '+(big?48:54)+' 93 '+(72+drop)+'Z',horn,dark,3);
+        path('M56 41L84 43 80 53 66 55Z',pit,null);
+        if(!dead)oval(73,48,5,3.6,variant==='boss'?'#ff5a2a':'#e8a52e');
+        path('M50 36L70 37 88 43',null,dark,5);
+        path('M92 54L96 58',null,dark,4);
+        path('M26 30L16 40 25 44 14 56 24 60',null,dark,4);
+        if(variant==='boss')path('M40 20L38 2 50 14 60 0 65 15 80 9 79 28 58 21Z','#8b3325');
+      }else{
+        // Rotting skull: torn scalp, no lips, hanging jaw.
+        const drop=open?5:0;
+        path('M17 60Q6 28 32 13Q58 2 80 20L88 44 84 60 60 68 30 74Z',skin);
+        path('M30 14L20 1 40 9 45 1 54 9Q38 20 20 40L12 32Z','#3a3027',dark,4);
+        path('M34 66L58 64 85 60 '+(84+drop/2)+' '+(84+drop)+' 62 '+(92+drop)+' 40 88Z',skin);
+        path('M50 65L88 57 85 '+(75+drop)+' 58 '+(82+drop)+'Z',pit,null);
+        for(const x of [59,68,77])path('M'+x+' '+(65-(x-59)*.2)+'l3 8 3-9Z','#cfc39a',null);
+        path('M63 '+(82+drop)+'l3-8 4 7Z','#cfc39a',null);
+        eye(66,40,'#c9d68a');path('M85 48L89 55 81 54Z',pit,null);
+        path('M34 48Q42 62 36 76M44 54L48 70',null,'#4c4a35',4);
+        path('M40 18L54 24 48 34Z','#7d3b32',null);
       }
-      if(hurt||rage){oval(75,76,13,11,dark);oval(74,81,8,4,'#fa9871')}
-      else path('M64 73L86 71',null,dark,5);
-      if(orc||big)path('M56 78L51 60 67 75Z','#fff2c6',dark,3);
-      if(bone&&!hurt)path('M68 68V78M78 67V77',null,dark,3);
     }else if(part==='torso'){
       path('M11 15L40 5H65L90 16 78 62 93 89 67 85 50 97 38 87 8 92 22 60Z',bone&&race!=='necro'?dark:coat);
       if(bone&&race!=='necro'){
@@ -1046,8 +1075,10 @@ function inkPart(key,face='',variant=''){
         path('M22 20L58 23 32 37Z','#ffffff70',null);
         path('M19 9L76 64',null,leather,11);
         path('M12 63L82 60 85 70 12 73Z',leather);
-        path('M42 61H59V72H42Z',brass,dark,3);
+        if(friend)path('M42 61H59V72H42Z',brass,dark,3);
         if(friend)path('M15 7L82 5 72 21 29 26Z',main?'#c23c2c':coat);
+        else if(orc||big)path('M24 9L4 3 14 20 0 24 13 36 2 43 20 52Z',skin);
+        else if(race==='zombie'||race==='zombieo')for(const y of [23,32,41])path('M36 '+y+'Q54 '+(y+7)+' 68 '+(y-2),null,'#4b3a30',4);
       }
     }else{
       const X=x=>100*x/p.w,Y=y=>100*y/p.h;
@@ -1058,7 +1089,10 @@ function inkPart(key,face='',variant=''){
       path(line,null,bone?skin:part==='farm'?skin:part==='shin'?leather:coat,thick);
       if(!bone)path(line,null,'#fff6cb39',thick*.28);
       if(part==='shin')path('M'+u+' '+(v-3)+'L'+(friend?14:86)+' 90',null,dark,20);
-      if(part==='farm')oval(u,v,20,10,friend?leather:skin);
+      if(part==='farm'){
+        oval(u,v,20,10,friend?leather:skin);
+        if(!friend)for(const t of [-17,-3,11])path('M'+(u+t)+' '+(v-1)+'l5 '+Math.min(11,99-v)+' 7-10Z',bone?'#cfc19a':'#2f2622',dark,2);
+      }
       if(part==='uarm'&&(friend||orc))path('M15 31Q12 0 52 3Q92 4 89 31L52 40Z',steel);
     }
   },1);
@@ -1072,9 +1106,8 @@ function hurtFace(e,seconds){
   e.pain=feelsPain(e.T)?seconds:0;
 }
 function inkFace(e){
-  if(e.pain>.25)return e.headHit?'red':'ouch';
-  if(e.pain>0||e.st==='atk')return 'rage';
-  return '';
+  // A hit only drops the jaw. Pain otherwise reads from the body.
+  return e.pain>0?'ouch':'';
 }
 function inkCloak(A){
   const n=A.R.j.neck,t=clock*4,w=(inBreak?14:36)+A.pull*7+(theme==='rain'?8:0),y=(inBreak?25:9)+Math.sin(t)*3;
@@ -1185,7 +1218,7 @@ function makeRag(e,insts,v,hit){
 function ragPt(p,k,lx,ly){const b=p.b,c=Math.cos(b.angle),s=Math.sin(b.angle),dx=(lx-p.w/2)*k,dy=(ly-p.h/2)*k;return {x:b.position.x+dx*c-dy*s,y:b.position.y+dx*s+dy*c}}
 function drawRag(r){
   ctx.globalAlpha=Math.max(0,Math.min(1,18-r.age));
-  for(const n of ORDER){const p=r.parts[n];if(!p)continue;drawSpr(p.key,p.b.position.x,p.b.position.y,p.b.angle,r.k,p.w/2,p.h/2,BACK.has(n)?'brightness(.7)':null,n==='head'?(r.age<.32&&r.pain?(r.headHit?'red':'ouch') :'dead'):'',r.look||'')}
+  for(const n of ORDER){const p=r.parts[n];if(!p)continue;drawSpr(p.key,p.b.position.x,p.b.position.y,p.b.angle,r.k,p.w/2,p.h/2,BACK.has(n)?'brightness(.7)':null,n==='head'?(r.age<.32&&r.pain?'ouch' :'dead'):'',r.look||'')}
   for(const s of r.stuck){const p=r.parts[s.inst];if(!p)continue;const w=ragPt(p,r.k,s.lx,s.ly);ctx.save();ctx.translate(w.x,w.y);lodged(s,p.b.angle+s.ang);ctx.restore()}
   ctx.globalAlpha=1;
 }
