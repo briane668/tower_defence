@@ -301,6 +301,23 @@ window.simReactions=()=>{
   check(g.st==='tumble','blast trips warg');
   g=wolf();g.x=WX-80;hitWargs({...arrow,x:g.x,y:GROUND-20,full:true});run(1.5);
   check(g.x<=WX-68&&g.st!=='tumble','stops at wall');
+  // Every ground attacker crosses the bridge, reaches the gate and hurts it.
+  const oldHp=S.hp,oldMax=S.maxHp,oldSpikes=S.spikeLv,oldCat=S.cat,oldCrew=comps.map(c=>c.hurt);
+  S.spikeLv=0;S.maxHp=1e6;toSpawn=0;spawnQ=[];
+  for(const kind of ['zombie','runner','brute','ogre','climber','digger','ram','warg']){
+    enemies=[];rams=[];wargs=[];arrows=[];S.hp=1e6;spawn(kind);
+    const m=(kind==='ram'?rams:kind==='warg'?wargs:enemies)[0];m.x=MOAT_L-90;m.hp=m.max=1e7;m.aff=null;
+    let contact=0;
+    for(let i=0;i<900&&S.hp===1e6;i++){comps.forEach(c=>c.hurt=9);m.hp=1e7;update(1/30);contact=Math.max(contact,m.x)}
+    check(S.hp<1e6&&contact>MOAT_R&&contact<WX,kind+' crosses bridge to gate '+contact);
+  }
+  enemies=[];rams=[];wargs=[];arrows=[];mounds=[];
+  for(let i=0;i<20;i++)spawnMound();
+  check(mounds.every(m=>m.ex<MOAT_L-25),'mounds surface before the moat');
+  mounds=[];rocks=[];S.cat=1;catCd=0;spawn('brute');enemies[0].x=800;enemies[0].hp=1e7;draw();
+  siegeUpdate(1/60,enemies);
+  check(rocks.length===1&&rocks[0].y<GROUND-wallH(),'catapult fires from the wall top');
+  rocks=[];S.cat=oldCat;S.spikeLv=oldSpikes;S.maxHp=oldMax;S.hp=oldHp;comps.forEach((c,i)=>c.hurt=oldCrew[i]);
   wargs=[];enemies=[];Math.random=random;
   return 'reactions passed';
 };

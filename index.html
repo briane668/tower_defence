@@ -387,7 +387,7 @@ function stone(c,x,y,w,h,rowH=13){
   c.strokeStyle=OL;c.lineWidth=1.4;c.strokeRect(x,y,w,h);
 }
 const WOOD=new Image(),ROWS=[[3,42],[46,85],[88,124],[128,166],[170,207],[210,253],[257,297],[300,343],[346,383],[386,424],[427,464],[467,509]];let woodOk=false;
-WOOD.onload=()=>{woodOk=true;if(towerBack)buildTower();if(wallImg){buildWall();buildSpikes()}};WOOD.src='wood.jpg';
+WOOD.onload=()=>{woodOk=true;if(towerBack)buildTower();if(wallImg){buildWall();buildSpikes();buildMoat()}};WOOD.src='wood.jpg';
 function plank(c,x,y,w,h,col='#7a5636',vert){
   if(vert){c.save();c.translate(x,y+h);c.rotate(-Math.PI/2);plank(c,0,0,h,w,col,false);c.restore();return}
   if(woodOk){
@@ -480,7 +480,8 @@ function buildTower(){
   });
   buildDeco();
 }
-const WX=1261,WW=46;
+// The bridge deck stays level with GROUND, so walking, ragdolls and landed arrows need no special case.
+const WX=1261,WW=46,MOAT_L=1040,MOAT_R=1160;
 const WALL=[null,{n:'木柵',h:70,hp:100},{n:'石牆',h:82,hp:180},{n:'高石牆',h:94,hp:280},{n:'鐵衛城牆',h:100,hp:400}];
 const WALL_COST=[0,0,150,300,500],SPIKE_COST=[60,140,260];
 let wallImg=null,spikeImg=null,CR=[],NOTCH=[],wallJ=0;
@@ -490,16 +491,64 @@ function buildWall(){
   if(!ink&&CIok()){wallImg=layer(WW+20,h+20,c=>{c.translate(10,20);c.drawImage(CI['wall'+L],-4,-6,WW+8,h+6)});
     NOTCH=[];for(let i=0;i<10;i++)NOTCH.push(rnd());NOTCH[0]=0;NOTCH[9]=0;CR=[];for(let i=0;i<9;i++){let x=3+rnd()*(WW-6),y=14+rnd()*(h-30);const p=[[x,y]];for(let q=0;q<4;q++){x=Math.max(1,Math.min(WW-1,x+(rnd()-.5)*12));y+=4+rnd()*8;p.push([x,y])}CR.push(p)}return}
   wallImg=layer(WW+20,h+20,c=>{c.translate(10,20);
-    if(L===1){for(let i=0;i<4;i++){const x=i*WW/4,w=WW/4,t=4+rnd()*8;plank(c,x,t+8,w,h-t-8,'#6b4a2c',true);c.beginPath();c.moveTo(x,t+8);c.lineTo(x+w/2,t-4);c.lineTo(x+w,t+8);c.closePath();c.fillStyle='#8a6440';c.fill();c.strokeStyle=OL;c.lineWidth=1.2;c.stroke()}
-      plank(c,-3,h*.3,WW+6,6,'#5a3d24');plank(c,-3,h*.72,WW+6,6,'#5a3d24')}
-    else{plank(c,WW-2,13,12,5,'#5a3d24');c.strokeStyle='#5a3d24';c.lineWidth=2;for(const lx of [WW+2,WW+8]){c.beginPath();c.moveTo(lx,18);c.lineTo(lx,h);c.stroke()}for(let y=24;y<h;y+=9){c.beginPath();c.moveTo(WW+2,y);c.lineTo(WW+8,y);c.stroke()}
-      stone(c,0,10,WW,h-10,11);stone(c,-6,h-16,WW+12,16,8);for(let x=-1;x<WW;x+=13)stone(c,x,0,9,11,9);
-      if(L>=3)plank(c,-3,10,WW+6,7,'#5a3d24');
-      if(L>=4){c.fillStyle='#5f6368';c.fillRect(-1,h-34,WW+2,22);c.strokeStyle=OL;c.lineWidth=1.2;c.strokeRect(-1,h-34,WW+2,22);c.fillStyle='#9a9ea3';for(const yy of [h-30,h-16])for(let xx=3;xx<WW;xx+=7){c.beginPath();c.arc(xx,yy,1.2,0,7);c.fill()}
-      }}
+    gateRun(c,8,WW+2,h,L);
+    // Door leaf seen edge-on. Its left face is where attackers stop.
+    const y=22,dh=h-y;
+    plank(c,0,y,13,dh,'#6b4a2c',true);c.fillStyle='rgba(214,140,72,.34)';c.fillRect(1,y+1,11,dh-2);
+    if(L>=4){c.fillStyle='#5f6368';c.fillRect(0,y,8,dh);c.strokeStyle=OL;c.lineWidth=1.2;c.strokeRect(0,y,8,dh)}
+    for(let k=0;k<(L>1?3:2);k++){const yy=y+dh*(L>1?.12+k*.35:.2+k*.5);
+      c.fillStyle=L>1?'#6d7278':'#4a4038';c.fillRect(-2,yy,17,6);c.strokeStyle=OL;c.lineWidth=1.2;c.strokeRect(-2,yy,17,6);
+      c.fillStyle='#b9bec2';c.fillRect(1,yy+2,2,2);c.fillRect(9,yy+2,2,2)}
+    beam(c,14,y+dh*.38,40,h-3,5,'#7a5636');
+    if(L===1)plank(c,-4,13,WW+6,9,'#6b4a2c');
+    else{stone(c,-5,11,18,12,9);if(L>=3)plank(c,-6,8,WW+8,6,'#5a3d24')}
   });
   NOTCH=[];for(let i=0;i<10;i++)NOTCH.push(rnd());NOTCH[0]=0;NOTCH[9]=0;
   CR=[];for(let i=0;i<9;i++){let x=3+rnd()*(WW-6),y=14+rnd()*(h-30);const p=[[x,y]];for(let s=0;s<4;s++){x=Math.max(1,Math.min(WW-1,x+(rnd()-.5)*12));y+=4+rnd()*8;p.push([x,y])}CR.push(p)}
+}
+// Cutaway wall: walkway on top, open passage below. Shared by the gate and the stretch behind it.
+function gateRun(c,x,w,h,L,open=false){
+  // Clip away end outlines so neighbouring runs join without a seam.
+  c.save();c.beginPath();c.rect(x,-8,w,h+8);c.clip();x-=3;w+=6;
+  if(L===1)for(let y=20;y<h;y+=12)plank(c,x,y,w,12,'#5a3d24');else stone(c,x,20,w,h-20,11);
+  c.fillStyle='rgba(38,22,18,.42)';c.fillRect(x,20,w,h-20);
+  c.fillStyle='rgba(20,11,14,.4)';c.fillRect(x,20,w,9);
+  plank(c,x,h-4,w,4,'#5a3d24');
+  if(L===1){
+    if(!open)for(let i=x+3;i<x+w-9;i+=11){c.beginPath();c.moveTo(i,15);c.lineTo(i,3);c.lineTo(i+5,-5);c.lineTo(i+10,3);c.lineTo(i+10,15);c.closePath();c.fillStyle='#8a6440';c.fill();c.strokeStyle=OL;c.lineWidth=1.2;c.stroke()}
+    plank(c,x,13,w,9,'#6b4a2c');
+  }else{
+    stone(c,x,10,w,13,9);
+    if(!open)for(let i=x+3;i<x+w-9;i+=15)stone(c,i,0,10,11,9);
+  }
+  c.restore();
+}
+let moatImg=null;
+function buildMoat(){
+  seed=410;
+  moatImg=layer(200,130,c=>{c.translate(-1000,50-GROUND);
+    const g=GROUND,L=MOAT_L,R=MOAT_R;
+    const bed=()=>{c.beginPath();c.moveTo(L-8,g);c.bezierCurveTo(L+4,g+22,L+4,g+66,L+46,g+68);c.lineTo(R-46,g+68);c.bezierCurveTo(R-4,g+66,R-4,g+22,R+8,g);c.closePath()};
+    bed();c.fillStyle='#3b2c24';c.fill();
+    c.save();c.clip();
+    const w=c.createLinearGradient(0,g+26,0,g+68);w.addColorStop(0,'#86b0b3');w.addColorStop(.2,'#517f8a');w.addColorStop(1,'#25424c');
+    c.fillStyle=w;c.fillRect(L-8,g+26,R-L+16,44);c.fillStyle=OL;c.fillRect(L-8,g+25,R-L+16,1.6);c.restore();
+    bed();c.strokeStyle=OL;c.lineWidth=3;c.stroke();
+    // Stakes stand in the shallows along both banks.
+    for(const [x,y,t] of [[L+13,g+42,-3],[L+22,g+50,-2],[R-13,g+42,-5],[R-22,g+50,-5]]){c.beginPath();c.moveTo(x-3,y);c.lineTo(x-3+t,y-22);c.lineTo(x+t*1.4,y-30);c.lineTo(x+3+t,y-22);c.lineTo(x+3,y);c.closePath();c.fillStyle='#8a6440';c.fill();c.strokeStyle=OL;c.lineWidth=1.2;c.stroke()}
+    for(const x of [L+34,R-40]){plank(c,x,g+6,7,56,'#5a3d24',true);beam(c,x+3,g+32,x-15,g+9,5);beam(c,x+3,g+32,x+21,g+9,5)}
+    // Far railing is low and stays behind every fighter.
+    for(let x=L-4;x<=R+4;x+=32)plank(c,x-2,g-17,4,18,'#5a3d24',true);
+    plank(c,L-10,g-17,R-L+20,4,'#6b4a2c');
+    plank(c,L-14,g+4,R-L+28,6,'#5a3d24');
+    for(let x=L-14;x<R+13;x+=12)plank(c,x,g-2,12,7,'#7a5636');
+  });
+}
+function drawMoat(){
+  if(!moatImg)return;
+  ctx.drawImage(moatImg,1000,GROUND-50,200,130);
+  ctx.strokeStyle='rgba(214,234,230,.5)';ctx.lineWidth=1.5;
+  for(let i=0;i<4;i++){const x=MOAT_L+28+i*20+Math.sin(clock*.8+i*2)*5,y=GROUND+36+i%3*8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+12,y);ctx.stroke()}
 }
 function buildSpikes(){
   const L=S.spikeLv;if(!L){spikeImg=null;return}seed=300+L;
@@ -2591,13 +2640,16 @@ function keepLayer(front){
       }else crown(x,y,w);
     }
     if(!front){
-      // The west gate and the keep share a continuous foundation.
-      const right=TX+TW+14+tier*17;
-      rect(WX,GROUND-9,right-WX,11,edge);
-      const bridgeTop=GROUND-34-tier*5;
-      brick(WX+WW-6,bridgeTop,TX-WX-WW+20,GROUND-bridgeTop);
-      crown(WX+WW,bridgeTop,TX-WX-WW);
-      arch(WX+WW+10,GROUND,31,GROUND-bridgeTop-8,true);
+      // Curtain wall runs on behind the keep to the edge of the field.
+      const right=TX+TW+14+tier*17,L=S.wallLv,h=wallH();seed=230+L;
+      c.save();c.translate(0,GROUND-8-h);
+      if(L===1){for(let x=TX+TW;x<W;x+=13)plank(c,x,4+rnd()*5,13,h,'#6b4a2c',true);plank(c,TX+TW,h*.35,W-TX-TW,6,'#5a3d24')}
+      else{stone(c,TX+TW,10,W-TX-TW,h-2,11);for(let x=TX+TW+4;x<W;x+=22)stone(c,x,0,13,12,9)}
+      c.fillStyle='rgba(45,34,44,.3)';c.fillRect(TX+TW,-4,W-TX-TW,h+12);
+      c.restore();
+      // Passage from the gate to the keep.
+      c.save();c.translate(0,GROUND-h);gateRun(c,WX+WW-2,TX-WX-WW+4,h,L,S.cat>0);c.restore();
+      rect(TX,GROUND-9,right-TX,11,edge);
       const top=roof-16-lv*7;
       if(lv>=2)turret(TX+110,top,60+tier*3,tier>=3);
       if(tier>=3)turret(TX+TW+4,roof-12-lv*2,46,true);
@@ -2630,7 +2682,7 @@ function keepLayer(front){
   });
 }
 function drawKeep(front){
-  const key=[S.cLv,S.floors,S.wallLv,S.sup.join(),woodOk,stoneOk].join('/');
+  const key=[S.cLv,S.floors,S.wallLv,S.cat>0,S.sup.join(),woodOk,stoneOk].join('/');
   if(key!==keepKey){keepRear=keepLayer(false);keepFront=keepLayer(true);keepKey=key}
   towerLayer(front?keepFront:keepRear,1210);
 }
@@ -2840,13 +2892,14 @@ function draw(){
     sky.addColorStop(1,'rgba(255,187,97,0)');
     ctx.save();ctx.globalAlpha=.57;ctx.fillStyle=sky;ctx.fillRect(0,0,W,GROUND);ctx.restore();
   }
+  drawMoat();
   if(sprOk){drawDecals(false);for(const d of debris)drawDebris(d);for(const q of rags)drawRag(q);drawSkewers();for(const s of shards)drawShard(s);for(const e of enemies)if(e.st!=='climb')drawEnemy(e)}
   drawMounds();drawRams();drawWargs();drawBoneFx();drawBats();drawFog();
   drawWall();
   if(spikeImg)ctx.drawImage(spikeImg,WX-100,GROUND-60,110,64);
   if(ink){drawKeep(false);if(S.sup.length)drawSupport()}
   else{drawSupport();towerLayer(towerBack)}
-  drawFires();
+  drawFires();torch(WX+WW+22,GROUND-38);drawCatapult();
   if(sprOk){
     comps.forEach((c,i)=>{const f=compFeet(i),cr=S.crew[i],xb=cr.cls==='xbow'||cr.cls==='arb';
       if((c.rest||0)>.02){const r=c.rest,e=r*r*(3-2*r),x=f.x+(TX+TW-88-f.x)*e;c.px=x;c.A=null;drawRester(x,f.y,'c'+i,.85,r>=.98?'sit':'walk',r>=.98||c.restDir>0,i);return}
@@ -3359,7 +3412,7 @@ function siegeUpdate(dt,alive){
       if(sol){const want=Math.atan2(sol.vy,sol.vx);balAng+=norm(want-balAng)*Math.min(1,dt*8);
         if(balCd<=0){fire(bx-14,by,sol.vx,sol.vy,Math.round([0,80,125,180][S.bal]*(1+.15*S.dmgLvl)*(hasSup('forge')?1.1:1)),'siege','bolt',5);arrows[arrows.length-1].big=1;balCd=[0,4,3.4,2.8][S.bal];balRec=1;sfx('twang')}}}}
   if(S.cat){catCd-=dt;catArm=Math.max(0,catArm-dt*1.2);
-    if(catCd<=0){const cx=WX+WW+26,cy=GROUND-40;let best=null,bs=0;
+    if(catCd<=0){const cx=WX+WW+26,cy=GROUND-wallH()-30;let best=null,bs=0;
       for(const e of alive){if(e.x>WX-170||e.x<WX-1150||e.cy||!seen(e))continue;let s=0;for(const o of alive)if(Math.abs(o.x-e.x)<80)s++;if(s>bs){bs=s;best=e}}
       for(const r of rams)if(r.st!=='dead'&&r.x<WX-150&&seen(r)&&bs<4){best={x:r.x,st:r.st==='move'?'walk':'x',spd:r.spd};bs=4}
       if(best){const tx=best.x+(best.st==='walk'?best.spd*1.6:0),sol=solveHigh(cx,cy,tx,GROUND-8,780);
@@ -3368,8 +3421,8 @@ function siegeUpdate(dt,alive){
     if(r.y>=GROUND-r.r){r.done=1;boomAt(r.x,GROUND-14,75+5*S.cat,r.dmg,'siege','#9a8a6a')}}
   rocks=rocks.filter(r=>!r.done&&r.x>-100);
 }
-function drawSiege(){
-  if(S.cat){const cx=WX+WW+26,g=GROUND;
+function drawCatapult(){
+  if(S.cat){const cx=WX+WW+26,g=GROUND-wallH()+10;
     if(gearSheet)gear(0,100,76,60,cx-25,g-40,50,40);
     else{
     for(const wx of [cx-14,cx+14]){ctx.beginPath();ctx.arc(wx,g-7,7,0,7);shape('#5a3d24');ctx.fillStyle='#3d3a36';ctx.beginPath();ctx.arc(wx,g-7,2,0,7);ctx.fill()}
@@ -3378,6 +3431,8 @@ function drawSiege(){
     const t=catArm,a=t>.75?-.45+(1-(t-.75)/.25)*-1.55:-2.0+(1-t/.75)*1.55,px=cx,py=g-32;
     ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.beginPath();ctx.rect(-4,-2,38,4);shape('#8a6440');ctx.beginPath();ctx.arc(36,-3,5,Math.PI*.1,Math.PI*1.1);ctx.closePath();shape('#5a3d24');
     if(t<.2){ctx.beginPath();ctx.arc(36,-7,5,0,7);shape('#8d8a84')}ctx.restore()}
+}
+function drawSiege(){
   if(S.bal){const bx=WX+WW/2,by=GROUND-wallH()-12;ctx.beginPath();ctx.rect(bx-12,by+2,24,10);shape('#6b4a2c');
     ctx.save();ctx.translate(bx,by);ctx.rotate(balAng-Math.PI);ctx.scale(-1,1);const r=balRec*5;
     if(gearSheet)gear(90,100,80,60,-14+r,-21,50,42);
@@ -3622,7 +3677,7 @@ function drawRams(){for(const r of rams){const dead=r.st==='dead';ctx.save();ctx
   if(!dead){const f=Math.max(0,r.hp/r.max),bw=90,hy=GROUND-98;ctx.fillStyle=OL;ctx.fillRect(r.x-bw/2-1,hy,bw+2,6);ctx.fillStyle='#4a1e16';ctx.fillRect(r.x-bw/2,hy+1,bw,4);ctx.fillStyle='#c9a23a';ctx.fillRect(r.x-bw/2,hy+1,bw*f,4);
     ctx.font='900 11px "Noto Serif TC",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=OL;ctx.strokeText('攻城槌・要從上方射',r.x,hy-4);ctx.fillStyle='#e8dcc4';ctx.fillText('攻城槌・要從上方射',r.x,hy-4)}}}
 // ---------- burrowers ----------
-function spawnMound(){mounds.push({x:fieldView().x-30,ex:WX-130-Math.random()*120,spd:58*(1+.12*CU('haste')),t:0})}
+function spawnMound(){mounds.push({x:fieldView().x-30,ex:MOAT_L-30-Math.random()*120,spd:58*(1+.12*CU('haste')),t:0})}
 function moundsUpdate(dt){for(const m of mounds){m.x+=m.spd*dt;m.t+=dt;if(Math.random()<.35)parts.push({x:m.x+(Math.random()-.5)*20,y:GROUND-2,vx:(Math.random()-.5)*40,vy:-30-Math.random()*50,life:.5,c:'#6b5a40',s:2.5,dust:1});
   if(m.x>=m.ex){m.done=1;spawn('digger');const e=enemies[enemies.length-1];if(e){e.x=m.x;e.kb=0}for(let i=0;i<26;i++)parts.push({x:m.x+(Math.random()-.5)*30,y:GROUND-4,vx:(Math.random()-.5)*220,vy:-80-Math.random()*220,life:.9,c:['#6b5a40','#5d4a32','#8a7b62'][i%3],s:3+Math.random()*3,dust:1});sfx('thud');shake=Math.max(shake,.12)}}
   mounds=mounds.filter(m=>!m.done)}
@@ -4177,7 +4232,7 @@ function loop(t){
 }
 function start(d){
   if(d&&d.S){S=Object.assign(fresh(),d.S);S.wave=Math.max(0,S.wave-1);if(S.hp<=0)S=fresh()}
-  initPhysics();syncComps();buildTower();S.maxHp=wallMax();S.hp=Math.min(S.hp,S.maxHp);buildWall();buildSpikes();buildSupport();
+  initPhysics();syncComps();buildTower();S.maxHp=wallMax();S.hp=Math.min(S.hp,S.maxHp);buildWall();buildSpikes();buildMoat();buildSupport();
   window.claude?.hot?.snapshot?.(()=>({S}));
   if(!(d&&d.S&&d.S.wave>0))showIntro();
   requestAnimationFrame(loop);
