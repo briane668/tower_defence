@@ -994,7 +994,7 @@ function inkPart(key,face='',variant=''){
   const [race,part,slot]=key.split('_'),friend=race==='archer',main=slot==='p'||variant==='hero';
   const bone=race==='skel'||race==='necro',orc=race.startsWith('orc'),big=race==='ogre';
   const skin=friend?'#efb574':bone?'#eee0be':orc?({ash:'#74807a',rust:'#8c6549'}[variant]||'#73824a'):big?'#9a7a63':'#a9ad86';
-  const coat=friend?(main?'#436380':['#53816d','#b45637','#657896','#915376','#977341'][+slot?.slice(1)]||'#506982'):
+  const coat=friend?(main?'#596043':['#53816d','#b45637','#657896','#915376','#977341'][+slot?.slice(1)]||'#506982'):
     variant==='boss'?'#a73c2a':race==='necro'?'#67487b':orc?({ash:'#35445b',moss:'#773633',rust:'#4f392e'}[variant]||'#803d29'):big?'#995331':'#86604b';
   const dark='#2b2021',leather='#533b32',brass='#edb45e',steel='#91a0ae';
   const img=layer(w,h,c=>{
@@ -1015,13 +1015,22 @@ function inkPart(key,face='',variant=''){
         path('M'+(x-14)+' '+(y-9)+'L'+(x+13)+' '+(y-3)+' '+(x+7)+' '+(y+9)+' '+(x-10)+' '+(y+7)+'Z',pit,null);
         if(!dead)oval(x+3,y+1,5,3.4,glow);
       }
-      if(friend){
+      if(main){
+        // A weathered ranger: long dark hair, stubble, eyes lost under the brow.
+        path('M38 24L82 24 84 42 93 57 86 62 86 72 79 88 60 93 42 78Z','#c2946d');
+        path('M50 62Q66 74 87 66L86 73 79 88 60 93 42 80Z','#6e5140',null);
+        path('M73 72L85 71',null,'#3b2a24',4);
+        path('M60 38L86 38 84 49 66 50Z','#4b3329',null);
+        path('M58 38L87 40',null,'#2a1e1b',5);
+        path('M10 97Q1 62 9 34Q20 4 54 4Q82 5 88 27L79 33 70 24Q64 42 56 52L60 70 50 84 53 97 38 90 27 98Z','#32241f');
+        path('M24 26Q42 12 64 15M16 48Q18 70 22 86M36 38Q30 62 38 82M50 30Q44 48 46 66',null,'#67503f',4);
+      }else if(friend){
         // The hood keeps the face in shadow. Only the jaw catches a little light.
         path('M24 84L30 30 84 28 91 56 80 88 54 96Z','#241c22');
-        path('M66 74L88 64 80 88 57 94Z',main?'#8d6547':'#94694a',null);
-        path('M5 86Q8 3 43 4Q80 1 98 36L74 37 57 68 58 90 18 98Z',main?'#273853':steel);
+        path('M66 74L88 64 80 88 57 94Z','#94694a',null);
+        path('M5 86Q8 3 43 4Q80 1 98 36L74 37 57 68 58 90 18 98Z',steel);
         path('M13 64Q20 5 65 13L42 23Z','#ffffff38',null);
-        path('M57 74L74 38 96 37',null,main?brass:'#d9caa0',5);
+        path('M57 74L74 38 96 37',null,'#d9caa0',5);
       }else if(race==='necro'){
         path('M4 92Q2 20 38 4Q78 -1 97 40L88 76 66 95 34 98Z',coat);
         path('M50 86Q38 44 62 27L92 40 84 74 66 90Z',pit,null);
@@ -1067,7 +1076,18 @@ function inkPart(key,face='',variant=''){
       }
     }else if(part==='torso'){
       path('M11 15L40 5H65L90 16 78 62 93 89 67 85 50 97 38 87 8 92 22 60Z',bone&&race!=='necro'?dark:coat);
-      if(bone&&race!=='necro'){
+      if(main){
+        // Open travel coat over a wine-dark leather jerkin.
+        path('M24 12L62 10 66 60 70 88 24 90Z','#66404a',null);
+        path('M34 16L40 24 34 32 41 40 35 50',null,'#2d1d22',4);
+        path('M62 7L90 16 78 62 93 89 67 85 60 60Z','#6d7553');
+        path('M11 15L30 9 27 60 8 92 22 60Z','#4a5139');
+        path('M76 12L22 58',null,leather,10);
+        path('M12 61L82 59 85 69 12 72Z',leather);
+        path('M26 60H41V72H26Z','#a9a48d',dark,3);
+        path('M34 72L30 97',null,'#7a5741',7);
+        path('M12 8L82 3 78 19 28 24Z','#7f866a');
+      }else if(bone&&race!=='necro'){
         for(let y=20;y<60;y+=12)path('M20 '+y+'q30 15 60 0',null,skin,8);
         path('M52 12V83',null,skin,8);
       }else{
@@ -1076,7 +1096,7 @@ function inkPart(key,face='',variant=''){
         path('M19 9L76 64',null,leather,11);
         path('M12 63L82 60 85 70 12 73Z',leather);
         if(friend)path('M42 61H59V72H42Z',brass,dark,3);
-        if(friend)path('M15 7L82 5 72 21 29 26Z',main?'#c23c2c':coat);
+        if(friend)path('M15 7L82 5 72 21 29 26Z',coat);
         else if(orc||big)path('M24 9L4 3 14 20 0 24 13 36 2 43 20 52Z',skin);
         else if(race==='zombie'||race==='zombieo')for(const y of [23,32,41])path('M36 '+y+'Q54 '+(y+7)+' 68 '+(y-2),null,'#4b3a30',4);
       }
@@ -1086,7 +1106,8 @@ function inkPart(key,face='',variant=''){
       const thick=bone?19:part==='thigh'?57:49;
       const line='M'+x+' '+y+'L'+u+' '+v;
       path(line,null,dark,thick+10);
-      path(line,null,bone?skin:part==='farm'?skin:part==='shin'?leather:coat,thick);
+      path(line,null,bone?skin:part==='farm'?skin:part==='shin'?(main?'#4b4336':leather):main?'#39383d':coat,thick);
+      if(main&&part==='shin')path('M'+(x-31)+' '+(y+12)+'L'+(x+31)+' '+(y+12)+' '+(x+27)+' '+(y+34)+' '+(x-27)+' '+(y+34)+'Z','#77705a',dark,5);
       if(!bone)path(line,null,'#fff6cb39',thick*.28);
       if(part==='shin')path('M'+u+' '+(v-3)+'L'+(friend?14:86)+' 90',null,dark,20);
       if(part==='farm'){
@@ -1114,8 +1135,8 @@ function inkCloak(A){
   ctx.save();ctx.translate(n.x,n.y);ctx.scale(A.s,A.s);
   ctx.beginPath();ctx.moveTo(-3,1);ctx.bezierCurveTo(15,2,w*.6,y+6,w,y);
   ctx.lineTo(w-8,y+9);ctx.lineTo(w-2,y+10);ctx.quadraticCurveTo(w*.56,39,0,38);
-  const g=ctx.createLinearGradient(0,0,8,35);g.addColorStop(0,LEGENDS[S.kit?.slots.cape]?.color||'#ff6b3e');g.addColorStop(.55,wearing('wind')?'#12695e':wearing('reaper')?'#582e78':'#b5352a');g.addColorStop(1,'#642031');shape(g);
-  ctx.strokeStyle=rangerRank()>=2?'#ffc669':'#ee694a';ctx.lineWidth=1;
+  const g=ctx.createLinearGradient(0,0,8,35);g.addColorStop(0,LEGENDS[S.kit?.slots.cape]?.color||'#8b9172');g.addColorStop(.55,wearing('wind')?'#12695e':wearing('reaper')?'#582e78':'#5f674c');g.addColorStop(1,'#343a2e');shape(g);
+  ctx.strokeStyle=rangerRank()>=2?'#d8b56a':'#a3a888';ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(2,6);ctx.quadraticCurveTo(w*.6,y+10,w-4,y+3);ctx.stroke();ctx.restore();
 }
 
@@ -2307,6 +2328,25 @@ function ranger(A){
   return {back,body,front};
 }
 // The player's hand follows the string and quiver independently of the sprite rig.
+// Loose locks and coat tails that move with the shot and the wind.
+function inkMane({R,s}){
+  const it=R.i.head,n=R.j.neck,wind=theme==='rain'?1.6:1,kick=Math.max(0,1-(clock-lastLoose)*4);
+  ctx.save();ctx.translate(n.x,n.y);ctx.rotate(it.rot*.5);ctx.scale(s,s);ctx.lineCap='round';
+  for(const [width,col] of [[3.6,'#1d1514'],[2,'#3b2a23']])for(let i=0;i<4;i++){
+    const sway=(Math.sin(clock*3.2+i*1.3)*1.3+kick*4)*wind;
+    ctx.strokeStyle=col;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(1.5+i*1.1,-6+i*.4);
+    ctx.quadraticCurveTo(5+i*.8,-1,3.2+i*1.5+sway,4.2-i*.7);ctx.stroke();
+  }
+  ctx.restore();
+}
+function inkTails({R,s}){
+  const j=R.j,x=(j.hF.x+j.hB.x)/2,y=(j.hF.y+j.hB.y)/2,sway=Math.sin(clock*2.6)*.8;
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.lineJoin='round';ctx.strokeStyle='#201a1a';ctx.lineWidth=1;
+  const flap=(col,...pts)=>{ctx.fillStyle=col;ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill();ctx.stroke()};
+  flap('#5b3943',[-5,-4],[4,-4],[4.5,6],[1,5],[-1.5,7],[-5.5,5.5]);
+  flap('#596043',[1.5,-5],[6,-5],[9+sway,9],[6+sway,8],[4+sway,10]);
+  ctx.restore();
+}
 function inkHeroArm({R,s},front){
   const j=R.j,[a,b,d]=front?[j.sb,j.eB,j.wB]:[j.sf,j.eF,j.wF];
   ctx.save();ctx.lineCap='round';
@@ -2315,8 +2355,8 @@ function inkHeroArm({R,s},front){
     ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
   }
   stroke(a,b,7,'#201827');stroke(b,d,6,'#201827');
-  stroke(a,b,5,front?'#96a9c0':'#506077');stroke(b,d,4,front?'#945331':'#643e30');
-  stroke(a,{x:a.x+.27*(b.x-a.x),y:a.y+.27*(b.y-a.y)},5.6,'#e5bc72');
+  stroke(a,b,5,front?'#6d7553':'#454c36');stroke(b,d,4,front?'#755240':'#4f382f');
+  stroke(a,{x:a.x+.27*(b.x-a.x),y:a.y+.27*(b.y-a.y)},5.6,rangerRank()>=2?'#d8b56a':front?'#838b68':'#535a42');
   ctx.restore();
 }
 function drawArcher(A,nock,o){
@@ -2325,17 +2365,17 @@ function drawArcher(A,nock,o){
   if(ink&&o.wep)inkCloak(A);
   if(ash){ctx.save();ctx.imageSmoothingQuality='high';ash.back()}
   else{part(R,'tB',k,dk);part(R,'sB',k,dk);if(ink&&o.wep)inkHeroArm(A,false);else{part(R,'uF',k,md);part(R,'fF',k,md)}}
-  if(o.wep&&S.kit?.slots.quiver){
+  if(o.wep){
     ctx.save();ctx.translate(R.j.neck.x+10,R.j.neck.y+4);ctx.rotate(.38);
     ctx.fillStyle='#392330';ctx.fillRect(-4,-5,8,23);
-    ctx.fillStyle=LEGENDS[S.kit.slots.quiver].color;
+    ctx.fillStyle=LEGENDS[S.kit?.slots.quiver]?.color||'#a59c84';
     for(const x of [-3,0,3])ctx.fillRect(x,-11,1.5,9);
     ctx.fillRect(-4,-4,8,3);ctx.restore();
   }
   const Wp=o.wep||(xb?WEP.xlight:WEP.short),se=stringEnds(Wp,s),back=-se.bx,tip=se.ty,c=Math.cos(ang),sn=Math.sin(ang);
   ctx.save();ctx.translate(grip.x,grip.y);ctx.rotate(ang);ctx.lineCap='round';wepShape(ctx,o.wep&&S.kit?.slots.bow?{...Wp,col:LEGENDS[S.kit.slots.bow].color}:Wp,s,nock&&xb);ctx.restore();
   if(ash)ash.body();
-  else{part(R,'tF',k,nf);part(R,'sF',k,nf);part(R,'torso',k,nf);part(R,'head',k,nf)}
+  else{part(R,'tF',k,nf);part(R,'sF',k,nf);if(ink&&o.wep)inkTails(A);part(R,'torso',k,nf);part(R,'head',k,nf);if(ink&&o.wep)inkMane(A)}
   if(!xb){
     const t1={x:grip.x+(-back)*c-(-tip)*sn,y:grip.y+(-back)*sn+(-tip)*c},t2={x:grip.x+(-back)*c-tip*sn,y:grip.y+(-back)*sn+tip*c};
     ctx.strokeStyle='#efe6d0';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(t1.x,t1.y);ctx.lineTo(H.x,H.y);ctx.lineTo(t2.x,t2.y);ctx.stroke();
