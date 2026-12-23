@@ -365,6 +365,8 @@ window.simFlow=()=>{
     Object.assign(S,{wave:9,gold:900,dmgLvl:3,kills:80,perks:{heavy:2},curse:{iron:1},relic:'bow'});
     S.sk.blast=3;hero().lv=12;equipLegend('phoenix');spawn('zombie');inBreak=false;
   };
+  sprOk=false;titleUi();check($('newBtn').disabled&&$('contBtn').disabled,'title waits for characters');
+  sprOk=true;titleReady();check(!$('newBtn').disabled&&$('newBtn').textContent==='新的守城','title ready');
   META={glory:0,total:0,lv:{},unl:[],best:0,runs:0,wins:0};
   for(const expert of [true,false]){
     expertMode=expert;newRun();botCards();dirty();S.hp=0;update(1/60);
@@ -459,7 +461,7 @@ def main():
         if url.endswith("/matter.min.js"):
             return route.fulfill(path=args.matter, content_type="application/javascript")
         path = (ROOT / urlparse(url).path.lstrip("/")).resolve()
-        if url.startswith(ORIGIN) and path.is_relative_to(ROOT) and path.suffix in (".jpg", ".png", ".svg"):
+        if url.startswith(ORIGIN) and path.is_relative_to(ROOT) and path.suffix in (".jpg", ".png", ".webp", ".svg"):
             return route.fulfill(path=path)
         return route.abort()
 

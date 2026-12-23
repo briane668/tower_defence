@@ -10,6 +10,7 @@
 | `sprites.png` | 角色零件、骨片、血漬圖集（512 寬），關節資料內嵌在 `index.html` 的 `SJ` |
 | `castle/` | 手繪場景模組：`ground`／`floor`／`roof`、`wall1-4`、`turret1-3`、後備塔樓房間 `room_*`、裝飾 `p_*`、背景 `bg_mtn`／`bg_forest`／`bg_ground` |
 | `wood.jpg`、`stone.jpg` | 木紋與石磚貼圖（選單木框也用 `wood.jpg`） |
+| `*.webp` | 遊戲實際下載的版本。改了 `sprites.png` 或 `castle/` 的 PNG 後，執行 `python3 tools/webp.py` 重建。圖集用無損壓縮，命中判定不變。圖集沒載完前標題按鈕停用，失敗會重試三次 |
 | `tools/atlas.py` | 重建 `sprites.png` 與關節資料 |
 | `tools/bot.js`、`tools/sim.py`、`tools/fmt.py` | 自動對戰模擬（見下方「測試」） |
 
