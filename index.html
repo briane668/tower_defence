@@ -1342,7 +1342,7 @@ function fieldView(){
   return {z,x:(W-110)*(1-1/z),y:H-H/z};
 }
 function spawn(type,reserve=false){
-  const k=type||pickType();if(k==='bat'){spawnBat();return}if(k==='warg'){spawnWarg();return}if(k==='ram'){spawnRam();return}if(k==='mound'){spawnMound();return}const T=TYPES[k],m=(1+.13*(S.wave-1)+.011*(S.wave-1)*(S.wave-1)+(S.wave>15?.02*(S.wave-15)*(S.wave-15):0)+(S.wave>30?.12*(S.wave-30):0)+(T.boss?.2*(S.wave/5-1):0))*(T.boss&&(S.wave===FINALE||S.wave===NIGHTS&&!endless)?2:1)*(1+.25*CU('iron'))*(T.boss?1+.4*CU('tyrant'):1);
+  const k=type||pickType();if(k==='bat'){spawnBat();return}if(k==='warg'){spawnWarg();return}if(k==='ram'){spawnRam();return}if(k==='mound'){spawnMound();return}const T=TYPES[k],m=(T.boss?1:1-.15*earlyEase())*(1+.13*(S.wave-1)+.011*(S.wave-1)*(S.wave-1)+(S.wave>15?.02*(S.wave-15)*(S.wave-15):0)+(S.wave>30?.12*(S.wave-30):0)+(T.boss?.2*(S.wave/5-1):0))*(T.boss&&(S.wave===FINALE||S.wave===NIGHTS&&!endless)?2:1)*(1+.25*CU('iron'))*(T.boss?1+.4*CU('tyrant'):1);
   const e={k,T,keys:KEYS2[k],x:fieldView().x-40-Math.random()*50,hp:T.hp*m,max:T.hp*m,spd:T.spd*(.85+Math.random()*.3)*(theme==='orc'?1.15:1)*(PK('greed')?1.15:1)*(1+.12*CU('haste')),st:'walk',at:Math.random(),flash:0,kb:0,ph:Math.random()*6,stuck:[],miss:new Set(),bleed:[],R:null,cy:0,burn:0,burnD:0,lhp:{},kbRes:T.boss||T.ogre?.12:T.k>=.06?.4:1};
   if(k==='grunt'||k==='runner'){
     const v=Math.floor(Math.random()*3),scale=[.93,1,1.11][v];
@@ -1457,7 +1457,7 @@ function strikePlate(a,e,slot,point){
     if(slot==='head'&&e.T.ch==='orc'&&feelsPain(e.T))e.guardTime=1.35;
     if(a.pierce>0)return false;
   }
-  recoil(e,a,'shield');e.kb+=12*e.kbRes;
+  recoil(e,a,'shield');if(a.punch)e.kb+=12*e.kbRes;
   a.st='gone';detonateArrow(a);return true;
 }
 function shieldGeo(e){const h=e.R&&(e.R.j.wF||e.R.j.eF);if(!h||!e.R.i.uF)return null;const sc=e.T.k/.0466;return {x:h.x+4*sc,y:h.y-4*sc,w:(e.k==='skshield'?36:24)*sc,h:(e.k==='skshield'?37:44)*sc,rot:.06,round:e.k==='skshield'}}
@@ -1483,13 +1483,13 @@ function shieldArt(round){
     disc(26,'#91a0ae',7);disc(10,'#edb45e',4);
   },2));
 }
-function dropShield(e,vx){
+function dropShield(e,vx,punch){
   const g=e.sh;e.shield&&(e.shield.gone=true);
   if(g&&engine){const b=M.Bodies.rectangle(g.x,g.y,g.w,g.h,{angle:g.rot,friction:.9,frictionAir:.02,density:.002});M.Body.setVelocity(b,{x:(vx||-300)/60*.25,y:-2});M.Body.setAngularVelocity(b,-.12);
     M.Composite.add(engine.world,b);debris.push({b,wear:1-e.shield.hp/e.T.shield,round:g.round,w:g.w,h:g.h,stuck:e.shield?e.shield.stuck:[],age:0})}
   texts.push({x:e.x,y:GROUND-e.T.k*AH-10,t:'盾破了！',life:.9,c:'#f6e3a1',s:18});
   if(!e.gone&&e.shield.hp<=0){
-    e.stagger=Math.max(e.stagger||0,.55);e.at=0;e.kb+=28*e.kbRes;
+    if(punch){e.stagger=Math.max(e.stagger||0,.55);e.at=0;e.kb+=28*e.kbRes}
     e.balance=.55;
   }
   e.shield=null;e.sh=null;
@@ -1578,13 +1578,13 @@ function hitShield(a,e){
   recoil(e,a,'shield');
   if(a.pierce>0){
     e.shield.hp-=(a.giant||a.perfect||a.kind==='pierce'||a.pierce>=3)?6:3;
-    if(e.shield.hp<=0){arrowContact(a,'split');dropShield(e,a.vx);return false}
+    if(e.shield.hp<=0){arrowContact(a,'split');dropShield(e,a.vx,a.punch);return false}
   }
-  if(!a.pierce)e.shield.hp--;
+  if(!a.pierce)e.shield.hp-=a.perfect?3:a.full?2:1;
   e.shield.stuck.push({...embed(a,1.55),lx,ly,ang:Math.atan2(a.vy,a.vx)-g.rot});if(e.shield.stuck.length>8)e.shield.stuck.shift();a.st='gone';
   if(a.kind==='fire')e.shield.hp-=2;
   arrowContact(a,e.shield.hp<=0?'split':'wood');
-  if(e.shield.hp<=0)dropShield(e,a.vx);
+  if(e.shield.hp<=0)dropShield(e,a.vx,a.punch);
   if(a.owner==='p')detonateArrow(a);
   return true;
 }
@@ -1605,7 +1605,7 @@ function kneelDown(e,side){
   combatSound('topple','p');impact('big',Math.PI/2);
 }
 function wearLeg(a,e,inst){
-  if(a.owner!=='p'||a.secondary||!/^[ts][FB]$/.test(inst)||!canKneel(e)||e.kneelCd>0)return;
+  if(a.owner!=='p'||!a.punch||a.secondary||!/^[ts][FB]$/.test(inst)||!canKneel(e)||e.kneelCd>0)return;
   e.legWear=(e.legWear||0)+(a.perfect||a.giant?3:a.full||a.kind==='bolt'||a.kind==='blast'?2:1);
   if(e.legWear>=(e.T.k>=.1?5:3))kneelDown(e,inst[1]);
 }
@@ -1616,10 +1616,10 @@ function hitEnemy(a,e,inst,lx,ly){
   e.headHit=inst==='head';hurtFace(e,e.headHit?.65:.46);
   const T=e.T,head=inst==='head',limb=inst!=='torso'&&!head,ang=Math.atan2(a.vy,a.vx);
   if(head&&e.commanding)e.commanding=false;
-  const d=Math.round(a.dmg*(head?(T.boss?1.5:2)+(a.owner==='p'&&e.kneel>0?.75:0)+(a.owner==='p'?(curW().head||0)+(HS('heart')?.5:0):0):limb?.75:1)*(a.owner==='p'?(1+(T.k>=.07||T.boss?.15*HS('heavy'):0))*(T.boss&&HS('armor')?1.3:1):1)*(.92+Math.random()*.16));e.hp-=d;e.flash=.08;e.kb+=(a.owner==='p'?18:8)*e.kbRes;e.lastHit=a.owner;if(a.crit){texts.push({x:a.x,y:a.y-34,t:'暴擊',life:.8,c:'#ffb347',s:18});a.crit=0}
+  const d=Math.round(a.dmg*(head?(T.boss?1.5:2)+(a.owner==='p'&&e.kneel>0?.75:0)+(a.owner==='p'?(curW().head||0)+(HS('heart')?.5:0):0):limb?.75:1)*(a.owner==='p'?(1+(T.k>=.07||T.boss?.15*HS('heavy'):0))*(T.boss&&HS('armor')?1.3:1):1)*(.92+Math.random()*.16));e.hp-=d;e.flash=.08;if(a.punch)e.kb+=18*e.kbRes;e.lastHit=a.owner;if(a.crit){texts.push({x:a.x,y:a.y-34,t:'暴擊',life:.8,c:'#ffb347',s:18});a.crit=0}
   blood(a.x,a.y,a.vx,T.blood,10);if(!T.dry)spray(a.x,a.y,ang,26);else boneChips(a.x,a.y,a.vx,3);arrowContact(a,T.bone?'bone':head?'head':'flesh');if(a.owner==='p'){
     if(a.full){
-      e.kb+=(a.perfect?42:21)*e.kbRes;
+      if(a.punch)e.kb+=(a.perfect?42:21)*e.kbRes;
       if(!a.driven){combatSound('drive','p',a.perfect?1:.7);a.driven=true}
     }
     if(a.force)e.kb+=(a.force-1)*(18+(a.full?(a.perfect?42:21):0))*e.kbRes;
@@ -1632,7 +1632,7 @@ function hitEnemy(a,e,inst,lx,ly){
   detonateArrow(a,e);
   if(blast)launchBlast(e,a,-1,1);
   // A downward leg shot spends its remaining penetration to anchor the shaft.
-  if(a.owner==='p'&&a.full&&!a.giant&&a.kind!=='blast'&&a.vy>0&&/^[ts][FB]$/.test(inst)&&
+  if(a.punch&&a.full&&!a.giant&&a.kind!=='blast'&&a.vy>0&&/^[ts][FB]$/.test(inst)&&
      e.hp>0&&e.kbRes===1&&!e.cy&&!e.air&&!e.down&&e.st!=='climb'){
     e.pin={...embed(a,1.3),time:a.perfect?1.55:1,side:inst[1]};
     e.kb=e.stagger=e.at=0;a.st='gone';
@@ -1683,14 +1683,14 @@ function kill(e,a,inst){
     for(let i=0;i<3;i++)spray(c.x,c.y,Math.random()*6.3,44*(e.T.boss?2.2:1));
     blood(c.x,c.y,a.vx,e.T.blood,34);decal(c.x-10,GROUND+6,46,(Math.random()-.5)*.3,.22,24);
     texts.push({x:c.x,y:c.y-30,t:'爆頭！',life:1,c:'#ffd166',s:26});e.miss.add('head')}
-  const k=a.perfect?.57:a.full?.42:a.owner==='p'?.28:.2,v={x:a.vx/60*k*(e.k==='brute'||e.T.boss?.4:1),y:-1.6-Math.random()*2-(a.perfect?2.6:a.full?1.2:0)};
+  const k=a.punch&&a.perfect?.57:a.punch&&a.full?.42:a.owner==='p'?.28:.2,v={x:a.vx/60*k*(e.k==='brute'||e.T.boss?.4:1),y:-1.6-Math.random()*2-(!a.punch?0:a.perfect?2.6:a.full?1.2:0)};
   if(a.force>1){v.x=Math.max(-24,Math.min(24,v.x*a.force));v.y-=1.2}
   if(e.air){
     v.x=e.air.vx/36;v.y=-e.air.vy/43;
   }
   const r=makeRag(e,ORDER.filter(n=>e.R.i[n]&&!(pop&&n==='head')),v,inst);
   if(a.giant&&r?.parts.torso)threadArrow(a,r);
-  if(r?.parts.torso&&a.full&&a.owner==='p'&&a.vx<0){
+  if(r?.parts.torso&&a.full&&a.punch&&a.vx<0){
     r.launch={x:r.parts.torso.b.position.x,perfect:a.perfect};
   }
   if(r&&pop&&r.parts.torso){const T=SJ[r.parts.torso.key];r.bleed.push({n:'torso',lx:T.neck[0],ly:T.neck[1],t:2})}
@@ -1805,8 +1805,10 @@ function loseWeapon(e,vx){
   e.disarmed=true;e.spearUp=false;e.at=0;e.st='walk';
 }
 function disarmImpact(a,e,metal){
-  e.stagger=Math.max(e.stagger||0,e.temper==='fierce'?.16:.32);
-  e.kb+=(e.temper==='steady'?7:14)*e.kbRes;
+  if(a.punch){
+    e.stagger=Math.max(e.stagger||0,e.temper==='fierce'?.16:.32);
+    e.kb+=(e.temper==='steady'?7:14)*e.kbRes;
+  }
   if(e.temper==='fierce')e.rage=1.6;
   arrowContact(a,metal?'clangBreak':'split');
   if(metal&&a.owner==='p')impact('drive',Math.atan2(a.vy,a.vx));
@@ -1884,7 +1886,7 @@ function updateDefence(e,dt){
 }
 function fallBack(e,dt){
   if(e.T.ch!=='orc'||e.T.boss||!feelsPain(e.T)||e.miss.has('tF')||e.miss.has('tB'))return false;
-  if(!e.fellBack&&e.hp>0&&e.hp<=e.max*.3){
+  if(e.jolted&&!e.fellBack&&e.hp>0&&e.hp<=e.max*.3){
     e.fellBack=true;e.retreat=.75;e.at=0;e.st='walk';
   }
   if(!(e.retreat>0))return false;
@@ -2069,7 +2071,8 @@ function recoil(e,a,part){
   const amplitude=(head?.34:block?.11:.23)*weight*(a.perfect?1.55:a.full?1.25:a.owner==='p'?1:.62);
   if(e.flinch&&e.flinch.age<.07&&e.flinch.amplitude>amplitude)return;
   const leg=/^[ts][FB]$/.test(part),gut=part==='torso';
-  const grounded=a.owner==='p'&&!e.cy&&e.st!=='climb'&&!e.down;
+  if(a.punch)e.jolted=true;
+  const grounded=a.punch&&!e.cy&&e.st!=='climb'&&!e.down;
   const sensitive=feelsPain(e.T);
   if(grounded&&leg&&!e.T.boss){
     e.limp={side:part[1],time:a.full?4:2.6};
@@ -2609,6 +2612,8 @@ function hud(){
 // Boss encounters. Keep the queue alive between the three final assaults.
 let boulders=[],finalStage=0,stageDelay=0,stageSize=0;
 // Attach extra infantry to existing groups without shifting boss thresholds.
+// Plain arrows kill one at a time, so early crowds arrive slower and softer. Gone by wave 12.
+const earlyEase=()=>Math.min(1,Math.max(0,(12-S.wave)/7));
 const reinforcementRate=n=>n<11?0:n<16?.2:n<21?.35:n<26?.5:.65;
 function spawnGroup(count){
   const rate=reinforcementRate(S.wave);
@@ -2638,7 +2643,7 @@ function spawnStep(dt){
     const pair=toSpawn>1&&Math.random()<.3+S.wave*.03;
     spawnGroup(pair?2:1);
   }
-  spawnT=Math.max(.25,1.35-S.wave*.05)*(.5+Math.random());
+  spawnT=Math.max(.25,1.35-S.wave*.05)*(1+.4*earlyEase())*(.5+Math.random());
 }
 function soulPoint(e,id){
   const angle=clock*1.45+id*Math.PI*2/3;
@@ -2731,7 +2736,7 @@ function bossBar(){
   const scale=Math.min(1.5,UIS),w=440*scale;
   group.forEach((e,i)=>{
     const y=16+i*67*scale,x=Math.max((W-w)/2,18+356*hudScale());
-    const hint=e.kneel>0?'跪倒！瞄準頭部':e.commanding?'命中頭部，解除加速':e.k==='boss'?'射腿使牠跪倒':e.souls?(e.souls.length?'擊碎魂火 × '+e.souls.length:'護盾已破'):'射碎巨石，射腿使牠跪倒';
+    const hint=e.kneel>0?'跪倒！瞄準頭部':e.commanding?'命中頭部，解除加速':e.k==='boss'?(canPunch()?'射腿使牠跪倒':'瞄準頭部'):e.souls?(e.souls.length?'擊碎魂火 × '+e.souls.length:'護盾已破'):canPunch()?'射碎巨石，射腿使牠跪倒':'射碎飛來的巨石';
     const prefix=S.wave===FINALE?finalStage+' / 3　':'';
     ctx.fillStyle='rgba(40,25,20,.91)';ctx.strokeStyle='#d0a365';ctx.lineWidth=2;
     ctx.beginPath();ctx.roundRect(x,y,w,59*scale,7);ctx.fill();ctx.stroke();
@@ -2806,7 +2811,7 @@ function draw(){
   if(banner){ctx.globalAlpha=Math.min(1,banner.life);ctx.textAlign='center';txt(banner.t,W/2,200+DY*.6,60,'#f4ead2');ctx.globalAlpha=1}
   if(!intro&&!inBreak&&S.wave===1&&S.kills===0&&!aim.on){ctx.textAlign='center';ctx.globalAlpha=.65+.3*Math.sin(clock*3);
     const drag=TOUCH&&dragAim;
-    txt(drag?'向右拖拉瞄準，金光亮起時放開':'按住瞄準，金光亮起時放開可強力貫穿',W/2,290+DY*.6,22,'#f4ead2');
+    txt(drag?'向右拖拉瞄準，金光亮起時放開':'按住瞄準，金光亮起時放開傷害更高',W/2,290+DY*.6,22,'#f4ead2');
     if(drag){
       const u=Math.min(1,clock%2.4/1.3),x=W/2-50,y=350+DY*.6,fx=x+130*u,fy=y+22*u;
       ctx.globalAlpha=clock%2.4<1.9?.9:.3;drawDrag(x,y,fx,fy,u>.1);
@@ -2824,7 +2829,7 @@ const PATHS={
 };
 const SLOTS={bow:'弓',quiver:'箭袋',wrist:'護腕',cape:'披風'};
 const LEGENDS={
-  giant:{slot:'bow',name:'巨人獵殺者',color:'#fcc273',desc:'直接命中擊退量變為 3 倍，擊殺時拋得更遠。'},
+  giant:{slot:'bow',name:'巨人獵殺者',color:'#fcc273',desc:'箭矢帶有 3 倍擊退力，並能打斷動作，擊殺時拋得更遠。'},
   phoenix:{slot:'bow',name:'鳳凰之弓',color:'#ff7547',desc:'每 5 發有一發化為巨型火焰箭，直擊加倍並引爆。'},
   thunder:{slot:'quiver',name:'雷鳴箭袋',color:'#79dbff',desc:'每箭首次命中人形敵人時，閃電跳向最多 3 名附近敵人。'},
   ghost:{slot:'quiver',name:'幽靈箭袋',color:'#bb9aff',desc:'箭矢穿過手持盾牌，直接瞄準盾後的身體。'},
@@ -3143,6 +3148,7 @@ function shotDamage(level=S.dmgLvl){
   return baseArrowDamage()*(1+.05*(S.mythic||0))*curW().dmg*(1+.1*HS('dmg')+.05*HS('base'))*(S.relic==='bow'?1.2:1)*(1+.15*CU('iron'))*(1+.15*level)*(1+.35*PK('heavy'))*(hasSup('forge')?1.1:1);
 }
 const skillDelay=(k,l)=>SK[k].cd(l)*(PK('focus')?.75:1)*(1-.15*CU('haste'));
+const canPunch=()=>!!(PK('punch')||wearing('giant')||activePath('armor'));
 function release(){if(!aim.on)return;aim.on=false;
   if(aim.drag){if(!aim.drag.armed)return;settleDrag(aim.drag)}
   if(over||paused||playerCd>0)return;
@@ -3157,9 +3163,11 @@ function release(){if(!aim.on)return;aim.on=false;
   for(let q=0;q<n;q++){const d=(q-(n-1)/2+skew)*(Mu&&S.sk.multi===5?.038:.06),cr=Math.random()<.04*HS('crit')+.1*CU('dark')+(curW().crit||0),Wk=phoenix?'blast':kind==='normal'&&curW().boom?'blast':kind==='normal'&&curW().xb?'bolt':kind;fire(o.x,o.y,Math.cos(a+d)*sp,Math.sin(a+d)*sp,dmg*(cr?2:1),'p',Wk,P?2+S.sk.pierce:(curW().pierce||null));{const ar=arrows[arrows.length-1];if(shot){
       ar.full=shot.full;ar.perfect=shot.perfect;
       ar.dmg*=1+.2*shot.pull**2+(shot.perfect?.3:0);
-      // Keep the timing reward on top of weapon and skill penetration.
-      ar.pierce+=shot.perfect?2:shot.full?1:0;
+      // A plain arrow stops in its first target. Punching through is a blessing.
+      if(PK('drill'))ar.pierce+=shot.perfect?2:shot.full?1:0;
     }
+    // Without this an arrow wounds but never pushes, stops or pins.
+    ar.punch=canPunch();
     ar.giant=giant;ar.phoenix=phoenix;ar.precise=activePath('heart');
     ar.force=(giant?2:1)*(wearing('giant')?3:1);
     ar.lightning=wearing('thunder');ar.ghost=wearing('ghost');
@@ -3192,6 +3200,8 @@ function themeOf(n){if(n%5===0)return 'boss';if(n<3)return 'plain';const h=Math.
 let theme='plain',rainD=[],bats=[],rocks=[],victory=false,endless=false,cardOpen=false,cardChoices=[],rerolls=0,balCd=2,catCd=3,catArm=0,balRec=0,balAng=Math.PI+.1,supLayer=null;
 const PK=k=>(S.perks&&S.perks[k])||0;
 const PERKS={
+  punch:{n:'重擊',d:'你的箭能擊退怪物並打斷動作，滿弓射腿可釘住步兵、累積後讓巨怪跪倒',max:1,c:'擊'},
+  drill:{n:'穿甲箭頭',d:'滿弓多貫穿 1 隻怪物，完美放箭多貫穿 2 隻',max:1,c:'穿'},
   vamp:{n:'吸血之箭',d:'任何爆頭都讓城牆回復 3 點',max:1,c:'血'},
   wild:{n:'野火',d:'燃燒會延燒到身旁的怪物',max:1,c:'焰'},
   snipe:{n:'神射手',d:'夥伴每第 5 箭傷害加倍',max:1,c:'準'},
@@ -3741,14 +3751,14 @@ function hitWargs(a){for(const g of wargs){if(g.st==='dead'||(a.hit&&a.hit.has(g
     if(a.owner==='p')detonateArrow(a,g);
     if(riderHit){g.rider=false;g.flinch=.3;spawn('runner');const e=enemies[enemies.length-1];if(e&&e.k==='runner'){e.x=g.x+4;e.cy=46;e.R=rig(e.keys,e.x,GROUND-46,enemyPose(e),e.T.k,1,e.miss);kill(e,a,'torso')}texts.push({x:a.x,y:a.y-20,t:'射落騎手！',life:1,c:'#ffd166',s:20})}
     else{
-      const strong=a.full||a.giant||a.kind==='bolt'||a.kind==='blast',player=a.owner==='p';
+      const strong=a.kind==='blast'||a.punch&&(a.full||a.giant||a.kind==='bolt'),player=a.owner==='p';
       if(!(a.pierce>0)&&!leg){
         const o=wargBody(g),c=Math.cos(o.a),s=Math.sin(o.a),dx=a.x-o.x,dy=a.y-o.y;
         g.stuck.push({...embed(a),lx:dx*c+dy*s,ly:dy*c-dx*s,ang:Math.atan2(a.vy,a.vx)-o.a});if(g.stuck.length>8)g.stuck.shift();
       }
       hurtWarg(g,a.dmg*(head?2:1),a.owner,a.vx);
       if(player&&g.st!=='dead'){
-        g.slowT=1.1;if(strong)combatSound('drive','p',.8);else combatSound('yelp','p',.6);
+        if(a.punch)g.slowT=1.1;if(strong)combatSound('drive','p',.8);else combatSound('yelp','p',.6);
         impact(head?'head':strong?'drive':'hit',Math.atan2(a.vy,a.vx));
         if(strong&&!a.secondary&&(leg||head))tripWarg(g);
       }

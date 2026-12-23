@@ -39,6 +39,10 @@ window.simBuilds=()=>{
     Object.assign(aim,{on:true,x:750,y:GROUND-35,t0:performance.now()-heroDraw()-45});
     release();draw();return arrows[0];
   };
+  const gear=S.kit,path=hero().path;S.perks={};S.kit={owned:[],slots:{}};hero().path=null;hero().st={...hero().st,armor:0,chain:0,heart:0};
+  let plain=shoot(1);check(plain.full&&plain.perfect&&!plain.pierce&&!plain.punch,'plain arrow');
+  S.perks={drill:1,punch:1};plain=shoot(1);check(plain.pierce===2&&plain.punch,'blessed arrow');
+  S.perks={};S.kit=gear;hero().path=path;Object.assign(hero().st,{armor:1,chain:1,heart:1});
   shoot(4);check(arrows.length===11,'rain');
   hero().path='armor';const heavy=shoot(1);
   check(heavy.giant&&heavy.force===6,'heavy');
@@ -91,7 +95,18 @@ window.simReactions=()=>{
   metrics={shots:0,arrows:0,power:0,blast:0,splash:0};
   startWave();
   const check=(ok,label)=>{if(!ok)throw Error(label)};
-  const arrow={owner:'p',vx:-1100,vy:90,dmg:5,kind:'normal',st:'fly'};
+  const arrow={owner:'p',vx:-1100,vy:90,dmg:5,kind:'normal',st:'fly',punch:true};
+  // Plain arrows, even at full draw, wound without stopping or pushing anyone.
+  for(const kind of ['grunt','zombie','skel','brute'])for(const part of ['torso','head','sF']){
+    enemies=[];toSpawn=1;spawnT=99;const roll=Math.random;Math.random=()=>.99;spawn(kind);const e=enemies[0];e.x=700;e.hp=e.max=9999;e.sidearm=e.gear=null;update(1/60);
+    let from=e.x;for(let i=0;i<30;i++)update(1/60);const free=e.x-from;from=e.x;const hp=e.hp;
+    const a={...arrow,punch:false,full:true,perfect:true,pierce:0,x:e.x,y:GROUND-20};
+    hitEnemy(a,e,part,100,100);hitEnemy({...a,st:'fly',owner:0},e,part,100,100);
+    check(a.st==='gone'&&e.hp<hp&&!e.kb&&!e.pin&&!e.stagger&&!e.legWear,'plain arrow '+kind+' '+part);
+    for(let i=0;i<30;i++)update(1/60);Math.random=roll;
+    check(Math.abs(e.x-from-free)<free*.05,'keeps walking '+kind+' '+part+' '+free+' '+(e.x-from));
+  }
+  enemies=[];
   const group=['grunt','zombie','skel','shield'].map((kind,i)=>{
     spawn(kind);
     const e=enemies.at(-1);e.x=780+i*90;return e;
@@ -138,6 +153,8 @@ window.simReactions=()=>{
   check(!armored.gear.torso&&debris.some(d=>d.slot==='torso'),'plate breaks');
   const guard=group[3];
   const shieldHit=opts=>hitShield({...arrow,x:guard.sh.x,y:guard.sh.y,...opts},guard);
+  shieldHit({full:true,pierce:0});check(guard.shield.hp===4,'full draw wears shield');
+  shieldHit({perfect:true,full:true,pierce:0});check(guard.shield.hp===1,'perfect wears shield');guard.shield.hp=6;
   shieldHit({full:true,pierce:1});
   check(guard.shield.hp===3,'shield cracks');
   shieldHit({kind:'pierce',pierce:3});
