@@ -28,7 +28,9 @@
 | 射箭、瞄準、命中、受擊、技能、專精 | [docs/combat.md](docs/combat.md) |
 | 波次、怪物、首領、城堡、夥伴、存檔 | [docs/content.md](docs/content.md) |
 | 角色繪製、骨架、場景、聲音、配樂 | [docs/art-audio.md](docs/art-audio.md) |
-| 程式架構、座標、測試細節、待辦 | [DEVNOTES.md](DEVNOTES.md) |
+| 產品定位、範圍、MVP 現況 | [PROJECT_SPEC.md](PROJECT_SPEC.md) |
+| 開發順序、驗收條件、待辦 | [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) |
+| 程式架構、座標、測試細節 | [DEVNOTES.md](DEVNOTES.md) |
 | 為什麼這樣設計、下一步提案 | [DESIGN.md](DESIGN.md) |
 | 玩家看到的規則 | [README.md](README.md) |
 | 舊紀錄，平常不用讀 | [docs/archive.md](docs/archive.md) |
