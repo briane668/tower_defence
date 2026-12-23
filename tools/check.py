@@ -9,9 +9,9 @@ import subprocess
 import sys
 
 SIM = Path(__file__).resolve().parent / "sim.py"
-CHECKS = [["--reactions"], ["--touch"], ["--builds"], ["--progression"]]
+CHECKS = [["--reactions"], ["--touch"], ["--builds"], ["--progression"], ["--flow"]]
 if "--quick" not in sys.argv:
-    CHECKS.append(["--waves", "30"])
+    CHECKS += [["--waves", "30"], ["--waves", "15", "--guided"]]
 
 runs = [(c, subprocess.Popen([sys.executable, "-B", str(SIM), *c], text=True,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)) for c in CHECKS]

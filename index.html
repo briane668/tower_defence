@@ -151,6 +151,7 @@ button{touch-action:manipulation}
 #over .ovc h2{color:#5a1a10;text-shadow:none}#over .ovc p{color:#3a2a1a}
 .ost{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 12px}.ost span{background:rgba(110,76,45,.14);border-radius:3px;padding:6px;font-size:13px}.ost b{display:block;font-size:20px;color:#8a3d15}
 .ogl{font:900 18px "Noto Serif TC",serif;color:#a87a20!important}
+@media(max-height:560px){#over{padding:6px;overflow:auto}.ovc{padding:8px 16px;max-width:min(680px,96vw)}#over .ovc h2{font-size:28px;margin-bottom:4px}#over .ovc p{margin-bottom:8px;font-size:14px;line-height:1.4}.ost{grid-template-columns:repeat(6,1fr);margin-bottom:8px}.ost span{padding:4px 2px}.ost b{font-size:17px}#over .btn{padding:8px 14px;min-height:44px}#over .opts{margin-top:0}}
 .mp{border:9px solid transparent!important;border-image:url(wood.jpg) 60 round!important;background:radial-gradient(ellipse at 50% 30%,#f3e8cb,#e2d2a8 75%,#d3bf8f)!important}
 .mt{background:linear-gradient(rgba(60,38,18,.92),rgba(40,24,10,.95)),url(wood.jpg) center/400px!important;border-bottom:3px solid #24170d!important}
 .mt .mg{color:#f4ead2!important}.mt .mg b{color:#ffd166!important}
@@ -1314,7 +1315,7 @@ function startWave(){
   for(const c of comps)c.cd=Math.min(c.cd,.5);
   S.wave++;inBreak=false;theme=themeOf(S.wave);rainD=[];const P=nightPlan(S.wave);spawnQ=P.q;bossQ=P.boss;toSpawn=spawnQ.length;stageSize=Math.ceil(toSpawn/4);spawnT=.6;bossPending=bossQ.length>0;
   banner=S.wave===1?null:{t:'第 '+S.wave+' 波'+(THEMES[theme]?'・'+THEMES[theme]:''),life:2.6};
-  if(S.wave>NIGHTS)banner={t:'無盡 '+(S.wave-NIGHTS)+' · '+raid(S.wave).name+(bossPending?' · 雙首領':''),life:2.6};
+  if(S.wave>FINALE)banner={t:'無盡 '+(S.wave-FINALE)+' · '+raid(S.wave).name+(bossPending?' · 雙首領':''),life:2.6};
   S.seen=S.seen||[];const nw=[...new Set([...spawnQ,...bossQ])].filter(k=>!S.seen.includes(k));
   if(nw.length&&S.wave>2){texts.push({x:W/2,y:340+DY*.6,t:'新敵人：'+nw.map(k=>MNAME[k]||k).join('、'),life:3.2,c:'#ffd166',s:22});S.seen.push(...nw)}
 }
@@ -1336,7 +1337,7 @@ function fieldView(){
   return {z,x:(W-110)*(1-1/z),y:H-H/z};
 }
 function spawn(type,reserve=false){
-  const k=type||pickType();if(k==='bat'){spawnBat();return}if(k==='warg'){spawnWarg();return}if(k==='ram'){spawnRam();return}if(k==='mound'){spawnMound();return}const T=TYPES[k],m=(1+.13*(S.wave-1)+.011*(S.wave-1)*(S.wave-1)+(S.wave>15?.02*(S.wave-15)*(S.wave-15):0)+(S.wave>30?.12*(S.wave-30):0)+(T.boss?.2*(S.wave/5-1):0))*(T.boss&&S.wave===NIGHTS?2:1)*(1+.25*CU('iron'))*(T.boss?1+.4*CU('tyrant'):1);
+  const k=type||pickType();if(k==='bat'){spawnBat();return}if(k==='warg'){spawnWarg();return}if(k==='ram'){spawnRam();return}if(k==='mound'){spawnMound();return}const T=TYPES[k],m=(1+.13*(S.wave-1)+.011*(S.wave-1)*(S.wave-1)+(S.wave>15?.02*(S.wave-15)*(S.wave-15):0)+(S.wave>30?.12*(S.wave-30):0)+(T.boss?.2*(S.wave/5-1):0))*(T.boss&&(S.wave===FINALE||S.wave===NIGHTS&&!endless)?2:1)*(1+.25*CU('iron'))*(T.boss?1+.4*CU('tyrant'):1);
   const e={k,T,keys:KEYS2[k],x:fieldView().x-40-Math.random()*50,hp:T.hp*m,max:T.hp*m,spd:T.spd*(.85+Math.random()*.3)*(theme==='orc'?1.15:1)*(PK('greed')?1.15:1)*(1+.12*CU('haste')),st:'walk',at:Math.random(),flash:0,kb:0,ph:Math.random()*6,stuck:[],miss:new Set(),bleed:[],R:null,cy:0,burn:0,burnD:0,lhp:{},kbRes:T.boss||T.ogre?.12:T.k>=.06?.4:1};
   if(k==='grunt'||k==='runner'){
     const v=Math.floor(Math.random()*3),scale=[.93,1,1.11][v];
@@ -1662,7 +1663,7 @@ function kill(e,a,inst){
   if(e.k==='brute')shake=.22;
   if(e.T.boss){
     boss=enemies.find(o=>o.T.boss&&!o.gone)||null;
-    if(S.wave===NIGHTS&&bossPending)stageDelay=2.6;
+    if(S.wave===FINALE&&bossPending)stageDelay=2.6;
     shake=.5;banner={t:MNAME[e.k]+'已倒下',life:2.1};
   }
   if(typeof a.owner==='number'&&Math.random()<.4&&!bubbles.some(b=>b.i===a.owner))bubbles.push({i:a.owner,t:LINES[Math.random()*LINES.length|0],life:1.5});
@@ -1900,7 +1901,7 @@ function update(dt){
   bossUpdate(dt,alive);
   if(toSpawn>0||bossPending)spawnStep(dt);
   else if(!alive.length&&!boulders.length&&!bats.some(b=>b.st!=='dead')&&!rams.some(r=>r.st!=='dead')&&!mounds.length&&!reforms.length&&!wargs.some(g=>g.st!=='dead')&&!inBreak){inBreak=true;nextAuto=S.wave?Math.max(10,25-12*CU('sleepless')):30;if(S.wave){banner=null;S.gold+=5+S.wave*2;theme='plain';nightEnd()}}
-  if(inBreak&&!cardOpen&&!over&&(expertMode||S.wave>=13)){nextAuto-=dt/ts;if(nextAuto<=0)startWave()}
+  if(inBreak&&!cardOpen&&!over&&(expertMode||S.wave>=NIGHTS)){nextAuto-=dt/ts;if(nextAuto<=0)startWave()}
   siegeUpdate(dt,alive);batsUpdate(dt);ramsUpdate(dt);moundsUpdate(dt);nightUpdate(dt);bonesUpdate(dt);wargsUpdate(dt);
   if(dropT>=0){dropT+=dt;if(!dropDust&&dropT>.27){dropDust=true;shake=.15;const y=GROUND-BASE-dropF*FH;
       for(let i=0;i<26;i++)parts.push({x:TX-6+Math.random()*(TW+12),y,vx:(Math.random()-.5)*220,vy:-Math.random()*120,life:.7,c:'#a8987a',s:3+Math.random()*3,dust:1})}
@@ -2589,7 +2590,7 @@ function hud(){
   ctx.textAlign='left';ctx.font='700 13px "Noto Serif TC",serif';ctx.fillStyle='rgba(30,20,10,.8)';ctx.fillText('城牆 '+Math.ceil(S.hp)+' / '+S.maxHp,w+11,10);ctx.fillStyle='#f4ead2';ctx.fillText('城牆 '+Math.ceil(S.hp)+' / '+S.maxHp,w+10,9);
   ctx.beginPath();ctx.arc(8,30,7,0,7);ctx.fillStyle='#e8b43a';ctx.fill();ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#fff1b0';ctx.fillRect(5,26,2,5);
   ctx.font='700 17px Cinzel,"Noto Serif TC",serif';ctx.lineJoin='round';ctx.strokeStyle='rgba(30,20,10,.75)';ctx.lineWidth=3;ctx.strokeText(String(S.gold),22,36);ctx.fillStyle='#f6dc8a';ctx.fillText(String(S.gold),22,36);
-  const gw=ctx.measureText(String(S.gold)).width;ctx.font='700 13px "Noto Serif TC",serif';const wt='第 '+Math.max(1,S.wave)+(endless?'':' / '+NIGHTS)+' 波'+(THEMES[theme]&&!inBreak?'・'+THEMES[theme]:'')+(unlocked(9)?'　主角 Lv '+hero().lv:'');ctx.strokeText(wt,22+gw+16,35);ctx.fillStyle='#e8dcc0';ctx.fillText(wt,22+gw+16,35);
+  const gw=ctx.measureText(String(S.gold)).width;ctx.font='700 13px "Noto Serif TC",serif';const wt='第 '+Math.max(1,S.wave)+(S.wave>FINALE?'':' / '+(endless?FINALE:NIGHTS))+' 波'+(THEMES[theme]&&!inBreak?'・'+THEMES[theme]:'')+(unlocked(9)?'　主角 Lv '+hero().lv:'');ctx.strokeText(wt,22+gw+16,35);ctx.fillStyle='#e8dcc0';ctx.fillText(wt,22+gw+16,35);
   let x=10;for(const k of Object.keys(SK)){const L=S.sk[k];if(!L)continue;const cd=skCd[k]/skillDelay(k,L),y=62;
     ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fillStyle=cd>0?'rgba(40,28,16,.8)':'rgba(110,60,20,.9)';ctx.fill();
     if(cd>0){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,13,-Math.PI/2,-Math.PI/2+Math.PI*2*cd);ctx.closePath();ctx.fillStyle='rgba(0,0,0,.55)';ctx.fill()}
@@ -2618,7 +2619,7 @@ function spawnStep(dt){
   if(stageDelay>0){stageDelay-=dt;return}
   spawnT-=dt;
   if(spawnT>0)return;
-  const finale=S.wave===NIGHTS;
+  const finale=S.wave===FINALE;
   if(bossPending&&toSpawn<=(finale?stageSize*(3-finalStage):3)){
     if(finale&&enemies.some(e=>e.T.boss&&!e.gone))return;
     const type=bossQ.shift();
@@ -2726,7 +2727,7 @@ function bossBar(){
   group.forEach((e,i)=>{
     const y=16+i*67*scale,x=Math.max((W-w)/2,18+356*hudScale());
     const hint=e.kneel>0?'跪倒！瞄準頭部':e.commanding?'命中頭部，解除加速':e.k==='boss'?'射腿使牠跪倒':e.souls?(e.souls.length?'擊碎魂火 × '+e.souls.length:'護盾已破'):'射碎巨石，射腿使牠跪倒';
-    const prefix=S.wave===NIGHTS?finalStage+' / 3　':'';
+    const prefix=S.wave===FINALE?finalStage+' / 3　':'';
     ctx.fillStyle='rgba(40,25,20,.91)';ctx.strokeStyle='#d0a365';ctx.lineWidth=2;
     ctx.beginPath();ctx.roundRect(x,y,w,59*scale,7);ctx.fill();ctx.stroke();
     ctx.font='900 '+18*scale+'px "Noto Serif TC",serif';ctx.fillStyle='#ffe4ac';
@@ -2752,7 +2753,7 @@ function draw(){
     ctx.drawImage(BGI.bg_ground,0,GROUND-35,850,199);ctx.restore();
   }
   ctx.save();ctx.translate(0,view.y*.55);clouds();ctx.restore();
-  if(S.wave===NIGHTS&&finalStage&&!inBreak&&!over){
+  if(S.wave===FINALE&&finalStage&&!inBreak&&!over){
     const sky=ctx.createLinearGradient(0,0,0,GROUND);
     sky.addColorStop(0,['','#243261','#874c29','#9e2b22'][finalStage]);
     sky.addColorStop(1,'rgba(255,187,97,0)');
@@ -3180,7 +3181,7 @@ addEventListener('keydown',ev=>{if(/INPUT|SELECT|TEXTAREA/.test(ev.target.tagNam
   if(ev.key==='Enter'&&canPrep()&&!paused&&!ev.target.closest('#brk button:focus')){ev.preventDefault();startWave()}});
 
 // ---------- campaign, perks, support tower, siege, bats, bombers ----------
-const NIGHTS=30;
+const NIGHTS=15,FINALE=30; // main campaign, then the optional extended one
 const THEMES={plain:'',fog:'濃霧',rain:'大雨',orc:'獸人突襲',bats:'蝠群',horde:'屍潮',boss:'首領來襲'};
 function themeOf(n){if(n%5===0)return 'boss';if(n<3)return 'plain';const h=Math.abs(Math.sin((n+1)*12.9898+(S.seed||0)*.0078233)*43758.5453)%1;return ['fog','orc','rain','bats','horde','plain','plain'][Math.floor(h*7)]}
 let theme='plain',rainD=[],bats=[],rocks=[],victory=false,endless=false,cardOpen=false,cardChoices=[],rerolls=0,balCd=2,catCd=3,catArm=0,balRec=0,balAng=Math.PI+.1,supLayer=null;
@@ -3342,12 +3343,12 @@ function drawRain(dt){if(theme!=='rain')return;if(rainD.length<140)for(let i=0;i
 function nightEnd(){
   if(hasSup('infirm'))S.hp=Math.min(S.maxHp,S.hp+S.maxHp*.2);
   if(hasSup('vault')){const it=Math.min(60,Math.floor(S.gold*.05));if(it>0){S.gold+=it;texts.push({x:W/2,y:280+DY*.6,t:'+'+it+' 金庫利息',life:2,c:'#f2c14e',s:20})}}
-  if(S.wave>=NIGHTS&&!endless){queueCards(['loot','finish']);return}
+  if(S.wave===FINALE||S.wave>=NIGHTS&&!endless){queueCards(['loot','finish']);return}
   if(CU('rust')){S.gold+=80*CU('rust');texts.push({x:W/2,y:310+DY*.6,t:'+'+(80*CU('rust'))+' 腐蝕的獎賞',life:2,c:'#f2c14e',s:18})}
   rerolls=(hasSup('chapel')?1:0)+ML('reroll');const q=[];
-  if(!S.relic&&unlocked(13))q.push('relic');
-  if(!expertMode&&S.wave<=12){
-    if(S.wave===5||S.wave===8||S.wave===10)q.push('bless');
+  if(!S.relic&&unlocked(7))q.push('relic');
+  if(!expertMode&&S.wave<NIGHTS){
+    if(S.wave===5||S.wave===8||S.wave===10||S.wave>=12)q.push('bless');
   }else{
     if(!q.length)q.push('bless');
     if(S.wave%5===0&&CU('tyrant'))q.push('bless');
@@ -3359,7 +3360,9 @@ function nightEnd(){
 }
 function finishCampaign(){
     victory=true;over=true;banner=null;texts.length=0;
-    $('overT').textContent='天亮了';$('overTxt').textContent='你守住了灰石鎮整整 '+NIGHTS+' 波，擊倒 '+S.kills+' 隻怪物。晨光照進河谷，鎮民從地窖走了出來。';
+    const all=S.wave>=FINALE;
+    $('overT').textContent=all?'長夜終結':'天亮了';$('overTxt').textContent='你守住了灰石鎮整整 '+S.wave+' 波，擊倒 '+S.kills+' 隻怪物。'+(all?'三位首領都已倒下，河谷重新亮起燈火。':'晨光照進河谷，鎮民從地窖走了出來。');
+    $('cont').textContent=all?'繼續無盡守城':'挑戰第 '+(NIGHTS+1)+'～'+FINALE+' 波';
     endRun(true);$('cont').hidden=false;$('over').classList.add('on');
 }
 
@@ -3808,8 +3811,9 @@ function rebuildAll(){syncComps();buildTower();S.maxHp=wallMax();S.hp=Math.min(S
 function newRun(){resetWorld();clearSave();S=fresh();S.gold+=40*ML('gold');hero().pts+=ML('hero');rebuildAll();S.hp=S.maxHp;inBreak=true;nextAuto=30;setMenu(false);runStart=Date.now();if(expertMode)queueCards(['relic']);else startWave()}
 function continueRun(){const d=loadSave();if(!d)return newRun();resetWorld();S=Object.assign(fresh(),d.S);endless=S.wave>=NIGHTS;rebuildAll();inBreak=true;nextAuto=30;setMenu(false);banner=S.wave===1?null:{t:'第 '+S.wave+' 波之後・繼續守城',life:2.2}}
 let runStart=Date.now();
-function runGlory(win){return S.wave*3+(S.bossKills||0)*10+(win?50:0)}
-function endRun(win){const g=runGlory(win);META.glory+=g;META.total+=g;META.runs++;if(win)META.wins++;META.best=Math.max(META.best,S.wave);lsSet(META_K,META);clearSave();
+function runGlory(win){return S.wave*3+(S.bossKills||0)*10+(win||S.won?50:0)}
+// Falling after a victory is still the same run, so pay only what was added since.
+function endRun(win){const all=runGlory(win),g=Math.max(0,all-(S.paid||0));META.glory+=g;META.total+=g;if(!S.paid)META.runs++;if(win&&!S.won)META.wins++;S.paid=all;if(win)S.won=true;META.best=Math.max(META.best,S.wave);lsSet(META_K,META);clearSave();
   const mins=Math.max(1,Math.round((Date.now()-runStart)/60000));
   $('overStats').innerHTML='<span>守住 <b>'+(win?S.wave:Math.max(0,S.wave-1))+'</b> 波</span><span>擊倒 <b>'+S.kills+'</b></span><span>首領 <b>'+(S.bossKills||0)+'</b></span><span>主角 <b>Lv '+hero().lv+'</b></span><span>城堡 <b>Lv '+(S.cLv||1)+'</b></span><span>約 <b>'+mins+'</b> 分鐘</span>';
   $('overGlory').textContent='+'+g+' 榮耀（共 '+META.glory+'）';}
@@ -3881,7 +3885,7 @@ function synthMusic(){
 function setMusic(on){musicOn=on;lsSet('shoucheng_music',on);if(mG)mG.gain.value=on?musicLevel/100:0;const b=$('mus');if(b)b.textContent=on?'音樂：開':'音樂：關'}
 
 // ---------- opening story ----------
-const STORY2=['北方的山脈崩塌那一夜，濃霧裡走出了不會死去的東西。','一個月之內，河谷的七座村莊，全都熄了燈。','灰石鎮，是最後一座還亮著火光的城鎮。','鎮民躲進地窖，城外只剩下一座孤零零的哨塔。','而你，是塔上唯一的弓手。','守住三十波攻勢，撐到援軍抵達。'];
+const STORY2=['北方的山脈崩塌那一夜，濃霧裡走出了不會死去的東西。','一個月之內，河谷的七座村莊，全都熄了燈。','灰石鎮，是最後一座還亮著火光的城鎮。','鎮民躲進地窖，城外只剩下一座孤零零的哨塔。','而你，是塔上唯一的弓手。','守住十五波攻勢，撐到援軍抵達。'];
 let storyI=-1,storyT=null,storyDone=null,introZT=1;
 function playStory(done){storyDone=done;storyI=0;$('intro').hidden=true;$('story').hidden=false;showStory()}
 function showStory(){if(storyI>=STORY2.length){endStory();return}$('storyTxt').innerHTML='<p>'+STORY2[storyI]+'</p>';introZT=1+storyI*.14;clearTimeout(storyT);storyT=setTimeout(()=>{storyI++;showStory()},3800)}
@@ -4042,22 +4046,22 @@ function ui(){restUi();if(paused){heroUi();wepUi()}$('menuBtn').classList.toggle
   setTxt('fixHint',S.hp>=S.maxHp?'耐久已滿':'耐久 '+Math.ceil(S.hp)+' → '+Math.ceil(Math.min(S.maxHp,S.hp+.3*S.maxHp)));
   setTxt('spikeDesc',S.spikeLv<3?'牆前木樁 Lv '+(S.spikeLv+1)+'：刺傷並拖慢怪物':'木樁已滿級（Lv 3）');
   const pct=(100*S.hp/S.maxHp).toFixed(1)+'%';if(shown.hp!==pct){shown.hp=pct;$('hpFill').style.width=pct}
-  const show=inBreak&&!over&&!intro&&!paused&&!cardOpen,nt=show?'迎戰第 '+(S.wave+1)+' 波'+(expertMode||S.wave>=13?'（'+Math.ceil(nextAuto)+'）':''):'';
+  const show=inBreak&&!over&&!intro&&!paused&&!cardOpen,nt=show?'迎戰第 '+(S.wave+1)+' 波'+(expertMode||S.wave>=NIGHTS?'（'+Math.ceil(nextAuto)+'）':''):'';
   if(shown.nb!==nt){
     shown.nb=nt;$('nextBtn').textContent=nt;$('brk').hidden=!show;
     const next=S.wave+1,scout=$('scout');
-    scout.hidden=next<=NIGHTS&&next%5!==0;
-    if(next>NIGHTS)scout.textContent=raid(next).name+(next%5===0?' · 雙首領':'');
+    scout.hidden=next<=FINALE&&next%5!==0;
+    if(next>FINALE)scout.textContent=raid(next).name+(next%5===0?' · 雙首領':'');
     else
-    if(!scout.hidden)scout.textContent=next===NIGHTS?'決戰 · 巫妖 → 食人魔王 → 獸人督軍':
+    if(!scout.hidden)scout.textContent=next===NIGHTS&&!endless?'最終決戰 · 巫妖':next===FINALE?'決戰 · 巫妖 → 食人魔王 → 獸人督軍':
       '斥候回報 · '+(WAVES[next]?.boss||['ogreking','boss']).map(k=>MNAME[k]).join('、');
   }
   const lk=!canPrep();if(shown.lk!==lk){shown.lk=lk;$('menu').classList.toggle('locked',lk);$('lockNote').hidden=!lk}
-  const sig=unlocked(13)+'|'+S.gold+'|'+S.crew.map((c,i)=>c.cls+c.lv+'.'+Math.floor(c.xp/xpNeed(c.lv)*20)+c.eq.w+c.eq.s+c.eq.r+(comps[i]&&comps[i].hurt>0?'h':'')).join(',')+S.dmgLvl;
+  const sig=unlocked(6)+'|'+S.gold+'|'+S.crew.map((c,i)=>c.cls+c.lv+'.'+Math.floor(c.xp/xpNeed(c.lv)*20)+c.eq.w+c.eq.s+c.eq.r+(comps[i]&&comps[i].hurt>0?'h':'')).join(',')+S.dmgLvl;
   if(shown.crew!==sig){shown.crew=sig;
     $('crew').innerHTML=S.crew.length?S.crew.map((c,i)=>{const st=cstat(i),C=st.C,h=comps[i]&&comps[i].hurt>0,need=xpNeed(c.lv),mx=c.lv>=MAXLV;
-      let promo='';if(unlocked(13)&&canPromote(c))promo='<div class="promo"><span>可以轉職，選一條路：</span>'+C.next.map(k=>'<button data-i="'+i+'" data-promo="'+k+'"><b>'+CLS[k].n+'</b><small>'+CLS_DESC[k]+'</small></button>').join('')+'</div>';
-      else if(unlocked(13)&&C.next)promo='<p class="hint">Lv '+PROMO_LV[C.t]+' 可轉職</p>';
+      let promo='';if(unlocked(6)&&canPromote(c))promo='<div class="promo"><span>可以轉職，選一條路：</span>'+C.next.map(k=>'<button data-i="'+i+'" data-promo="'+k+'"><b>'+CLS[k].n+'</b><small>'+CLS_DESC[k]+'</small></button>').join('')+'</div>';
+      else if(unlocked(6)&&C.next)promo='<p class="hint">Lv '+PROMO_LV[C.t]+' 可轉職</p>';
       return '<div class="cc"><div class="ch"><b>'+(i+1)+' 樓</b><span>'+C.n+' · Lv '+c.lv+(h?' · 受傷中':'')+'</span></div>'+
       '<div class="xp"><i style="width:'+(mx?100:Math.min(100,c.xp/need*100)).toFixed(1)+'%"></i></div><small class="xpt">'+(mx?'已達最高等級':'經驗 '+Math.floor(c.xp)+' / '+need)+'</small>'+
       '<div class="st"><span>威力 <b>'+st.dmg+'</b></span><span>射速 <b>'+(1/st.cd).toFixed(2)+'</b>/秒</span><span>精準射程 <b>'+Math.round(st.range)+'</b></span></div>'+

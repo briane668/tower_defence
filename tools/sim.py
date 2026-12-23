@@ -49,10 +49,10 @@ window.simBuilds=()=>{
   headEffects(arrows[1],{},true);check(arrows.length===3,'secondary');
   headEffects(shoot(6),{},true);check(focusTime>0,'focus');
   S.sk.multi=5;check(volleySize(true,false)===7,'multi evolution');
-  S.wave=30;nightEnd();pickCard(cardChoices[0]);
+  S.wave=15;nightEnd();pickCard(cardChoices[0]);
   check(victory&&S.mythic===1,'final reward');
   $('cont').click();botCards();saveGame();continueRun();
-  check(endless&&S.wave===30,'endless restore');
+  check(endless&&S.wave===15,'extended restore');
   return 'Build checks passed';
 };
 window.simProgress=()=>{
@@ -352,7 +352,61 @@ window.simTouch=()=>{
   check(hits/total>=.9,'reticle accuracy '+hits+'/'+total+' '+missed);
   return 'Touch checks passed, reticle '+hits+'/'+total+(missed.length?' ('+missed+')':'');
 };
-window.simStart=()=>{intro=false;$('intro').hidden=true;expertMode=true;newRun()};
+window.simFlow=()=>{
+  const check=(ok,label)=>{if(!ok)throw Error(label)},near=(a,b)=>Math.abs(a-b)<1e-6;
+  const keys=['wave','gold','floors','dmgLvl','kills','wallLv','spikeLv','cLv','bal','cat'];
+  const clean=label=>{
+    const f=fresh();for(const k of keys)check(S[k]===(k==='gold'?f.gold+40*ML('gold'):k==='wave'?(expertMode?0:1):f[k]),label+' '+k);
+    check(!S.crew.length&&!S.sup.length&&!S.relic&&!S.won&&!S.paid&&!Object.keys(S.perks).length&&!Object.keys(S.curse).length&&!Object.keys(S.sk).some(k=>S.sk[k]),label+' upgrades');
+    check(!kit().owned.length&&hero().lv===1&&near(S.hp,S.maxHp),label+' hero');
+    check(!enemies.length&&!arrows.length&&!over&&!victory&&!endless&&!$('over').classList.contains('on'),label+' field');
+  };
+  const dirty=()=>{
+    Object.assign(S,{wave:9,gold:900,dmgLvl:3,kills:80,perks:{heavy:2},curse:{iron:1},relic:'bow'});
+    S.sk.blast=3;hero().lv=12;equipLegend('phoenix');spawn('zombie');inBreak=false;
+  };
+  META={glory:0,total:0,lv:{},unl:[],best:0,runs:0,wins:0};
+  for(const expert of [true,false]){
+    expertMode=expert;newRun();botCards();dirty();S.hp=0;update(1/60);
+    check(over&&$('cont').hidden&&$('over').classList.contains('on')&&!loadSave(),'defeat');
+    $('again').click();clean('again '+expert);
+  }
+  dirty();S.hp=0;update(1/60);$('toTitle').click();
+  check(intro&&$('contBtn').hidden,'title after defeat');
+  intro=false;$('intro').hidden=true;
+  // First-run rewards through the campaign: relic early, no curses or events.
+  expertMode=false;newRun();
+  const seen={};
+  for(let w=1;w<15;w++){
+    S.wave=w;inBreak=true;nightEnd();seen[w]=[];
+    for(let n=0;cardOpen&&n<9;n++){seen[w].push(cardMode);pickCard(cardChoices[0])}
+  }
+  check(seen[6].includes('relic')&&unlocked(6),'relic after wave 6');
+  check(!Object.values(seen).flat().some(m=>m==='curse'||m==='event'),'no curse or event in campaign');
+  // Winning at 15 leads on to the extended campaign, paid once.
+  const runs=META.runs,wins=META.wins;S.bossKills=3;S.wave=15;META.glory=0;S.paid=0;
+  nightEnd();botCards();
+  check(victory&&META.glory===125&&META.wins===wins+1&&$('cont').textContent.includes('16～30'),'victory at 15');
+  $('cont').click();botCards();setMenu(false);inBreak=true;saveGame();continueRun();
+  check(endless&&!over&&S.won,'extended save');startWave();
+  check(S.wave===16&&spawnQ.length>20,'wave 16');
+  S.wave=18;S.hp=0;update(1/60);
+  check(META.glory===134&&META.runs===runs+1,'glory paid once '+META.glory);
+  // Saves written by the 30-wave version still open and play on.
+  for(const w of [5,14,20,30]){
+    const old=fresh();Object.assign(old,{wave:w,gold:300,relic:'bow',curse:{iron:1}});lsSet(SAVE_K,{S:old,t:0});
+    continueRun();check(S.wave===w&&S.gold===300&&endless===(w>=15)&&inBreak&&!over,'old save '+w);
+    startWave();check(S.wave===w+1&&spawnQ.length>5,'old save resumes '+w);
+  }
+  expertMode=false;S=fresh();S.wave=29;endless=true;inBreak=true;startWave();
+  check(bossQ.length===3,'last battle');S.bossKills=9;inBreak=true;nightEnd();botCards();
+  check(victory&&$('cont').textContent.includes('無盡'),'victory at 30');
+  return 'Flow checks passed';
+};
+window.simStart=guided=>{
+  intro=false;$('intro').hidden=true;expertMode=!guided;newRun();
+  if(guided){S.wave=0;inBreak=true;toSpawn=0;spawnQ=[];bossQ=[];bossPending=false}
+};
 window.simHasCards=()=>cardOpen;
 window.simPrepare=()=>{botCards();if(!S.wave)update(.01);else botShop();setMenu(false)};
 let metrics;
@@ -360,7 +414,7 @@ window.simWave=acc=>{
   if(!canPrep())throw Error('Expected preparation phase');
   metrics={shots:0,arrows:0,power:0,blast:0,splash:0};
   const result=botNight(acc);
-  if(S.wave===NIGHTS&&cardMode==='loot'&&cardOpen)botCards();
+  if((S.wave===NIGHTS||S.wave===FINALE)&&cardMode==='loot'&&cardOpen)botCards();
   return {...result,...metrics,victory,over,mastery:mastery(),loot:kit().owned.length,blastLv:S.sk.blast};
 };
 function release(){""",
@@ -386,6 +440,8 @@ def main():
     parser.add_argument("--progression", action="store_true", help="Check upgrade previews and reinforcement counts")
     parser.add_argument("--reactions", action="store_true", help="Check humanoid reactions instead of campaign waves")
     parser.add_argument("--touch", action="store_true", help="Check drag aiming and pointer handling")
+    parser.add_argument("--flow", action="store_true", help="Check defeat, restart, victory and old saves")
+    parser.add_argument("--guided", action="store_true", help="Play waves with first-run guidance instead of everything unlocked")
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--waves", type=int, choices=range(1, 41), default=30)
     parser.add_argument("--matter", type=Path, default=next(
@@ -419,11 +475,12 @@ def main():
             page.wait_for_function("window.simReady && simReady()", timeout=20000)
         except Exception:
             raise RuntimeError(errors or "Page did not finish loading")
-        page.evaluate("simStart()")
-        page.wait_for_function("simHasCards()")
-        if args.builds or args.reactions or args.progression or args.touch:
+        page.evaluate("guided=>simStart(guided)", args.guided)
+        if not args.guided:
+            page.wait_for_function("simHasCards()")
+        if args.flow or args.builds or args.reactions or args.progression or args.touch:
             page.evaluate("simPrepare()")
-            print(page.evaluate("simBuilds()" if args.builds else "simProgress()" if args.progression else "simTouch()" if args.touch else "simReactions()"))
+            print(page.evaluate("simFlow()" if args.flow else "simBuilds()" if args.builds else "simProgress()" if args.progression else "simTouch()" if args.touch else "simReactions()"))
             if errors:
                 raise RuntimeError(errors)
             browser.close()
