@@ -1016,14 +1016,12 @@ function inkPart(key,face='',variant=''){
         if(!dead)oval(x+3,y+1,5,3.4,glow);
       }
       if(main){
-        // A weathered ranger: long dark hair, stubble, eyes lost under the brow.
-        path('M38 24L82 24 84 42 93 57 86 62 86 72 79 88 60 93 42 78Z','#c2946d');
-        path('M50 62Q66 74 87 66L86 73 79 88 60 93 42 80Z','#6e5140',null);
-        path('M73 72L85 71',null,'#3b2a24',4);
-        path('M60 38L86 38 84 49 66 50Z','#4b3329',null);
-        path('M58 38L87 40',null,'#2a1e1b',5);
-        path('M10 97Q1 62 9 34Q20 4 54 4Q82 5 88 27L79 33 70 24Q64 42 56 52L60 70 50 84 53 97 38 90 27 98Z','#32241f');
-        path('M24 26Q42 12 64 15M16 48Q18 70 22 86M36 38Q30 62 38 82M50 30Q44 48 46 66',null,'#67503f',4);
+        // A plain round head under long dark hair. The box is not square, so correct each axis.
+        const d=Math.min(p.w,p.h)*.41,rx=100*d/p.w,ry=100*d/p.h,cx=54,cy=52;
+        const X=t=>cx+rx*t,Y=t=>cy+ry*t,at=(x,y)=>X(x)+' '+Y(y);
+        oval(cx,cy,rx+3,ry+3,dark);oval(cx,cy,rx-2,ry-2,'#c99a72');
+        path('M'+at(.72,-.7)+'Q'+at(.3,-1.16)+' '+at(-.2,-1.08)+'Q'+at(-1.12,-.95)+' '+at(-1.1,.1)+'L'+at(-1.08,1.12)+' '+at(-.6,.98)+' '+at(-.25,1.1)+'Q'+at(-.3,.5)+' '+at(-.12,.1)+'Q'+at(.12,-.45)+' '+at(.72,-.7)+'Z','#32241f');
+        path('M'+at(-.75,-.45)+'Q'+at(-.4,-.85)+' '+at(.1,-.85)+'M'+at(-.8,.1)+'L'+at(-.72,.75)+'M'+at(-.42,-.2)+'L'+at(-.5,.6),null,'#67503f',4);
       }else if(friend){
         // The hood keeps the face in shadow. Only the jaw catches a little light.
         path('M24 84L30 30 84 28 91 56 80 88 54 96Z','#241c22');
