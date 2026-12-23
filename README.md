@@ -133,3 +133,6 @@ python3 -m http.server 8000
 - `tools/peek.py`、`tools/check.py`、`tools/deploy.sh`：查程式、跑全部測試、部署
 - [CLAUDE.md](CLAUDE.md)：開發規則與文件索引，AI 開發工具會自動讀取
 - [開發筆記](DEVNOTES.md)與 [docs/](docs/)：架構、測試、戰鬥、內容與美術細節
+
+## 新原型：築城（2.5D）
+[開啟築城原型](https://briane668.github.io/tower_defence/fortress/)。斜俯視的寫實中世紀守城：白天蓋城牆、角塔和城門機關並雇兵，敵襲時你在城門塔上親手射箭，守住內院的城旗。存檔和本遊戲分開。

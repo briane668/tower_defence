@@ -28,6 +28,7 @@
 | 射箭、瞄準、命中、受擊、技能、專精 | [docs/combat.md](docs/combat.md) |
 | 波次、怪物、首領、城堡、夥伴、存檔 | [docs/content.md](docs/content.md) |
 | 角色繪製、骨架、場景、聲音、配樂 | [docs/art-audio.md](docs/art-audio.md) |
+| 2.5D 築城原型（`fortress/`，獨立頁面） | [docs/fortress.md](docs/fortress.md) |
 | 產品定位、範圍、MVP 現況 | [PROJECT_SPEC.md](PROJECT_SPEC.md) |
 | 開發順序、驗收條件、待辦 | [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) |
 | 程式架構、座標、測試細節 | [DEVNOTES.md](DEVNOTES.md) |
@@ -52,6 +53,7 @@
    | 只改文件或說明 | 不跑 |
    | 小改文字、顏色、數值 | 提交前跑一次 `python3 tools/check.py --quick`（不含整場戰役） |
    | 改到射箭、命中、怪物、波次、存檔 | 提交前跑一次 `python3 tools/check.py` |
+   | 只改 `fortress/` | 提交前跑一次 `node tools/fortress_check.js` |
    | 更新線上版之前 | 跑一次完整測試，剛跑過且沒再改就不重跑 |
 
 2. 有跑的測試要全部 PASS 才能提交。新行為要在 `tools/sim.py` 加檢查。
