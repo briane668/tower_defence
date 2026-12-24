@@ -347,7 +347,7 @@ window.simTouch=()=>{
     check(near(Math.atan2(arrows[0].vy,arrows[0].vx),want),'direct angle '+kind);
   }
   // The held mark must be the part that is really struck, on moving targets too.
-  dragAim=true;S.wave=12;const random=Math.random;let hits=0,total=0;const missed=[];
+  dragAim=true;S.wave=15;camZ=null;const random=Math.random;let hits=0,total=0;const missed=[];
   for(const kind of ['zombie','grunt','skel','brute','ogre'])for(const part of ['head','torso','leg'])for(const x of [420,560,700,840,980]){
     enemies=[];arrows=[];rags=[];playerCd=0;Math.random=()=>.6;
     spawn(kind);const e=enemies[0];Object.assign(e,{x,hp:9999,max:9999,sidearm:null,gear:null});update(1/60);draw();
@@ -417,6 +417,13 @@ window.simFlow=()=>{
     continueRun();check(S.wave===w&&S.gold===300&&endless===(w>=15)&&inBreak&&!over,'old save '+w);
     startWave();check(S.wave===w+1&&spawnQ.length>5,'old save resumes '+w);
   }
+  // The field widens step by step, and a shorter one never gives less time to react.
+  S=fresh();rebuildAll();endless=inBreak=false;let last=9;
+  for(let w=1;w<=15;w++){
+    S.wave=w;const z=fieldView().z;check(z<last&&last-z<(w>1?.09:9),'gradual view '+w);last=z;check(marchPace()<=1&&marchPace()>.6,'pace '+w+' '+marchPace());
+  }
+  check(last===1,'full view at 15');
+  S.wave=1;camZ=2;S.wave=2;moveCamera(1/60);check(camZ<2&&camZ>1.99,'camera glides');camZ=null;
   expertMode=false;S=fresh();S.wave=29;endless=true;inBreak=true;startWave();
   check(bossQ.length===3,'last battle');S.bossKills=9;inBreak=true;nightEnd();botCards();
   check(victory&&$('cont').textContent.includes('無盡'),'victory at 30');
