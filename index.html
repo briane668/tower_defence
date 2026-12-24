@@ -93,7 +93,6 @@ button{touch-action:manipulation}
 #menu summary{cursor:pointer;font-weight:900;padding:9px 0}
 #menu details{border-top:1px solid #a88c60;margin-top:10px}
 
-#musicLevel{accent-color:#934426;min-width:140px;vertical-align:middle}
 .menuBtn{width:40px;height:40px;background:#eddbb6;box-shadow:0 2px 0 #533824}
 .brk[hidden]{display:none}.brk .btn{font-size:17px;box-shadow:0 4px 0 #24170d;text-align:center;padding:10px 20px;font-weight:900}
 .hh{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;margin:4px 0 6px}.hh span{font-size:15px}.hh em{font-style:normal;font-weight:900;color:#8a3d15;font-size:20px}
@@ -242,9 +241,8 @@ button.slot{cursor:pointer}button.slot:disabled{cursor:default}
           <h2 class="ttl">設定</h2>
           <label><input type="checkbox" id="expert"> 跳過新手引導，顯示全部管理項目</label><p class="sub">記住此偏好。下次新局可直接選遺物。</p>
           <div id="touchOpts"><label>觸控瞄準 <select id="aimStyle" class="btn"><option value="point">指哪打哪</option><option value="drag">拉弓瞄準</option></select></label> <label id="buzzOpt"><input type="checkbox" id="buzz"> 命中震動</label><p class="sub">指哪打哪：按住目標，放開射箭。拉弓瞄準：在畫面任意處向右拖，準星會吸附並標出頭、身或腿。拖回起點再放開就取消。</p></div>
-          <div class="opts"><button id="snd" class="btn">聲音：開</button><button id="mus" class="btn">音樂：開</button><button id="fs" class="btn">全螢幕</button></div>
+          <div class="opts"><button id="snd" class="btn">聲音：開</button><button id="fs" class="btn">全螢幕</button></div>
           <p class="sub">按住畫面瞄準，放開射箭，按越久飛越遠。城牆就是你的血量，倒了就輸。射中頭部傷害加倍，射中手腳有機會打斷。怪物死掉會掉金幣，自動飛進左上角的金庫。休息時夥伴會回壁爐邊烤火。</p>
-          <label class="sub">配樂音量　<input type="range" id="musicLevel" min="0" max="100" step="5"> <output id="musicPct" for="musicLevel"></output></label>
           <p class="sub">鍵盤：Esc 或 M 開關選單，Enter 提早迎戰下一波。</p>
         </section>
       </div>
@@ -3995,7 +3993,7 @@ function drawWargs(){for(const g of wargs){const k=WK,B=SJ.warg_body,run=g.st===
     ctx.save();ctx.translate(ox,oy);for(const n of ORDER){const it=R.i[n];if(!it)continue;const p=SJ[it.key];drawSpr(it.key,it.x,it.y,it.rot,rk,p.pv[0],p.pv[1],BACK.has(n)?'brightness(.7)':null)}ctx.restore()}
   ctx.restore();
   if(!dead){const f=Math.max(0,g.hp/g.max),bw=60,hy=GROUND-(g.rider?150:100);ctx.fillStyle=OL;ctx.fillRect(g.x-bw/2-1,hy,bw+2,6);ctx.fillStyle='#4a1e16';ctx.fillRect(g.x-bw/2,hy+1,bw,4);ctx.fillStyle='#c9a23a';ctx.fillRect(g.x-bw/2,hy+1,bw*f,4)}}}
-// ---------- save, legacy (meta progression), tutorial tips, music ----------
+// ---------- save, legacy (meta progression), tutorial tips ----------
 const SAVE_K='shoucheng_save_v1',META_K='shoucheng_meta_v1',TIP_K='shoucheng_tips_v1';
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -4050,57 +4048,6 @@ function tipsTick(dt){
   const el=$('tip');if(over||intro||boss||inBreak||paused){el.classList.remove('on');tipT=0;return}
   if(tipT>0){tipT-=dt;if(tipT<=0)el.classList.remove('on')}
   else if(tipQ.length&&!el.classList.contains('on')){const q=tipQ.shift();TIPS[q.id]=1;lsSet(TIP_K,TIPS);$('tipTxt').textContent=q.t;el.classList.add('on');tipT=7}}
-// music: small procedural score (day lute, night drums)
-let musicOn=lsGet('shoucheng_music',true),mG=null,mNext=0,mStep=0;
-const SCALE=[146.8,164.8,174.6,196,220,246.9,261.6,293.7,329.6,349.2,392,440];
-// Load local scores on demand. The synth remains available offline or on decode failure.
-const scoreBuffers=new Map();
-let musicLevel=lsGet('shoucheng_volume',50);
-$('musicLevel').value=musicLevel;
-$('musicPct').textContent=musicLevel+'%';
-$('mus').textContent=musicOn?'音樂：開':'音樂：關';
-$('musicLevel').oninput=()=>{
-  musicLevel=Number($('musicLevel').value);
-  $('musicPct').textContent=musicLevel+'%';
-  lsSet('shoucheng_volume',musicLevel);
-  if(mG)mG.gain.value=musicOn?musicLevel/100:0;
-};
-let playingScore=null;
-function musicTick(){
-  if(!AC||AC.state!=='running')return;
-  if(!mG){mG=AC.createGain();mG.gain.value=musicOn?musicLevel/100:0;mG.connect(master)}
-  if(!musicOn||!soundOn)return;
-  const key=intro||inBreak||over?'hearth':S.wave%5===0?'siege':'watch';
-  if(!scoreBuffers.has(key)){
-    scoreBuffers.set(key,null);
-    fetch('music/'+key+'.mp3').then(r=>{
-      if(!r.ok)throw Error('score unavailable');
-      return r.arrayBuffer()
-    }).then(data=>AC.decodeAudioData(data)).then(buffer=>scoreBuffers.set(key,buffer))
-      .catch(()=>scoreBuffers.set(key,false));
-  }
-  const buffer=scoreBuffers.get(key),now=AC.currentTime;
-  if(playingScore?.key===key)return;
-  if(buffer===null)return;
-  if(playingScore){
-    const {source,volume}=playingScore;
-    volume.gain.cancelScheduledValues(now);volume.gain.setTargetAtTime(0,now,.18);
-    source.stop(now+1);playingScore=null;
-  }
-  if(!buffer){synthMusic();return}
-  const source=AC.createBufferSource(),volume=AC.createGain();
-  source.buffer=buffer;source.loop=true;source.connect(volume);volume.connect(mG);
-  volume.gain.setValueAtTime(0,now);volume.gain.linearRampToValueAtTime(.58,now+.7);
-  source.start();playingScore={key,source,volume};
-}
-function synthMusic(){
-  const t=AC.currentTime;if(mNext<t)mNext=t+.05;
-  while(mNext<t+.4){const night=!inBreak&&!intro&&!over,beat=night?.36:.5;
-    if(night){if(mStep%4===0||mStep%8===6){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(90,mNext);o.frequency.exponentialRampToValueAtTime(45,mNext+.25);g.gain.setValueAtTime(.0001,mNext);g.gain.exponentialRampToValueAtTime(.3,mNext+.01);g.gain.exponentialRampToValueAtTime(.0001,mNext+.35);o.connect(g);g.connect(mG);o.start(mNext);o.stop(mNext+.4)}
-      if(mStep%16===0){const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=[73.4,65.4,87.3,73.4][(mStep/16|0)%4];f.type='lowpass';f.frequency.value=300;g.gain.setValueAtTime(.0001,mNext);g.gain.exponentialRampToValueAtTime(.05,mNext+.5);g.gain.exponentialRampToValueAtTime(.0001,mNext+beat*15);o.connect(f);f.connect(g);g.connect(mG);o.start(mNext);o.stop(mNext+beat*16)}}
-    else{const pat=[0,4,7,4,2,4,9,4,0,5,7,5,3,5,10,5],ch=[0,0,-2,1][(mStep/16|0)%4];if(mStep%2===0||Math.random()<.3){const n=pat[mStep%16]+ch,f=SCALE[(n%12+12)%12]*(n>=12?2:1),o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,mNext);g.gain.exponentialRampToValueAtTime(.07,mNext+.008);g.gain.exponentialRampToValueAtTime(.0001,mNext+1.1);o.connect(g);g.connect(mG);o.start(mNext);o.stop(mNext+1.2)}}
-    mStep++;mNext+=night?.36:.5}}
-function setMusic(on){musicOn=on;lsSet('shoucheng_music',on);if(mG)mG.gain.value=on?musicLevel/100:0;const b=$('mus');if(b)b.textContent=on?'音樂：開':'音樂：關'}
 
 // ---------- opening story ----------
 const STORY2=['北方的山脈崩塌那一夜，濃霧裡走出了不會死去的東西。','一個月之內，河谷的七座村莊，全都熄了燈。','灰石鎮，是最後一座還亮著火光的城鎮。','鎮民躲進地窖，城外只剩下一座孤零零的哨塔。','而你，是塔上唯一的弓手。','守住十五波攻勢，撐到援軍抵達。'];
@@ -4162,7 +4109,6 @@ $('legList').addEventListener('click',ev=>{const b=ev.target.closest('button');i
   lsSet(META_K,META);sfx('lvl');legUi()});
 $('toTitle').addEventListener('click',()=>{resetWorld();S=fresh();rebuildAll();showIntro()});
 $('tip').addEventListener('click',()=>{tipT=.01});
-$('mus').addEventListener('click',()=>{initAudio();setMusic(!musicOn)});
 
 const costs={bCastle:()=>S.cLv<CL_MAX?cCost(S.cLv):undefined,
   bFloor:()=>S.floors<lim('floors')?FLOOR_COST[S.floors]:undefined,bDmg:()=>S.dmgLvl<5?Math.round(40*Math.pow(1.5,S.dmgLvl)):undefined,
@@ -4347,7 +4293,7 @@ function loop(t){
   }else{clock+=raw;if(over&&victory)nightT=Math.max(0,nightT-raw*.3)}
   moveCamera(raw);
   const kd=Math.exp(-raw*18);kick.x*=kd;kick.y*=kd;drawSound(aim.on&&!curW().xb&&!over&&!paused&&playerCd<=0,aim.on?power():0);
-  tipsTick(raw);musicTick();introZ+=(introZT-introZ)*Math.min(1,raw*.6);
+  tipsTick(raw);introZ+=(introZT-introZ)*Math.min(1,raw*.6);
   draw();ui();requestAnimationFrame(loop);
 }
 function start(d){

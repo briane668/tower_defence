@@ -70,6 +70,7 @@ window.simProgress=()=>{
   const hp=wallMax(2);
   check($('clNext').textContent.includes('→ '+hp),'castle preview');
   $('bCastle').click();ui();check(S.cLv===2&&S.maxHp===hp,'castle purchase');
+  check(!$('mus')&&!$('musicLevel')&&$('snd'),'no music, sound toggle stays');
   // One base: only growing it raises the keep, recruiting never moves the hero.
   expertMode=true;S=fresh();S.gold=1e6;inBreak=true;rebuildAll();setMenu(true);ui();draw();
   let heroY=playerPos().y;const count=(id,kind)=>$(id).querySelectorAll(kind).length;
