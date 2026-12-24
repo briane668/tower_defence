@@ -10,11 +10,10 @@ window.botShop=function(){let g=0;const tryB=id=>{const c=costs[id]();if(c!==und
     if(S.hp<S.maxHp*.6&&tryB('bFix'))did=true;
     else if(tryB('bFloor'))did=true;
     else if(S.sk.blast<2&&S.gold>=skCost(S.sk.blast)){S.gold-=skCost(S.sk.blast);S.sk.blast++;did=true}
-    else if((S.cLv||1)%5!==0&&S.cLv<20&&S.gold>cCost(S.cLv)*1.0&&tryB('bCastle'))did=true;
-    else if(tryB('bWall'))did=true;
-    else if(S.cLv%5===0&&tryB('bCastle'))did=true;
+    else if(tryB('bCastle'))did=true;
     else if(S.sup.length<lim('sup')&&S.gold>=SUP_COST[S.sup.length]){const k=['forge','infirm','vault','watch','chapel'].find(k=>!S.sup.includes(k));S.gold-=SUP_COST[S.sup.length];S.sup.push(k);buildSupport();did=true}
     else if(tryB('bBal')||tryB('bCat'))did=true;
+    else if(S.cLv<4&&S.gold>cCost(S.cLv)*.45)break; // save for the next base level
     else if(S.sk.multi<2&&S.gold>=skCost(S.sk.multi)){S.gold-=skCost(S.sk.multi);S.sk.multi++;did=true}
     else{const opts=[];S.crew.forEach((c,i)=>{for(const k of ['w','s','r']){const cost=eqCost(c.eq[k]);if(cost!==undefined)opts.push([cost,i,k])}});opts.sort((a,b)=>a[0]-b[0]);
       if(opts.length&&S.gold>=opts[0][0]){S.gold-=opts[0][0];S.crew[opts[0][1]].eq[opts[0][2]]++;did=true}

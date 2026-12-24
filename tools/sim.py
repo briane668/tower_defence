@@ -70,6 +70,42 @@ window.simProgress=()=>{
   const hp=wallMax(2);
   check($('clNext').textContent.includes('→ '+hp),'castle preview');
   $('bCastle').click();ui();check(S.cLv===2&&S.maxHp===hp,'castle purchase');
+  // One base: only growing it raises the keep, recruiting never moves the hero.
+  expertMode=true;S=fresh();S.gold=1e6;inBreak=true;rebuildAll();setMenu(true);ui();draw();
+  let heroY=playerPos().y;const count=(id,kind)=>$(id).querySelectorAll(kind).length;
+  const caps=[];
+  for(let level=1;level<=5;level++){
+    if(level>1)$('bCastle').click();
+    ui();draw();
+    check(S.cLv===level&&roofY()===GROUND-BASE-lim('floors')*FH&&playerPos().y<=heroY+1,'keep height at base '+level);heroY=playerPos().y;
+    check(count('roomSlots','.lock')===5-lim('floors')&&count('supSlots','.lock')===4-lim('sup'),'locked slots at base '+level);
+    check($('bBal').disabled===(level<2)&&$('bCat').disabled===(level<3),'weapon mounts at base '+level);
+    while($('roomSlots').querySelector('.add')){$('roomSlots').querySelector('.add').click();ui();draw()}
+    while($('supSlots').querySelector('.add')){$('supSlots').querySelector('.add').click();ui();$('supList').querySelector('button').click();ui();draw()}
+    check(S.floors===lim('floors')&&S.crew.length===S.floors&&Math.abs(playerPos().y-heroY)<1,'recruits fill rooms at base '+level);
+    caps.push(S.floors+'/'+S.sup.length+'/'+S.maxHp);
+  }
+  check(caps.join(' ')==='2/0/100 3/1/207 4/2/364 5/3/580 5/4/640','slots per base '+caps);
+  const spent=S.gold,first=S.sup[0];
+  $('supSlots').querySelector('[data-raze="0"]').click();ui();check(S.sup.length===4,'first tap only asks');
+  $('supSlots').querySelector('[data-raze="0"]').click();ui();
+  check(S.sup.length===3&&!S.sup.includes(first)&&S.gold===spent+250,'facility refund');
+  // The field widens step by step, and a shorter one never gives less time to react.
+  S=fresh();endless=inBreak=false;camZ=null;let last=9;
+  for(let w=1;w<=NIGHTS;w++){
+    S.wave=w;S.cLv=w<5?1:w<8?2:w<11?3:5;const z=fieldView().z;
+    check(z<=last&&(w===1||last-z<.2),'gradual view '+w+' '+z);last=z;
+    const room=v=>WX-(W-110)*(1-1/v);check(Math.abs(room(z)/marchPace()-room(keepZoom(5)))<1,'march time '+w);
+  }
+  check(last===keepZoom(5),'full view at the end');
+  S.cLv=1;check(fieldView().z===keepZoom(2)||fieldView().z===last,'low keep');
+  S.wave=1;camZ=keepZoom(2);S.wave=9;S.cLv=5;moveCamera(1/60);check(camZ<keepZoom(2)&&camZ>keepZoom(2)-.03,'camera glides');camZ=null;inBreak=true;
+  // The 20-level castle converts without losing anything built.
+  for(const [old,level] of [[{cLv:1},1],[{cLv:7,wallLv:2,floors:3},2],[{cLv:4,wallLv:1,floors:2},1],[{cLv:12,wallLv:3,floors:4,sup:['forge','vault'],cat:1},3],[{cLv:20,wallLv:4,floors:5,sup:['forge','vault','watch','infirm']},5]]){
+    S=Object.assign(fresh(),{v:undefined},old);rebuildAll();
+    check(S.cLv===level&&S.floors<=lim('floors')&&S.sup.length<=lim('sup')&&S.wallLv>=(old.wallLv||1),'old castle '+old.cLv+' → '+S.cLv);
+    const again=S.cLv;rebuildAll();check(S.cLv===again,'converts once');
+  }
   setMenu(false);expertMode=true;S=fresh();S.gold=1000;ui();
   check($('dmgHint').textContent.includes('36 → 41'),'short bow preview');
   $('bDmg').click();ui();
@@ -301,6 +337,37 @@ window.simReactions=()=>{
   check(g.st==='tumble','blast trips warg');
   g=wolf();g.x=WX-80;hitWargs({...arrow,x:g.x,y:GROUND-20,full:true});run(1.5);
   check(g.x<=WX-68&&g.st!=='tumble','stops at wall');
+  // Every ground attacker crosses the bridge, reaches the gate and hurts it.
+  const oldHp=S.hp,oldMax=S.maxHp,oldSpikes=S.spikeLv,oldCat=S.cat,oldCrew=comps.map(c=>c.hurt);
+  S.spikeLv=0;S.maxHp=1e6;toSpawn=0;spawnQ=[];
+  for(const kind of ['zombie','runner','brute','ogre','climber','digger','ram','warg']){
+    enemies=[];rams=[];wargs=[];arrows=[];S.hp=1e6;spawn(kind);
+    const m=(kind==='ram'?rams:kind==='warg'?wargs:enemies)[0];m.x=MOAT_L-90;m.hp=m.max=1e7;m.aff=null;
+    let contact=0;
+    for(let i=0;i<900&&S.hp===1e6;i++){comps.forEach(c=>c.hurt=9);m.hp=1e7;update(1/30);contact=Math.max(contact,m.x)}
+    check(S.hp<1e6&&contact>MOAT_L+100&&contact<WX,kind+' crosses bridge to gate '+contact);
+  }
+  // A fighter at the back of the road is hit where it is drawn, head included.
+  for(const lane of [0,-20]){
+    enemies=[];arrows=[];spawn('zombie');const e=enemies[0];Object.assign(e,{x:600,lane,hp:1e6,max:1e6});update(1/60);
+    const head=e.R.i.head,m=SJ[head.key],before=e.hp;
+    hitTest({...arrow,...l2w(head,e.T.k,m.w*.5,m.h*.5)});
+    check(e.hp<before,'head hit in lane '+lane);
+  }
+  // Stakes only hurt where they are drawn, before the bridge.
+  S.spikeLv=1;
+  for(const [x,hurts] of [[(SPK_L+SPK_R)/2,true],[MOAT_L+60,false]]){
+    enemies=[];spawn('brute');const e=enemies[0];Object.assign(e,{x,aff:null,hp:1e6,max:1e6});comps.forEach(c=>c.hurt=9);
+    update(1/60);check((e.hp<1e6)===hurts,'stakes at '+x);
+  }
+  S.spikeLv=0;
+  enemies=[];rams=[];wargs=[];arrows=[];mounds=[];
+  for(let i=0;i<20;i++)spawnMound();
+  check(mounds.every(m=>m.ex<MOAT_L-25),'mounds surface before the moat');
+  mounds=[];rocks=[];S.cat=1;catCd=0;spawn('brute');enemies[0].x=800;enemies[0].hp=1e7;draw();
+  siegeUpdate(1/60,enemies);
+  check(rocks.length===1&&rocks[0].y<GROUND-wallH(),'catapult fires from the wall top');
+  rocks=[];S.cat=oldCat;S.spikeLv=oldSpikes;S.maxHp=oldMax;S.hp=oldHp;comps.forEach((c,i)=>c.hurt=oldCrew[i]);
   wargs=[];enemies=[];Math.random=random;
   return 'reactions passed';
 };
@@ -347,17 +414,18 @@ window.simTouch=()=>{
     check(near(Math.atan2(arrows[0].vy,arrows[0].vx),want),'direct angle '+kind);
   }
   // The held mark must be the part that is really struck, on moving targets too.
-  dragAim=true;S.wave=15;camZ=null;const random=Math.random;let hits=0,total=0;const missed=[];
-  for(const kind of ['zombie','grunt','skel','brute','ogre'])for(const part of ['head','torso','leg'])for(const x of [420,560,700,840,980]){
+  dragAim=true;S.wave=15;S.cLv=5;camZ=null;const random=Math.random;let hits=0,total=0;const missed=[];
+  // Front, middle and back lanes, each at a different frame rate.
+  for(const [lane,fps] of [[0,60],[-10,30],[-20,120]])for(const kind of ['zombie','grunt','skel','brute','ogre'])for(const part of ['head','torso','leg'])for(const x of [420,560,700,840,980]){
     enemies=[];arrows=[];rags=[];playerCd=0;Math.random=()=>.6;
-    spawn(kind);const e=enemies[0];Object.assign(e,{x,hp:9999,max:9999,sidearm:null,gear:null});update(1/60);draw();
+    spawn(kind);const e=enemies[0];Object.assign(e,{x,hp:9999,max:9999,sidearm:null,gear:null,lane});frameDt=1/fps;update(1/fps);draw();
     const want=leadMark(aimMarks().find(m=>m.part===part)).angle;
     send('pointerdown',300,200);send('pointermove',300-150*Math.cos(want+.003),200-150*Math.sin(want+.003));draw();
     check(aim.drag.mark?.e===e,'mark holds '+kind);
     const real=foresee(aim.drag.mark),claim=real?partName(real):'none';aim.t0=performance.now()-heroDraw()-40;
     window.struck=null;aim.drag.trail=[];aim.drag.trail.push([0,aim.drag.raw]);
     send('pointerup',0,0);
-    for(let i=0;i<150&&!struck&&arrows.length;i++)update(1/60);
+    for(let i=0;i<fps*3&&!struck&&arrows.length;i++)update(1/fps);
     total++;const got=struck?partName(struck):enemies[0].disarmed||enemies[0].miss.has('club')?'武器':'none';
     if(got===claim)hits++;else missed.push([kind,x,claim,struck].join(' '));
   }
@@ -366,7 +434,7 @@ window.simTouch=()=>{
   enemies=[];spawn('zombie');enemies[0].x=700;update(1/60);draw();
   send('pointerdown',300,200);send('pointermove',400,240);draw();
   check(!aim.drag.mark&&near(aim.drag.angle,aim.drag.raw),'no snap from afar');send('pointercancel',0,0);
-  check(hits/total>=.9,'reticle accuracy '+hits+'/'+total+' '+missed);
+  check(hits/total>=.97,'reticle accuracy '+hits+'/'+total+' '+missed);
   return 'Touch checks passed, reticle '+hits+'/'+total+(missed.length?' ('+missed+')':'');
 };
 window.simFlow=()=>{
@@ -417,13 +485,6 @@ window.simFlow=()=>{
     continueRun();check(S.wave===w&&S.gold===300&&endless===(w>=15)&&inBreak&&!over,'old save '+w);
     startWave();check(S.wave===w+1&&spawnQ.length>5,'old save resumes '+w);
   }
-  // The field widens step by step, and a shorter one never gives less time to react.
-  S=fresh();rebuildAll();endless=inBreak=false;let last=9;
-  for(let w=1;w<=15;w++){
-    S.wave=w;const z=fieldView().z;check(z<last&&last-z<(w>1?.09:9),'gradual view '+w);last=z;check(marchPace()<=1&&marchPace()>.6,'pace '+w+' '+marchPace());
-  }
-  check(last===1,'full view at 15');
-  S.wave=1;camZ=2;S.wave=2;moveCamera(1/60);check(camZ<2&&camZ>1.99,'camera glides');camZ=null;
   expertMode=false;S=fresh();S.wave=29;endless=true;inBreak=true;startWave();
   check(bossQ.length===3,'last battle');S.bossKills=9;inBreak=true;nightEnd();botCards();
   check(victory&&$('cont').textContent.includes('無盡'),'victory at 30');
